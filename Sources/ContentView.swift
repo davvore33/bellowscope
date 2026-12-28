@@ -22,6 +22,7 @@ struct ContentView: View {
     @State private var showQualitySettings = false
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some View {
         ZStack {
@@ -105,6 +106,25 @@ struct ContentView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(.black.opacity(0.4), in: Capsule())
+                }
+
+                if camera.thermalState == .serious || camera.thermalState == .critical {
+                    Label(
+                        camera.thermalState == .critical
+                            ? String(localized: "Dispositivo troppo caldo: registrazione interrotta")
+                            : String(localized: "Dispositivo caldo: le prestazioni potrebbero calare"),
+                        systemImage: "thermometer.high"
+                    )
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(camera.thermalState == .critical ? .red : .yellow)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(.black.opacity(0.6), in: Capsule())
+                    .accessibilityLabel(
+                        camera.thermalState == .critical
+                            ? String(localized: "Dispositivo troppo caldo, registrazione interrotta")
+                            : String(localized: "Dispositivo caldo, le prestazioni potrebbero calare")
+                    )
                 }
 
                 if showLog {
@@ -191,7 +211,12 @@ struct ContentView: View {
             withAnimation(.easeOut(duration: 0.25)) { flashOpacity = 0 }
         }
         .onAppear {
-            camera.requestAccessAndConfigure()
+            // Se l'onboarding è ancora da mostrare, rimandiamo la richiesta di permesso alla sua
+            // chiusura (vedi `onChange` sotto): altrimenti il dialogo di sistema comparirebbe
+            // impilato sopra la schermata di benvenuto.
+            if hasCompletedOnboarding {
+                camera.requestAccessAndConfigure()
+            }
             dial.onZoomDelta = { delta in
                 camera.adjustZoom(by: delta)
                 markDialActive()
@@ -199,6 +224,11 @@ struct ContentView: View {
             shutterInput.onTrigger = { camera.triggerShutter() }
             dial.start()
             shutterInput.start()
+        }
+        .onChange(of: hasCompletedOnboarding) { _, isCompleted in
+            if isCompleted {
+                camera.requestAccessAndConfigure()
+            }
         }
         .alert("Errore fotocamera", isPresented: Binding(
             get: { camera.errorMessage != nil },
@@ -457,18 +487,30 @@ struct ContentView: View {
     }
 
     private var logOverlay: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(log.entries.suffix(40)) { e in
-                    Text("[\(e.source)] \(e.text)")
-                        .font(.caption2.monospaced())
-                        .foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 0) {
+            let diagnosticFiles = DiagnosticsReporter.shared.savedFiles
+            if !diagnosticFiles.isEmpty {
+                // Pannello di debug non raggiungibile dall'utente normale: come il resto del
+                // log, resta volutamente solo in italiano (vedi Fase 2).
+                ShareLink(items: diagnosticFiles) {
+                    Label("Esporta diagnostica (\(diagnosticFiles.count))", systemImage: "square.and.arrow.up")
+                        .font(.caption2.weight(.medium))
                 }
+                .padding(8)
             }
-            .padding(8)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(log.entries.suffix(40)) { e in
+                        Text("[\(e.source)] \(e.text)")
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.white)
+                    }
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxHeight: 220)
         }
-        .frame(maxHeight: 220)
         .background(.black.opacity(0.6))
         .padding(.horizontal)
     }

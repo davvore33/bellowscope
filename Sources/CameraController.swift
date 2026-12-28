@@ -83,6 +83,10 @@ final class CameraController: NSObject, ObservableObject {
     @Published var isRecordingVideo = false
     @Published var recordingDuration: TimeInterval = 0
     @Published var focusPoint: CGPoint?
+    /// Specchia `ProcessInfo.processInfo.thermalState`: in `.critical` interrompiamo da soli la
+    /// registrazione (salvando quanto già girato) invece di rischiare che sia il sistema a farlo
+    /// in modo brusco durante una ripresa 4K+LUT prolungata.
+    @Published var thermalState: ProcessInfo.ThermalState = ProcessInfo.processInfo.thermalState
 
     /// Persistito: resta la scelta dell'utente tra un lancio e l'altro.
     @Published var photoFormat: PhotoFormat = .auto {
@@ -176,6 +180,7 @@ final class CameraController: NSObject, ObservableObject {
         }
     }
     private var pendingCapture: PendingCapture?
+    private var thermalObserverToken: NSObjectProtocol?
 
     override init() {
         super.init()
@@ -189,6 +194,26 @@ final class CameraController: NSObject, ObservableObject {
                 self?.zebraCols = cols
                 self?.zebraRows = rows
             }
+        }
+        thermalObserverToken = NotificationCenter.default.addObserver(
+            forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                let state = ProcessInfo.processInfo.thermalState
+                self.thermalState = state
+                EventLog.shared.add("Termico", "Stato termico: \(state.label)")
+                if state == .critical, self.isRecordingVideo {
+                    EventLog.shared.add("Termico", "Registrazione interrotta per stato termico critico")
+                    self.stopVideoRecording()
+                }
+            }
+        }
+    }
+
+    deinit {
+        if let thermalObserverToken {
+            NotificationCenter.default.removeObserver(thermalObserverToken)
         }
     }
 
@@ -878,6 +903,18 @@ extension CameraController: AVCapturePhotoCaptureDelegate {
             Task { @MainActor in EventLog.shared.add("Camera", message) }
             if !success, let livePhotoURL { try? FileManager.default.removeItem(at: livePhotoURL) }
         })
+    }
+}
+
+extension ProcessInfo.ThermalState {
+    var label: String {
+        switch self {
+        case .nominal: return "nominale"
+        case .fair: return "normale"
+        case .serious: return "elevato"
+        case .critical: return "critico"
+        @unknown default: return "sconosciuto"
+        }
     }
 }
 

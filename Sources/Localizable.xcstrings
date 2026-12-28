@@ -107,6 +107,16 @@
         }
       }
     },
+    "Accessorio Bluetooth (opzionale)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth accessory (optional)"
+          }
+        }
+      }
+    },
     "Apre l'app Foto": {
       "localizations": {
         "en": {
@@ -197,12 +207,32 @@
         }
       }
     },
+    "Benvenuto in Viewbench": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to Viewbench"
+          }
+        }
+      }
+    },
     "Cambia fotocamera": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Switch Camera"
+          }
+        }
+      }
+    },
+    "Collega un accessorio di scatto/zoom compatibile: ruota per zoomare, premi per scattare, senza toccare lo schermo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair a compatible shutter/zoom accessory: rotate to zoom, press to shoot, without touching the screen."
           }
         }
       }
@@ -233,6 +263,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Off"
+          }
+        }
+      }
+    },
+    "Dispositivo caldo, le prestazioni potrebbero calare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device is warm, performance may drop"
+          }
+        }
+      }
+    },
+    "Dispositivo caldo: le prestazioni potrebbero calare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device is warm: performance may drop"
+          }
+        }
+      }
+    },
+    "Dispositivo troppo caldo, registrazione interrotta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device too hot, recording stopped"
+          }
+        }
+      }
+    },
+    "Dispositivo troppo caldo: registrazione interrotta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device too hot: recording stopped"
           }
         }
       }
@@ -407,6 +477,16 @@
         }
       }
     },
+    "Importa file .cube — lo stesso formato di DaVinci Resolve — dal pannello Impostazioni per vedere il tuo look applicato dal vivo nel mirino e incorporato nelle foto salvate.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import .cube files — the same format DaVinci Resolve uses — from the Settings panel to see your look applied live in the viewfinder and baked into your saved photos."
+          }
+        }
+      }
+    },
     "Impossibile usare questa fotocamera.": {
       "localizations": {
         "en": {
@@ -423,6 +503,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
+          }
+        }
+      }
+    },
+    "Inizia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Started"
           }
         }
       }
@@ -473,6 +563,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Invalid LUT"
+          }
+        }
+      }
+    },
+    "Le tue LUT, vere": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your real LUTs"
           }
         }
       }
