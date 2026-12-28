@@ -11,6 +11,7 @@
 		0F5C13E5A9946398D5881152 /* HistogramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */; };
 		1770C762F0D757438C0072A7 /* RangefinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E8D75F3F54733198D507B37 /* RangefinderApp.swift */; };
 		2731227E0790FBD8ABCA4414 /* LevelOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */; };
+		3B91EE3A4B65B9282B32775D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 35FD6BB25B35F30391B76B96 /* PrivacyInfo.xcprivacy */; };
 		3D27DDE403250C9D9AA2CA3E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3ABDAE2923BDD1CE808CF2C9 /* InfoPlist.xcstrings */; };
 		4766773EF887474EFB49E65E /* ZoomMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29359C4C43D95AA10BF142A0 /* ZoomMathTests.swift */; };
 		4CA0D28AE287AB82D5608A57 /* DialZoomController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85E740297F575C9FB9EB94FF /* DialZoomController.swift */; };
@@ -54,6 +55,7 @@
 		1E8A4B3643C3F7F45A25B5C0 /* ZoomMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomMath.swift; sourceTree = "<group>"; };
 		29359C4C43D95AA10BF142A0 /* ZoomMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomMathTests.swift; sourceTree = "<group>"; };
 		299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialZoomControllerTests.swift; sourceTree = "<group>"; };
+		35FD6BB25B35F30391B76B96 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3ABDAE2923BDD1CE808CF2C9 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		412B3F5488ADD4340775BF5E /* Rangefinder.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Rangefinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4528631B1E441AC4BC5B8A49 /* CaptureEventCatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureEventCatcher.swift; sourceTree = "<group>"; };
@@ -98,6 +100,7 @@
 				1185A0E192184E2DC82965CD /* Localizable.xcstrings */,
 				70EB043E659BD584352636D7 /* LUTLibrary.swift */,
 				A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */,
+				35FD6BB25B35F30391B76B96 /* PrivacyInfo.xcprivacy */,
 				028C542729051A7AA9B51B93 /* QualitySettingsSheet.swift */,
 				8E8D75F3F54733198D507B37 /* RangefinderApp.swift */,
 				E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */,
@@ -225,6 +228,7 @@
 				9DF57981BFA2A0A0C4B46630 /* Assets.xcassets in Resources */,
 				3D27DDE403250C9D9AA2CA3E /* InfoPlist.xcstrings in Resources */,
 				A6E3C3A1724C7E6484085222 /* Localizable.xcstrings in Resources */,
+				3B91EE3A4B65B9282B32775D /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -286,7 +290,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Rangefinder;
+				INFOPLIST_KEY_CFBundleDisplayName = Viewbench;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Serve per mostrare il mirino e scattare foto/video.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Serve per registrare l'audio dei video.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Serve per salvare foto e video nel Rullino.";
@@ -410,7 +414,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Rangefinder;
+				INFOPLIST_KEY_CFBundleDisplayName = Viewbench;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Serve per mostrare il mirino e scattare foto/video.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Serve per registrare l'audio dei video.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Serve per salvare foto e video nel Rullino.";
