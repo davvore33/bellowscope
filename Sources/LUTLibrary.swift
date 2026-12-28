@@ -17,8 +17,8 @@ enum LUTParseError: Error, LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .unsupported1D: return "LUT 1D non supportata (serve un 3D LUT .cube)."
-        case .malformed: return "File .cube non valido o incompleto."
+        case .unsupported1D: return String(localized: "LUT 1D non supportata (serve un 3D LUT .cube).")
+        case .malformed: return String(localized: "File .cube non valido o incompleto.")
         }
     }
 }

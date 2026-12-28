@@ -335,9 +335,9 @@ struct ContentView: View {
 
     private var flashAccessibilityValue: String {
         switch camera.flashMode {
-        case .auto: return "Automatico"
-        case .on: return "Attivo"
-        default: return "Disattivato"
+        case .auto: return String(localized: "Automatico")
+        case .on: return String(localized: "Attivo")
+        default: return String(localized: "Disattivato")
         }
     }
 
@@ -349,7 +349,7 @@ struct ContentView: View {
         .disabled(camera.isRecordingVideo)
     }
 
-    private func modeButton(_ title: String, mode: CaptureMode) -> some View {
+    private func modeButton(_ title: LocalizedStringKey, mode: CaptureMode) -> some View {
         Button {
             camera.setMode(mode)
         } label: {
@@ -418,9 +418,9 @@ struct ContentView: View {
     /// esporrebbe affatto come elemento azionabile.
     private var shutterAccessibilityLabel: String {
         if camera.mode == .video {
-            return camera.isRecordingVideo ? "Ferma registrazione" : "Avvia registrazione"
+            return camera.isRecordingVideo ? String(localized: "Ferma registrazione") : String(localized: "Avvia registrazione")
         }
-        return "Scatta foto"
+        return String(localized: "Scatta foto")
     }
 
     private var recordingBadge: some View {

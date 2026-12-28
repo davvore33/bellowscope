@@ -16,7 +16,7 @@ struct QualitySettingsSheet: View {
                         HStack {
                             Text("LUT")
                             Spacer()
-                            Text(camera.activeLUTURL.map(LUTLibrary.title(for:)) ?? "Originale")
+                            Text(camera.activeLUTURL.map(LUTLibrary.title(for:)) ?? String(localized: "Originale"))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -80,9 +80,9 @@ struct QualitySettingsSheet: View {
     private func label(for format: PhotoFormat) -> String {
         switch format {
         case .raw:
-            if camera.isProRAWSupported { return "RAW (Apple ProRAW)" }
-            if camera.isRawSupported { return "RAW" }
-            return "RAW (non disponibile)"
+            if camera.isProRAWSupported { return String(localized: "RAW (Apple ProRAW)") }
+            if camera.isRawSupported { return String(localized: "RAW") }
+            return String(localized: "RAW (non disponibile)")
         default:
             return format.label
         }
@@ -104,7 +104,7 @@ private struct LUTPickerScreen: View {
             }
 
             Section {
-                LUTRow(title: "Originale", isSelected: camera.activeLUTURL == nil) {
+                LUTRow(title: String(localized: "Originale"), isSelected: camera.activeLUTURL == nil) {
                     camera.setActiveLUT(nil)
                 }
                 LUTFolderRows(camera: camera, node: LUTLibrary.buildTree())

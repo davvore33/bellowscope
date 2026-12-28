@@ -14,10 +14,10 @@ enum PhotoFormat: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .auto: return "Auto"
-        case .jpeg: return "JPEG"
-        case .heif: return "HEIF"
-        case .raw: return "RAW"
+        case .auto: return String(localized: "Auto")
+        case .jpeg: return String(localized: "JPEG")
+        case .heif: return String(localized: "HEIF")
+        case .raw: return String(localized: "RAW")
         }
     }
 }
@@ -32,10 +32,10 @@ enum VideoResolution: Int, CaseIterable, Comparable {
 
     var label: String {
         switch self {
-        case .p720: return "HD"
-        case .p1080: return "FHD"
-        case .p1440: return "2K"
-        case .p2160: return "4K"
+        case .p720: return String(localized: "HD")
+        case .p1080: return String(localized: "FHD")
+        case .p1440: return String(localized: "2K")
+        case .p2160: return String(localized: "4K")
         }
     }
 
@@ -312,12 +312,12 @@ final class CameraController: NSObject, ObservableObject {
                     if granted {
                         self.configureSession(position: .back)
                     } else {
-                        self.reportPermissionDenied("Accesso alla fotocamera negato.")
+                        self.reportPermissionDenied(String(localized: "Accesso alla fotocamera negato."))
                     }
                 }
             }
         default:
-            reportPermissionDenied("Accesso alla fotocamera negato.")
+            reportPermissionDenied(String(localized: "Accesso alla fotocamera negato."))
         }
 
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
@@ -335,17 +335,18 @@ final class CameraController: NSObject, ObservableObject {
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
             guard status != .authorized, status != .limited else { return }
             Task { @MainActor in
-                self?.reportPermissionDenied("Accesso al Rullino negato: le foto e i video scattati non potranno essere salvati.")
+                self?.reportPermissionDenied(String(localized: "Accesso al Rullino negato: le foto e i video scattati non potranno essere salvati."))
             }
         }
     }
 
     /// Hop esplicito sul MainActor per i due `@Published` coinvolti: `CameraController` non è
     /// `@MainActor` (vedi il commento sulla classe), quindi ogni scrittura verso la UI passa da
-    /// qui come il resto del file, anche quando la chiamata arriva già dal MainActor.
+    /// qui come il resto del file, anche quando la chiamata arriva già dal MainActor. `message`
+    /// arriva già localizzato dal chiamante: qui si aggiunge solo il suffisso condiviso.
     private func reportPermissionDenied(_ message: String) {
         Task { @MainActor in
-            self.errorMessage = "\(message) Abilitalo in Impostazioni."
+            self.errorMessage = String(localized: "\(message) Abilitalo in Impostazioni.")
             self.errorNeedsSettings = true
         }
     }
@@ -399,8 +400,8 @@ final class CameraController: NSObject, ObservableObject {
                   let input = try? AVCaptureDeviceInput(device: device) else {
                 Task { @MainActor in
                     self.errorMessage = position == .back
-                        ? "Nessuna fotocamera posteriore disponibile."
-                        : "Nessuna fotocamera anteriore disponibile."
+                        ? String(localized: "Nessuna fotocamera posteriore disponibile.")
+                        : String(localized: "Nessuna fotocamera anteriore disponibile.")
                 }
                 return
             }
@@ -421,7 +422,7 @@ final class CameraController: NSObject, ObservableObject {
                     self.session.addInput(oldInput)
                 }
                 self.session.commitConfiguration()
-                Task { @MainActor in self.errorMessage = "Impossibile usare questa fotocamera." }
+                Task { @MainActor in self.errorMessage = String(localized: "Impossibile usare questa fotocamera.") }
                 return
             }
             self.session.addInput(input)
