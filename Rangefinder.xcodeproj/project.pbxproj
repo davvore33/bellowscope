@@ -291,6 +291,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Viewbench;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Serve per mostrare il mirino e scattare foto/video.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Serve per registrare l'audio dei video.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Serve per salvare foto e video nel Rullino.";
@@ -415,6 +416,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Viewbench;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Serve per mostrare il mirino e scattare foto/video.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Serve per registrare l'audio dei video.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Serve per salvare foto e video nel Rullino.";

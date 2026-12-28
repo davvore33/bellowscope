@@ -14,6 +14,10 @@ Bozza di metadati per la submission. Compilare i campi "Italiano" e "English (U.
 - Età: 4+ (nessun contenuto discutibile)
 - Prezzo: Gratis
 
+## Export compliance
+
+L'app non usa networking né crittografia custom (nessuna chiamata di rete in tutto il codice). `ITSAppUsesNonExemptEncryption` è impostato su `NO` in `project.yml`/Info.plist: Apple non chiederà più la domanda sulla crittografia a ogni upload di build.
+
 ---
 
 ## Italiano
