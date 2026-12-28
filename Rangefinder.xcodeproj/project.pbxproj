@@ -1,0 +1,389 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0ED7EFB4D699BD1F68952BE1 /* LUTLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70EB043E659BD584352636D7 /* LUTLibrary.swift */; };
+		0F5C13E5A9946398D5881152 /* HistogramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */; };
+		1770C762F0D757438C0072A7 /* RangefinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E8D75F3F54733198D507B37 /* RangefinderApp.swift */; };
+		2731227E0790FBD8ABCA4414 /* LevelOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */; };
+		4CA0D28AE287AB82D5608A57 /* DialZoomController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85E740297F575C9FB9EB94FF /* DialZoomController.swift */; };
+		4FB3BECE614C92B01150E3A4 /* FrameAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A63DCD97BA59C28DEE7EF52 /* FrameAnalyzer.swift */; };
+		64008BE499B034689E89AF96 /* CaptureEventCatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4528631B1E441AC4BC5B8A49 /* CaptureEventCatcher.swift */; };
+		65852125BE6E997E7ECEB8CD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0376A5615BFBDC2985F5EB /* ContentView.swift */; };
+		7D85A427791AC2F28BE03F4C /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054EDBF454BA1F2EFBE591BC /* CameraController.swift */; };
+		879C9934106EC7FE62904F15 /* GridOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA511B768C44BC596C91BC6C /* GridOverlayView.swift */; };
+		95C45449D513B96597A214A5 /* ShutterInputController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */; };
+		9DF57981BFA2A0A0C4B46630 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 129C3B4752ABF539854110F8 /* Assets.xcassets */; };
+		A2679938824145B304EA8611 /* LevelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BD2CF470B3C4B68FDE63C3 /* LevelController.swift */; };
+		A50A0852576787425DABF409 /* EventLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47297C3BACE87EF7FEAB7858 /* EventLog.swift */; };
+		C2973E07FD6116D05609F3E0 /* SystemGestureDeferrer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */; };
+		C75ABEC42C1D5EB01E7BF15C /* QualitySettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028C542729051A7AA9B51B93 /* QualitySettingsSheet.swift */; };
+		CD9427538AD1478092202E1E /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */; };
+		ECFABBB1B91AEF4CA0671AE0 /* ZoomControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */; };
+		F711090384252CDE688DD6FE /* LUTPreviewRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */; };
+		FCE32480D1DC3B0A568A40B1 /* ZebraOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		028C542729051A7AA9B51B93 /* QualitySettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QualitySettingsSheet.swift; sourceTree = "<group>"; };
+		054EDBF454BA1F2EFBE591BC /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
+		129C3B4752ABF539854110F8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		412B3F5488ADD4340775BF5E /* Rangefinder.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Rangefinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4528631B1E441AC4BC5B8A49 /* CaptureEventCatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureEventCatcher.swift; sourceTree = "<group>"; };
+		47297C3BACE87EF7FEAB7858 /* EventLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventLog.swift; sourceTree = "<group>"; };
+		4F0376A5615BFBDC2985F5EB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomControlView.swift; sourceTree = "<group>"; };
+		5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistogramView.swift; sourceTree = "<group>"; };
+		6A63DCD97BA59C28DEE7EF52 /* FrameAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameAnalyzer.swift; sourceTree = "<group>"; };
+		70EB043E659BD584352636D7 /* LUTLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTLibrary.swift; sourceTree = "<group>"; };
+		85E740297F575C9FB9EB94FF /* DialZoomController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialZoomController.swift; sourceTree = "<group>"; };
+		8E8D75F3F54733198D507B37 /* RangefinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangefinderApp.swift; sourceTree = "<group>"; };
+		A1BD2CF470B3C4B68FDE63C3 /* LevelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelController.swift; sourceTree = "<group>"; };
+		A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTPreviewRenderer.swift; sourceTree = "<group>"; };
+		BA511B768C44BC596C91BC6C /* GridOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridOverlayView.swift; sourceTree = "<group>"; };
+		D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZebraOverlayView.swift; sourceTree = "<group>"; };
+		DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelOverlayView.swift; sourceTree = "<group>"; };
+		E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShutterInputController.swift; sourceTree = "<group>"; };
+		EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemGestureDeferrer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		56068851F8FABEF7DB62436B /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				129C3B4752ABF539854110F8 /* Assets.xcassets */,
+				054EDBF454BA1F2EFBE591BC /* CameraController.swift */,
+				D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */,
+				4528631B1E441AC4BC5B8A49 /* CaptureEventCatcher.swift */,
+				4F0376A5615BFBDC2985F5EB /* ContentView.swift */,
+				85E740297F575C9FB9EB94FF /* DialZoomController.swift */,
+				47297C3BACE87EF7FEAB7858 /* EventLog.swift */,
+				6A63DCD97BA59C28DEE7EF52 /* FrameAnalyzer.swift */,
+				BA511B768C44BC596C91BC6C /* GridOverlayView.swift */,
+				5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */,
+				A1BD2CF470B3C4B68FDE63C3 /* LevelController.swift */,
+				DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */,
+				70EB043E659BD584352636D7 /* LUTLibrary.swift */,
+				A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */,
+				028C542729051A7AA9B51B93 /* QualitySettingsSheet.swift */,
+				8E8D75F3F54733198D507B37 /* RangefinderApp.swift */,
+				E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */,
+				EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */,
+				D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */,
+				5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		6095AFB855713DB4F2A4B7E1 = {
+			isa = PBXGroup;
+			children = (
+				56068851F8FABEF7DB62436B /* Sources */,
+				9F004DCF02ECCEA7F071BCA3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9F004DCF02ECCEA7F071BCA3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				412B3F5488ADD4340775BF5E /* Rangefinder.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BB33661DE8F3C7138559F5B0 /* Rangefinder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0904631EDDD6B7828C7C558D /* Build configuration list for PBXNativeTarget "Rangefinder" */;
+			buildPhases = (
+				44C68788EC841981925492EB /* Sources */,
+				87DE8D48E00F3B30D0AA8AFF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Rangefinder;
+			packageProductDependencies = (
+			);
+			productName = Rangefinder;
+			productReference = 412B3F5488ADD4340775BF5E /* Rangefinder.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8D8C6C14788198755AB43D27 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					BB33661DE8F3C7138559F5B0 = {
+						DevelopmentTeam = 77N9NQAYXD;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 4808288399723D84E80E509A /* Build configuration list for PBXProject "Rangefinder" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 6095AFB855713DB4F2A4B7E1;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9F004DCF02ECCEA7F071BCA3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BB33661DE8F3C7138559F5B0 /* Rangefinder */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		87DE8D48E00F3B30D0AA8AFF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9DF57981BFA2A0A0C4B46630 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		44C68788EC841981925492EB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D85A427791AC2F28BE03F4C /* CameraController.swift in Sources */,
+				CD9427538AD1478092202E1E /* CameraPreviewView.swift in Sources */,
+				64008BE499B034689E89AF96 /* CaptureEventCatcher.swift in Sources */,
+				65852125BE6E997E7ECEB8CD /* ContentView.swift in Sources */,
+				4CA0D28AE287AB82D5608A57 /* DialZoomController.swift in Sources */,
+				A50A0852576787425DABF409 /* EventLog.swift in Sources */,
+				4FB3BECE614C92B01150E3A4 /* FrameAnalyzer.swift in Sources */,
+				879C9934106EC7FE62904F15 /* GridOverlayView.swift in Sources */,
+				0F5C13E5A9946398D5881152 /* HistogramView.swift in Sources */,
+				0ED7EFB4D699BD1F68952BE1 /* LUTLibrary.swift in Sources */,
+				F711090384252CDE688DD6FE /* LUTPreviewRenderer.swift in Sources */,
+				A2679938824145B304EA8611 /* LevelController.swift in Sources */,
+				2731227E0790FBD8ABCA4414 /* LevelOverlayView.swift in Sources */,
+				C75ABEC42C1D5EB01E7BF15C /* QualitySettingsSheet.swift in Sources */,
+				1770C762F0D757438C0072A7 /* RangefinderApp.swift in Sources */,
+				95C45449D513B96597A214A5 /* ShutterInputController.swift in Sources */,
+				C2973E07FD6116D05609F3E0 /* SystemGestureDeferrer.swift in Sources */,
+				FCE32480D1DC3B0A568A40B1 /* ZebraOverlayView.swift in Sources */,
+				ECFABBB1B91AEF4CA0671AE0 /* ZoomControlView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		22521C74133F1F90442AD6F5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Rangefinder;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Serve per mostrare il mirino e scattare foto/video.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Serve per registrare l'audio dei video.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Serve per salvare foto e video nel Rullino.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.rangefinder.Rangefinder;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		ABBDC225C198477AD9B07679 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 77N9NQAYXD;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F3756A67F36C28768E791157 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Rangefinder;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Serve per mostrare il mirino e scattare foto/video.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Serve per registrare l'audio dei video.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Serve per salvare foto e video nel Rullino.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.rangefinder.Rangefinder;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		FEC386C92A2762306378531D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 77N9NQAYXD;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0904631EDDD6B7828C7C558D /* Build configuration list for PBXNativeTarget "Rangefinder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				22521C74133F1F90442AD6F5 /* Debug */,
+				F3756A67F36C28768E791157 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4808288399723D84E80E509A /* Build configuration list for PBXProject "Rangefinder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ABBDC225C198477AD9B07679 /* Debug */,
+				FEC386C92A2762306378531D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8D8C6C14788198755AB43D27 /* Project object */;
+}

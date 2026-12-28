@@ -1,0 +1,32 @@
+# Rangefinder
+
+Una fotocamera per iOS pensata per chi scatta sul serio: controlli manuali completi, LUT da color grading professionale, e gli strumenti da set (istogramma, zebra, livella) che l'app Fotocamere di sistema non offre.
+
+## Funzionalità
+
+**Foto e video**
+- Fotocamera posteriore e anteriore, con cambio al volo.
+- Zoom continuo e interpolato da 0.5× a 10× (dietro) / 2× (davanti), senza salti di inquadratura nemmeno quando attraversa il cambio di obiettivo fisico.
+- Formati foto: JPEG, HEIF, RAW.
+- Video: risoluzione e fps selezionabili, fino al 4K.
+- Flash (auto/on/off), HDR, Live Photo, timer (3s/10s), griglia dei terzi.
+- Tocco per mettere a fuoco ed esporre su un punto specifico.
+- QuickTake: tieni premuto lo scatto in modalità Foto per registrare un video al volo.
+- Feedback di scatto immediato (flash a schermo + vibrazione).
+
+**LUT da color grading**
+- Importazione di LUT 3D in formato `.cube` (lo stesso standard usato da DaVinci Resolve).
+- Libreria organizzata in cartelle, navigabile dal selettore.
+- Anteprima live sul mirino e LUT incorporata direttamente nelle foto salvate (i video restano a colori nativi).
+
+**Strumenti da set**
+- Istogramma in tempo reale, sui tre canali colore.
+- Zebra pattern per individuare le zone di luce bruciata.
+- Livella digitale per l'orizzonte.
+
+**Accessorio esterno (opzionale)**
+Supporto opzionale per un accessorio Bluetooth esterno compatibile: un dial per lo zoom (via GameController, richiede AssistiveTouch attivo) e un pulsante di scatto fisico che non tocca il volume di sistema (richiede iOS 17.2+). Nessun accessorio è necessario per usare l'app: sono entrambi controlli aggiuntivi rispetto a quelli a schermo.
+
+## Stato
+
+Prototipo funzionante, già compilato e testato su iPhone reale. Nato come costola di un progetto di ricerca precedente, ora sviluppato come app a sé stante.

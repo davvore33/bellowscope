@@ -1,0 +1,416 @@
+import SwiftUI
+
+struct ContentView: View {
+    @StateObject private var camera = CameraController()
+    @StateObject private var dial = DialZoomController()
+    @StateObject private var shutterInput = ShutterInputController()
+    @StateObject private var levelController = LevelController()
+    @State private var showLevel = false
+    @ObservedObject private var log = EventLog.shared
+    @State private var showLog = false
+    @State private var isPinching = false
+    @State private var pinchStartZoom: CGFloat = 1.0
+    @State private var isDialActive = false
+    @State private var dialIdleTask: Task<Void, Never>?
+    @State private var showGrid = false
+    @State private var focusReticle: CGPoint?
+    @State private var focusReticleTask: Task<Void, Never>?
+    @State private var isQuickTaking = false
+    @State private var isPressingShutter = false
+    @State private var shutterPressTask: Task<Void, Never>?
+    @State private var showQualitySettings = false
+    @State private var flashOpacity: Double = 0
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            SystemGestureDeferrer()
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+            CaptureEventCatcher {
+                EventLog.shared.add("Shutter", "AVCaptureEvent (tasto volume fisico)")
+                camera.triggerShutter()
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
+            CameraPreviewView(session: camera.session) { layerPoint, devicePoint in
+                camera.focusAndExpose(at: devicePoint)
+                showFocusReticle(at: layerPoint)
+            }
+            .ignoresSafeArea()
+            .gesture(
+                MagnificationGesture()
+                    .onChanged { value in
+                        if !isPinching {
+                            pinchStartZoom = camera.zoomFactor
+                            isPinching = true
+                        }
+                        camera.setZoom(to: pinchStartZoom * value)
+                    }
+                    .onEnded { _ in isPinching = false }
+            )
+
+            // Anteprima con LUT applicata via Core Image/Metal, sovrapposta a quella diretta
+            // sopra: attiva solo quando c'è una LUT selezionata, e non intercetta i tocchi, cosi'
+            // pinch/tap-to-focus continuano a funzionare sull'anteprima reale sottostante.
+            if camera.activeLUTURL != nil {
+                LUTPreviewView(renderer: camera.lutRenderer)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+            }
+
+            if showGrid { GridOverlayView() }
+
+            if camera.isZebraEnabled {
+                ZebraOverlayView(cells: camera.zebraCells, cols: camera.zebraCols, rows: camera.zebraRows)
+                    .ignoresSafeArea()
+            }
+
+            if showLevel {
+                LevelOverlayView(angleDegrees: levelController.angleDegrees, isLevel: levelController.isLevel)
+            }
+
+            if let focusReticle {
+                Rectangle()
+                    .stroke(.yellow, lineWidth: 1.5)
+                    .frame(width: 80, height: 80)
+                    .position(focusReticle)
+                    .allowsHitTesting(false)
+            }
+
+            VStack {
+                topControls
+
+                if camera.isHistogramEnabled {
+                    HStack {
+                        Spacer()
+                        HistogramView(histogram: camera.histogram)
+                            .padding(.trailing, 10)
+                    }
+                }
+
+                Spacer()
+
+                if camera.isRecordingVideo {
+                    recordingBadge
+                }
+
+                if showLog {
+                    logOverlay
+                }
+
+                VStack(spacing: 6) {
+                    Text(String(format: "%.1f×", camera.zoomFactor))
+                        .font(.footnote.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.yellow)
+                        .contentTransition(.numericText())
+                        .animation(.easeOut(duration: 0.2), value: camera.zoomFactor)
+
+                    ZoomControlView(stops: camera.zoomStops, current: camera.zoomFactor) { stop in
+                        camera.animateZoom(to: stop)
+                    }
+                }
+                .padding(.bottom, 14)
+                .allowsHitTesting(!isDialActive)
+
+                modeSwitcher
+                    .padding(.bottom, 10)
+                    .allowsHitTesting(!isDialActive)
+
+                HStack {
+                    // Riquadro che apre l'app Foto reale (schema URL non ufficiale ma stabile da
+                    // anni: PHPickerViewController è stato scartato perché il tocco su una foto
+                    // la seleziona soltanto, non la apre). Il debug sul campo resta accessibile
+                    // con una pressione lunga nello stesso punto, cosi' non serve un altro slot.
+                    Button {
+                        openURL(URL(string: "photos-redirect://")!)
+                    } label: {
+                        Image(systemName: "photo.on.rectangle")
+                            .font(.title3)
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .simultaneousGesture(
+                        LongPressGesture(minimumDuration: 1.2).onEnded { _ in showLog.toggle() }
+                    )
+                    .padding(.leading)
+
+                    Spacer()
+
+                    shutterButton
+
+                    Spacer()
+
+                    Button {
+                        camera.toggleCameraPosition()
+                    } label: {
+                        Image(systemName: "arrow.triangle.2.circlepath.camera")
+                            .font(.title2)
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(.black.opacity(0.4), in: Circle())
+                    }
+                    .disabled(camera.isRecordingVideo)
+                    .padding(.trailing)
+                }
+                .padding(.bottom, 24)
+                .allowsHitTesting(!isDialActive)
+            }
+
+            if let countdown = camera.countdownRemaining {
+                Text("\(countdown)")
+                    .font(.system(size: 96, weight: .bold))
+                    .foregroundStyle(.white)
+                    .allowsHitTesting(false)
+            }
+
+            Color.white
+                .opacity(flashOpacity)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+        }
+        .sensoryFeedback(.impact, trigger: camera.captureFlashTick)
+        .onChange(of: camera.captureFlashTick) {
+            flashOpacity = 1
+            withAnimation(.easeOut(duration: 0.25)) { flashOpacity = 0 }
+        }
+        .onAppear {
+            camera.requestAccessAndConfigure()
+            dial.onZoomDelta = { delta in
+                camera.adjustZoom(by: delta)
+                markDialActive()
+            }
+            shutterInput.onTrigger = { camera.triggerShutter() }
+            dial.start()
+            shutterInput.start()
+        }
+        .alert("Errore fotocamera", isPresented: Binding(
+            get: { camera.errorMessage != nil },
+            set: { if !$0 { camera.errorMessage = nil } }
+        )) {
+            Button("OK") { camera.errorMessage = nil }
+        } message: {
+            Text(camera.errorMessage ?? "")
+        }
+        .sheet(isPresented: $showQualitySettings) {
+            QualitySettingsSheet(camera: camera)
+                .presentationDetents([.medium])
+        }
+    }
+
+    private var topControls: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            topControlsRow
+        }
+        .allowsHitTesting(!isDialActive)
+    }
+
+    private var topControlsRow: some View {
+        HStack(spacing: 20) {
+            Button {
+                camera.cycleFlashMode()
+            } label: {
+                Image(systemName: flashIconName)
+            }
+
+            if camera.isLivePhotoSupported, camera.mode == .photo {
+                Button {
+                    camera.isLivePhotoEnabled.toggle()
+                } label: {
+                    Image(systemName: camera.isLivePhotoEnabled ? "livephoto" : "livephoto.slash")
+                }
+            }
+
+            if camera.isHDRSupported {
+                Button {
+                    camera.setHDREnabled(!camera.isHDREnabled)
+                } label: {
+                    Text("HDR").font(.caption.weight(.bold))
+                        .opacity(camera.isHDREnabled ? 1 : 0.4)
+                }
+            }
+
+            if camera.mode == .photo {
+                Button {
+                    camera.timerSeconds = [0, 3, 10].first { $0 > camera.timerSeconds } ?? 0
+                } label: {
+                    HStack(spacing: 2) {
+                        Image(systemName: camera.timerSeconds == 0 ? "timer" : "timer.circle.fill")
+                        if camera.timerSeconds > 0 {
+                            Text("\(camera.timerSeconds)s").font(.caption)
+                        }
+                    }
+                }
+            }
+
+            Button {
+                showGrid.toggle()
+            } label: {
+                Image(systemName: showGrid ? "grid" : "square")
+            }
+
+            Button {
+                camera.setHistogramEnabled(!camera.isHistogramEnabled)
+            } label: {
+                Image(systemName: "chart.bar.fill")
+                    .opacity(camera.isHistogramEnabled ? 1 : 0.4)
+            }
+
+            Button {
+                camera.setZebraEnabled(!camera.isZebraEnabled)
+            } label: {
+                Image(systemName: "line.diagonal")
+                    .opacity(camera.isZebraEnabled ? 1 : 0.4)
+            }
+
+            Button {
+                showLevel.toggle()
+                if showLevel { levelController.start() } else { levelController.stop() }
+            } label: {
+                Image(systemName: "gyroscope")
+                    .opacity(showLevel ? 1 : 0.4)
+            }
+
+            Button {
+                showQualitySettings = true
+            } label: {
+                Image(systemName: "gearshape")
+            }
+        }
+        .font(.title3)
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(.black.opacity(0.35), in: Capsule())
+        .padding(.top, 12)
+        .padding(.horizontal, 10)
+    }
+
+    private var flashIconName: String {
+        switch camera.flashMode {
+        case .auto: return "bolt.badge.automatic"
+        case .on: return "bolt.fill"
+        default: return "bolt.slash"
+        }
+    }
+
+    private var modeSwitcher: some View {
+        HStack(spacing: 24) {
+            modeButton("FOTO", mode: .photo)
+            modeButton("VIDEO", mode: .video)
+        }
+        .disabled(camera.isRecordingVideo)
+    }
+
+    private func modeButton(_ title: String, mode: CaptureMode) -> some View {
+        Button {
+            camera.setMode(mode)
+        } label: {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(camera.mode == mode ? .yellow : .white.opacity(0.6))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
+        }
+    }
+
+    private var shutterButton: some View {
+        ZStack {
+            if camera.mode == .video {
+                Circle()
+                    .fill(.red)
+                    .frame(width: camera.isRecordingVideo ? 32 : 60, height: camera.isRecordingVideo ? 32 : 60)
+                    .animation(.easeInOut(duration: 0.15), value: camera.isRecordingVideo)
+                Circle()
+                    .strokeBorder(.white, lineWidth: 4)
+                    .frame(width: 72, height: 72)
+            } else {
+                Circle()
+                    .fill(isQuickTaking ? .red : .white)
+                    .frame(width: isQuickTaking ? 32 : 60, height: isQuickTaking ? 32 : 60)
+                    .animation(.easeInOut(duration: 0.15), value: isQuickTaking)
+                Circle()
+                    .strokeBorder(.white, lineWidth: 4)
+                    .frame(width: 72, height: 72)
+            }
+        }
+        .contentShape(Circle())
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    guard !isPressingShutter else { return }
+                    isPressingShutter = true
+                    shutterPressTask = Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 400_000_000)
+                        guard !Task.isCancelled, isPressingShutter, camera.mode == .photo else { return }
+                        isQuickTaking = true
+                        camera.startVideoRecording()
+                    }
+                }
+                .onEnded { _ in
+                    isPressingShutter = false
+                    shutterPressTask?.cancel()
+                    if isQuickTaking {
+                        isQuickTaking = false
+                        camera.stopVideoRecording()
+                    } else {
+                        camera.triggerShutter()
+                    }
+                }
+        )
+    }
+
+    private var recordingBadge: some View {
+        let minutes = Int(camera.recordingDuration) / 60
+        let seconds = Int(camera.recordingDuration) % 60
+        return Text(String(format: "● %02d:%02d", minutes, seconds))
+            .font(.footnote.monospacedDigit().weight(.semibold))
+            .foregroundStyle(.red)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(.black.opacity(0.4), in: Capsule())
+            .padding(.bottom, 6)
+    }
+
+    /// Mentre l'accessorio esterno genera movimento, disabilita il tocco sugli altri controlli: il cursore
+    /// sintetico di AssistiveTouch, scorrendo sullo schermo, può altrimenti "toccare" per sbaglio
+    /// un bottone (es. flip fotocamera) che attraversa durante la rotazione.
+    private func markDialActive() {
+        isDialActive = true
+        dialIdleTask?.cancel()
+        dialIdleTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            if !Task.isCancelled { isDialActive = false }
+        }
+    }
+
+    private func showFocusReticle(at point: CGPoint) {
+        focusReticle = point
+        focusReticleTask?.cancel()
+        focusReticleTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            if !Task.isCancelled { focusReticle = nil }
+        }
+    }
+
+    private var logOverlay: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(log.entries.suffix(40)) { e in
+                    Text("[\(e.source)] \(e.text)")
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(.white)
+                }
+            }
+            .padding(8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: 220)
+        .background(.black.opacity(0.6))
+        .padding(.horizontal)
+    }
+}
