@@ -26,3 +26,14 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: "Serve per mostrare il mirino e scattare foto/video."
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Serve per salvare foto e video nel Rullino."
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Serve per registrare l'audio dei video."
+  RangefinderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Rangefinder
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Rangefinder.app/Rangefinder"
+        BUNDLE_LOADER: "$(TEST_HOST)"

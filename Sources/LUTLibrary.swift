@@ -11,7 +11,7 @@ struct LUT3D {
     let rgbaData: [Float]
 }
 
-enum LUTParseError: Error, LocalizedError {
+enum LUTParseError: Error, LocalizedError, Equatable {
     case unsupported1D
     case malformed
 

@@ -9,7 +9,7 @@ enum CaptureMode {
     case video
 }
 
-enum PhotoFormat: CaseIterable {
+enum PhotoFormat: String, CaseIterable {
     case auto, jpeg, heif, raw
 
     var label: String {
@@ -67,6 +67,10 @@ final class CameraController: NSObject, ObservableObject {
     @Published var zoomStops: [CGFloat] = [1.0]
     @Published var position: AVCaptureDevice.Position = .back
     @Published var errorMessage: String?
+    /// true quando `errorMessage` riguarda un permesso negato (fotocamera/microfono/Rullino):
+    /// la UI offre in quel caso anche un bottone "Apri Impostazioni".
+    @Published var errorNeedsSettings = false
+    @Published var isMicrophoneAuthorized = true
 
     @Published var mode: CaptureMode = .photo
     @Published var flashMode: AVCaptureDevice.FlashMode = .auto
@@ -80,13 +84,23 @@ final class CameraController: NSObject, ObservableObject {
     @Published var recordingDuration: TimeInterval = 0
     @Published var focusPoint: CGPoint?
 
-    @Published var photoFormat: PhotoFormat = .auto
+    /// Persistito: resta la scelta dell'utente tra un lancio e l'altro.
+    @Published var photoFormat: PhotoFormat = .auto {
+        didSet { UserDefaults.standard.set(photoFormat.rawValue, forKey: DefaultsKey.photoFormat.rawValue) }
+    }
     @Published var isRawSupported = false
     @Published var isProRAWSupported = false
 
-    @Published var videoResolution: VideoResolution = .p1080
+    /// Persistiti: `configureSession`/`setVideoResolution` li trattano già come "preferenza
+    /// dell'utente da onorare se il sensore corrente la supporta", esattamente il ruolo che
+    /// serve per leggerli da `UserDefaults` prima che la sessione si configuri.
+    @Published var videoResolution: VideoResolution = .p1080 {
+        didSet { UserDefaults.standard.set(videoResolution.rawValue, forKey: DefaultsKey.videoResolution.rawValue) }
+    }
     @Published var availableVideoResolutions: [VideoResolution] = [.p1080]
-    @Published var videoFrameRate = 30
+    @Published var videoFrameRate = 30 {
+        didSet { UserDefaults.standard.set(videoFrameRate, forKey: DefaultsKey.videoFrameRate.rawValue) }
+    }
     @Published var availableFrameRates: [Int] = [30]
     @Published var isVideo10BitActive = false
 
@@ -105,8 +119,17 @@ final class CameraController: NSObject, ObservableObject {
     /// Incrementato ad ogni cambiamento della libreria LUT su disco (import, pulizia): la UI
     /// ricostruisce l'albero delle cartelle da `LUTLibrary.buildTree()` quando cambia.
     @Published var lutLibraryVersion = 0
-    @Published var activeLUTURL: URL?
+    /// Persistita come path assoluto: `Documents/` è stabile tra un lancio e l'altro sullo
+    /// stesso dispositivo. Se il file non esiste più (LUT cancellata), `loadPersistedSettings`
+    /// semplicemente non la riattiva, invece di puntare a un URL morto.
+    @Published var activeLUTURL: URL? {
+        didSet { UserDefaults.standard.set(activeLUTURL?.path, forKey: DefaultsKey.activeLUTPath.rawValue) }
+    }
     @Published var lutError: String?
+
+    private enum DefaultsKey: String {
+        case photoFormat, videoResolution, videoFrameRate, activeLUTPath
+    }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
         .back: 10.0,
@@ -137,7 +160,7 @@ final class CameraController: NSObject, ObservableObject {
     /// quello mostrato in UI) e il `videoZoomFactor` reale da passare al device. Su un obiettivo
     /// singolo (front, o back senza ultra-wide) vale 1.0 e la conversione è un no-op.
     private var zoomFactorBase: CGFloat = 1.0
-    private var recordingTimer: Timer?
+    private var recordingTimerTask: Task<Void, Never>?
     private var recordingStart: Date?
 
     /// Coordina la coppia foto+video di una Live Photo: i due delegate (`didFinishProcessingPhoto`
@@ -156,6 +179,7 @@ final class CameraController: NSObject, ObservableObject {
 
     override init() {
         super.init()
+        loadPersistedSettings()
         frameAnalyzer.onHistogram = { [weak self] histogram in
             Task { @MainActor in self?.histogram = histogram }
         }
@@ -164,6 +188,29 @@ final class CameraController: NSObject, ObservableObject {
                 self?.zebraCells = cells
                 self?.zebraCols = cols
                 self?.zebraRows = rows
+            }
+        }
+    }
+
+    /// Chiamata una sola volta, prima che la sessione si configuri: i valori letti qui diventano
+    /// la "preferenza dell'utente da onorare se il sensore la supporta", lo stesso ruolo che
+    /// `configureSession` già dà ai valori di default `= .p1080` ecc. qui sopra.
+    private func loadPersistedSettings() {
+        let d = UserDefaults.standard
+        if let raw = d.string(forKey: DefaultsKey.photoFormat.rawValue), let format = PhotoFormat(rawValue: raw) {
+            photoFormat = format
+        }
+        if d.object(forKey: DefaultsKey.videoResolution.rawValue) != nil,
+           let resolution = VideoResolution(rawValue: d.integer(forKey: DefaultsKey.videoResolution.rawValue)) {
+            videoResolution = resolution
+        }
+        if d.object(forKey: DefaultsKey.videoFrameRate.rawValue) != nil {
+            videoFrameRate = d.integer(forKey: DefaultsKey.videoFrameRate.rawValue)
+        }
+        if let path = d.string(forKey: DefaultsKey.activeLUTPath.rawValue) {
+            let url = URL(fileURLWithPath: path)
+            if FileManager.default.fileExists(atPath: url.path) {
+                setActiveLUT(url)
             }
         }
     }
@@ -255,16 +302,52 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     func requestAccessAndConfigure() {
-        AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-            guard let self else { return }
-            guard granted else {
-                Task { @MainActor in self.errorMessage = "Accesso alla fotocamera negato. Abilitalo in Impostazioni." }
-                return
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            configureSession(position: .back)
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+                Task { @MainActor in
+                    guard let self else { return }
+                    if granted {
+                        self.configureSession(position: .back)
+                    } else {
+                        self.reportPermissionDenied("Accesso alla fotocamera negato.")
+                    }
+                }
             }
-            self.configureSession(position: .back)
+        default:
+            reportPermissionDenied("Accesso alla fotocamera negato.")
         }
-        AVCaptureDevice.requestAccess(for: .audio) { _ in }
-        PHPhotoLibrary.requestAuthorization(for: .addOnly) { _ in }
+
+        switch AVCaptureDevice.authorizationStatus(for: .audio) {
+        case .authorized:
+            break
+        case .notDetermined:
+            AVCaptureDevice.requestAccess(for: .audio) { [weak self] granted in
+                guard !granted else { return }
+                Task { @MainActor in self?.isMicrophoneAuthorized = false }
+            }
+        default:
+            Task { @MainActor in self.isMicrophoneAuthorized = false }
+        }
+
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
+            guard status != .authorized, status != .limited else { return }
+            Task { @MainActor in
+                self?.reportPermissionDenied("Accesso al Rullino negato: le foto e i video scattati non potranno essere salvati.")
+            }
+        }
+    }
+
+    /// Hop esplicito sul MainActor per i due `@Published` coinvolti: `CameraController` non è
+    /// `@MainActor` (vedi il commento sulla classe), quindi ogni scrittura verso la UI passa da
+    /// qui come il resto del file, anche quando la chiamata arriva già dal MainActor.
+    private func reportPermissionDenied(_ message: String) {
+        Task { @MainActor in
+            self.errorMessage = "\(message) Abilitalo in Impostazioni."
+            self.errorNeedsSettings = true
+        }
     }
 
     /// Passa da posteriore ad anteriore e viceversa, ricreando solo l'input (la sessione resta attiva).
@@ -386,8 +469,8 @@ final class CameraController: NSObject, ObservableObject {
             // video) è quello con il range più ampio.
             self.zoomFactorBase = device.virtualDeviceSwitchOverVideoZoomFactors.first.map { CGFloat($0.doubleValue) } ?? 1.0
             let desiredMax = Self.maxZoomByPosition[position] ?? 2.0
-            self.maxZoom = min(desiredMax, device.maxAvailableVideoZoomFactor / self.zoomFactorBase)
-            self.minZoom = device.minAvailableVideoZoomFactor / self.zoomFactorBase
+            self.maxZoom = min(desiredMax, ZoomMath.displayZoom(fromDevice: device.maxAvailableVideoZoomFactor, base: self.zoomFactorBase))
+            self.minZoom = ZoomMath.displayZoom(fromDevice: device.minAvailableVideoZoomFactor, base: self.zoomFactorBase)
             Task { @MainActor in
                 EventLog.shared.add("Camera", "device=\(device.deviceType.rawValue) switchOver=\(device.virtualDeviceSwitchOverVideoZoomFactors) deviceMin/Max=\(device.minAvailableVideoZoomFactor)/\(device.maxAvailableVideoZoomFactor) displayMin/Max=\(self.minZoom)/\(self.maxZoom)")
             }
@@ -406,7 +489,7 @@ final class CameraController: NSObject, ObservableObject {
                 self.session.startRunning()
             }
 
-            let stops = self.computeZoomStops(minZoom: self.minZoom, maxZoom: self.maxZoom)
+            let stops = ZoomMath.zoomStops(minZoom: self.minZoom, maxZoom: self.maxZoom)
             let hdrSupported = device.activeFormat.isVideoHDRSupported
             let rawTypes = self.photoOutput.availableRawPhotoPixelFormatTypes
             Task { @MainActor in
@@ -536,18 +619,6 @@ final class CameraController: NSObject, ObservableObject {
         }
     }
 
-    /// Le tacche ".5×/1×/2×/..." della UI, in stile Fotocamere di sistema, distribuite
-    /// nell'intervallo consentito per la posizione corrente (0.5–10× dietro se c'è l'ultra-wide,
-    /// 1–2× davanti).
-    private func computeZoomStops(minZoom: CGFloat, maxZoom: CGFloat) -> [CGFloat] {
-        let candidates: [CGFloat] = [minZoom, 1.0, 2.0, 5.0, maxZoom]
-        var stops: [CGFloat] = []
-        for c in candidates where c >= minZoom && c <= maxZoom && c > (stops.last ?? minZoom - 1) {
-            stops.append(c)
-        }
-        return stops
-    }
-
     /// Chiamata su `sessionQueue` dopo ogni cambio di `activeFormat` (risoluzione, HDR, fps): il
     /// nuovo formato può avere un `maxAvailableVideoZoomFactor` diverso da quello precedente, quindi
     /// vanno ricalcolate le tacche mostrate in UI e, se lo zoom attuale ora eccede il nuovo massimo,
@@ -556,17 +627,17 @@ final class CameraController: NSObject, ObservableObject {
         // zoomFactorBase non cambia qui (stesso device, cambia solo l'activeFormat), ma min/max
         // del device possono dipendere dal formato: vanno riconvertiti in spazio "display".
         let desiredMax = Self.maxZoomByPosition[position] ?? 2.0
-        let newMax = min(desiredMax, device.maxAvailableVideoZoomFactor / self.zoomFactorBase)
-        let newMin = device.minAvailableVideoZoomFactor / self.zoomFactorBase
+        let newMax = min(desiredMax, ZoomMath.displayZoom(fromDevice: device.maxAvailableVideoZoomFactor, base: self.zoomFactorBase))
+        let newMin = ZoomMath.displayZoom(fromDevice: device.minAvailableVideoZoomFactor, base: self.zoomFactorBase)
         self.maxZoom = newMax
         self.minZoom = newMin
-        let currentDisplay = device.videoZoomFactor / self.zoomFactorBase
+        let currentDisplay = ZoomMath.displayZoom(fromDevice: device.videoZoomFactor, base: self.zoomFactorBase)
         if currentDisplay > newMax {
             self.applyZoom(newMax, on: device)
         } else if currentDisplay < newMin {
             self.applyZoom(newMin, on: device)
         }
-        let stops = self.computeZoomStops(minZoom: newMin, maxZoom: newMax)
+        let stops = ZoomMath.zoomStops(minZoom: newMin, maxZoom: newMax)
         Task { @MainActor in self.zoomStops = stops }
     }
 
@@ -575,7 +646,7 @@ final class CameraController: NSObject, ObservableObject {
     func adjustZoom(by delta: CGFloat) {
         sessionQueue.async {
             guard let device = self.device else { return }
-            let currentDisplay = device.videoZoomFactor / self.zoomFactorBase
+            let currentDisplay = ZoomMath.displayZoom(fromDevice: device.videoZoomFactor, base: self.zoomFactorBase)
             self.applyZoom(min(max(currentDisplay + delta, self.minZoom), self.maxZoom), on: device)
         }
     }
@@ -607,7 +678,7 @@ final class CameraController: NSObject, ObservableObject {
     private func applyZoom(_ factor: CGFloat, on device: AVCaptureDevice, rate: Float = 64) {
         do {
             try device.lockForConfiguration()
-            device.ramp(toVideoZoomFactor: factor * zoomFactorBase, withRate: rate)
+            device.ramp(toVideoZoomFactor: ZoomMath.deviceZoom(fromDisplay: factor, base: zoomFactorBase), withRate: rate)
             device.unlockForConfiguration()
         } catch {
             return
@@ -728,21 +799,27 @@ final class CameraController: NSObject, ObservableObject {
         }
     }
 
+    /// Un `Task` invece di `Timer.scheduledTimer`: la chiusura di quest'ultimo è tipizzata
+    /// `@Sendable`, e catturare `self` (anche solo `weak`) dentro vi genera un warning del
+    /// compilatore nonostante l'aggiornamento della UI sia già instradato sul MainActor.
     @MainActor
     private func startRecordingTimer() {
         recordingDuration = 0
-        recordingTimer?.invalidate()
+        recordingTimerTask?.cancel()
         guard let start = recordingStart else { return }
-        recordingTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            let elapsed = Date().timeIntervalSince(start)
-            Task { @MainActor in self?.recordingDuration = elapsed }
+        recordingTimerTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard !Task.isCancelled, let self else { return }
+                self.recordingDuration = Date().timeIntervalSince(start)
+            }
         }
     }
 
     @MainActor
     private func stopRecordingTimer() {
-        recordingTimer?.invalidate()
-        recordingTimer = nil
+        recordingTimerTask?.cancel()
+        recordingTimerTask = nil
         recordingDuration = 0
         isRecordingVideo = false
     }

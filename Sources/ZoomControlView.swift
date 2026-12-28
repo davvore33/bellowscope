@@ -21,6 +21,8 @@ struct ZoomControlView: View {
                         .background(.black.opacity(0.4), in: Circle())
                 }
                 .animation(.easeOut(duration: 0.2), value: current)
+                .accessibilityLabel("Zoom \(label(for: stop))×")
+                .accessibilityAddTraits(active ? .isSelected : [])
             }
         }
         .padding(.horizontal, 10)
@@ -28,11 +30,13 @@ struct ZoomControlView: View {
         .background(.black.opacity(0.35), in: Capsule())
     }
 
-    private func isActive(_ stop: CGFloat) -> Bool {
+    /// Accesso di default (non `private`) così i test possono chiamarla senza istanziare una
+    /// sessione camera: è pura, non tocca nient'altro della view.
+    func isActive(_ stop: CGFloat) -> Bool {
         abs(stop - current) < 0.05
     }
 
-    private func label(for stop: CGFloat) -> String {
+    func label(for stop: CGFloat) -> String {
         let rounded = (stop * 10).rounded() / 10
         if rounded == rounded.rounded() {
             return String(format: "%.0f", rounded)

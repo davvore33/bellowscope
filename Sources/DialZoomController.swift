@@ -35,7 +35,8 @@ final class DialZoomController: ObservableObject {
     /// rotazione reale: va scartato invece di causare un salto di zoom istantaneo.
     private static let maxPlausibleDelta: Float = 6.0
 
-    private func handleMove(dx: Float, dy: Float) {
+    /// Accesso di default (non `private`) così i test possono chiamarla direttamente.
+    func handleMove(dx: Float, dy: Float) {
         EventLog.shared.add("Dial", "move dx=\(dx) dy=\(dy)")
         let delta = abs(dx) >= abs(dy) ? dx : dy
         guard abs(delta) <= Self.maxPlausibleDelta else {

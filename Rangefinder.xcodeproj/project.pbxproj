@@ -11,28 +11,46 @@
 		0F5C13E5A9946398D5881152 /* HistogramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */; };
 		1770C762F0D757438C0072A7 /* RangefinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E8D75F3F54733198D507B37 /* RangefinderApp.swift */; };
 		2731227E0790FBD8ABCA4414 /* LevelOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */; };
+		4766773EF887474EFB49E65E /* ZoomMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29359C4C43D95AA10BF142A0 /* ZoomMathTests.swift */; };
 		4CA0D28AE287AB82D5608A57 /* DialZoomController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85E740297F575C9FB9EB94FF /* DialZoomController.swift */; };
+		4EDF2BD708F9FB03F09CD617 /* LUTParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1737FC857C9B8D341FCCDD5 /* LUTParserTests.swift */; };
 		4FB3BECE614C92B01150E3A4 /* FrameAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A63DCD97BA59C28DEE7EF52 /* FrameAnalyzer.swift */; };
 		64008BE499B034689E89AF96 /* CaptureEventCatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4528631B1E441AC4BC5B8A49 /* CaptureEventCatcher.swift */; };
 		65852125BE6E997E7ECEB8CD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0376A5615BFBDC2985F5EB /* ContentView.swift */; };
 		7D85A427791AC2F28BE03F4C /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054EDBF454BA1F2EFBE591BC /* CameraController.swift */; };
 		879C9934106EC7FE62904F15 /* GridOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA511B768C44BC596C91BC6C /* GridOverlayView.swift */; };
+		948D531A00B333B9EE1F01C4 /* ZoomControlViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E00C0FB0728F49B7AF9B445 /* ZoomControlViewTests.swift */; };
 		95C45449D513B96597A214A5 /* ShutterInputController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */; };
 		9DF57981BFA2A0A0C4B46630 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 129C3B4752ABF539854110F8 /* Assets.xcassets */; };
 		A2679938824145B304EA8611 /* LevelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BD2CF470B3C4B68FDE63C3 /* LevelController.swift */; };
 		A50A0852576787425DABF409 /* EventLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47297C3BACE87EF7FEAB7858 /* EventLog.swift */; };
 		C2973E07FD6116D05609F3E0 /* SystemGestureDeferrer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */; };
 		C75ABEC42C1D5EB01E7BF15C /* QualitySettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028C542729051A7AA9B51B93 /* QualitySettingsSheet.swift */; };
+		CAEA0AA8DBACFB3B98132C1E /* DialZoomControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */; };
 		CD9427538AD1478092202E1E /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */; };
 		ECFABBB1B91AEF4CA0671AE0 /* ZoomControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */; };
 		F711090384252CDE688DD6FE /* LUTPreviewRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */; };
 		FCE32480D1DC3B0A568A40B1 /* ZebraOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */; };
+		FEA92D899D54CDC29C888885 /* ZoomMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8A4B3643C3F7F45A25B5C0 /* ZoomMath.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		BCBBD8DEE7DABDB4C273CDF0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8D8C6C14788198755AB43D27 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB33661DE8F3C7138559F5B0;
+			remoteInfo = Rangefinder;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		028C542729051A7AA9B51B93 /* QualitySettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QualitySettingsSheet.swift; sourceTree = "<group>"; };
 		054EDBF454BA1F2EFBE591BC /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
 		129C3B4752ABF539854110F8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1E8A4B3643C3F7F45A25B5C0 /* ZoomMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomMath.swift; sourceTree = "<group>"; };
+		29359C4C43D95AA10BF142A0 /* ZoomMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomMathTests.swift; sourceTree = "<group>"; };
+		299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialZoomControllerTests.swift; sourceTree = "<group>"; };
 		412B3F5488ADD4340775BF5E /* Rangefinder.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Rangefinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4528631B1E441AC4BC5B8A49 /* CaptureEventCatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureEventCatcher.swift; sourceTree = "<group>"; };
 		47297C3BACE87EF7FEAB7858 /* EventLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventLog.swift; sourceTree = "<group>"; };
@@ -41,11 +59,14 @@
 		5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistogramView.swift; sourceTree = "<group>"; };
 		6A63DCD97BA59C28DEE7EF52 /* FrameAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameAnalyzer.swift; sourceTree = "<group>"; };
 		70EB043E659BD584352636D7 /* LUTLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTLibrary.swift; sourceTree = "<group>"; };
+		7339FCFD7ECCC1B8A304D57D /* RangefinderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RangefinderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		85E740297F575C9FB9EB94FF /* DialZoomController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialZoomController.swift; sourceTree = "<group>"; };
 		8E8D75F3F54733198D507B37 /* RangefinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangefinderApp.swift; sourceTree = "<group>"; };
+		9E00C0FB0728F49B7AF9B445 /* ZoomControlViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomControlViewTests.swift; sourceTree = "<group>"; };
 		A1BD2CF470B3C4B68FDE63C3 /* LevelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelController.swift; sourceTree = "<group>"; };
 		A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTPreviewRenderer.swift; sourceTree = "<group>"; };
 		BA511B768C44BC596C91BC6C /* GridOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridOverlayView.swift; sourceTree = "<group>"; };
+		C1737FC857C9B8D341FCCDD5 /* LUTParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTParserTests.swift; sourceTree = "<group>"; };
 		D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZebraOverlayView.swift; sourceTree = "<group>"; };
 		DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelOverlayView.swift; sourceTree = "<group>"; };
@@ -77,14 +98,27 @@
 				EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */,
 				D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */,
 				5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */,
+				1E8A4B3643C3F7F45A25B5C0 /* ZoomMath.swift */,
 			);
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		5BD48B4433A92FD27798330B /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */,
+				C1737FC857C9B8D341FCCDD5 /* LUTParserTests.swift */,
+				9E00C0FB0728F49B7AF9B445 /* ZoomControlViewTests.swift */,
+				29359C4C43D95AA10BF142A0 /* ZoomMathTests.swift */,
+			);
+			path = Tests;
 			sourceTree = "<group>";
 		};
 		6095AFB855713DB4F2A4B7E1 = {
 			isa = PBXGroup;
 			children = (
 				56068851F8FABEF7DB62436B /* Sources */,
+				5BD48B4433A92FD27798330B /* Tests */,
 				9F004DCF02ECCEA7F071BCA3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -93,6 +127,7 @@
 			isa = PBXGroup;
 			children = (
 				412B3F5488ADD4340775BF5E /* Rangefinder.app */,
+				7339FCFD7ECCC1B8A304D57D /* RangefinderTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -100,6 +135,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		71A068D993E402B44A028FB6 /* RangefinderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 43FE608C05B4FA2D2061FFCB /* Build configuration list for PBXNativeTarget "RangefinderTests" */;
+			buildPhases = (
+				EF6FA3DB5BA95EE3388CDFEC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				63F203D9422814C427AC23E9 /* PBXTargetDependency */,
+			);
+			name = RangefinderTests;
+			packageProductDependencies = (
+			);
+			productName = RangefinderTests;
+			productReference = 7339FCFD7ECCC1B8A304D57D /* RangefinderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		BB33661DE8F3C7138559F5B0 /* Rangefinder */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 0904631EDDD6B7828C7C558D /* Build configuration list for PBXNativeTarget "Rangefinder" */;
@@ -127,6 +180,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					71A068D993E402B44A028FB6 = {
+						DevelopmentTeam = 77N9NQAYXD;
+						ProvisioningStyle = Automatic;
+					};
 					BB33661DE8F3C7138559F5B0 = {
 						DevelopmentTeam = 77N9NQAYXD;
 						ProvisioningStyle = Automatic;
@@ -148,6 +205,7 @@
 			projectRoot = "";
 			targets = (
 				BB33661DE8F3C7138559F5B0 /* Rangefinder */,
+				71A068D993E402B44A028FB6 /* RangefinderTests */,
 			);
 		};
 /* End PBXProject section */
@@ -187,10 +245,30 @@
 				C2973E07FD6116D05609F3E0 /* SystemGestureDeferrer.swift in Sources */,
 				FCE32480D1DC3B0A568A40B1 /* ZebraOverlayView.swift in Sources */,
 				ECFABBB1B91AEF4CA0671AE0 /* ZoomControlView.swift in Sources */,
+				FEA92D899D54CDC29C888885 /* ZoomMath.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF6FA3DB5BA95EE3388CDFEC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CAEA0AA8DBACFB3B98132C1E /* DialZoomControllerTests.swift in Sources */,
+				4EDF2BD708F9FB03F09CD617 /* LUTParserTests.swift in Sources */,
+				948D531A00B333B9EE1F01C4 /* ZoomControlViewTests.swift in Sources */,
+				4766773EF887474EFB49E65E /* ZoomMathTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		63F203D9422814C427AC23E9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BB33661DE8F3C7138559F5B0 /* Rangefinder */;
+			targetProxy = BCBBD8DEE7DABDB4C273CDF0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		22521C74133F1F90442AD6F5 /* Debug */ = {
@@ -213,6 +291,23 @@
 				PRODUCT_BUNDLE_IDENTIFIER = local.rangefinder.Rangefinder;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		2E3E1C14B3CBC082D0ADF064 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.rangefinder.RangefinderTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rangefinder.app/Rangefinder";
 			};
 			name = Debug;
 		};
@@ -280,6 +375,23 @@
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
+		};
+		BEFF9627EC16A8DD79730F35 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.rangefinder.RangefinderTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Rangefinder.app/Rangefinder";
+			};
+			name = Release;
 		};
 		F3756A67F36C28768E791157 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -370,6 +482,15 @@
 			buildConfigurations = (
 				22521C74133F1F90442AD6F5 /* Debug */,
 				F3756A67F36C28768E791157 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		43FE608C05B4FA2D2061FFCB /* Build configuration list for PBXNativeTarget "RangefinderTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2E3E1C14B3CBC082D0ADF064 /* Debug */,
+				BEFF9627EC16A8DD79730F35 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

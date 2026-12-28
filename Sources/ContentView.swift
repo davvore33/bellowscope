@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @StateObject private var camera = CameraController()
@@ -97,6 +98,15 @@ struct ContentView: View {
                     recordingBadge
                 }
 
+                if camera.mode == .video, !camera.isMicrophoneAuthorized {
+                    Text("Audio disattivato: permesso microfono negato")
+                        .font(.caption2)
+                        .foregroundStyle(.yellow)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(.black.opacity(0.4), in: Capsule())
+                }
+
                 if showLog {
                     logOverlay
                 }
@@ -136,6 +146,8 @@ struct ContentView: View {
                     .simultaneousGesture(
                         LongPressGesture(minimumDuration: 1.2).onEnded { _ in showLog.toggle() }
                     )
+                    .accessibilityLabel("Galleria")
+                    .accessibilityHint("Apre l'app Foto")
                     .padding(.leading)
 
                     Spacer()
@@ -154,6 +166,7 @@ struct ContentView: View {
                             .background(.black.opacity(0.4), in: Circle())
                     }
                     .disabled(camera.isRecordingVideo)
+                    .accessibilityLabel("Cambia fotocamera")
                     .padding(.trailing)
                 }
                 .padding(.bottom, 24)
@@ -191,6 +204,12 @@ struct ContentView: View {
             get: { camera.errorMessage != nil },
             set: { if !$0 { camera.errorMessage = nil } }
         )) {
+            if camera.errorNeedsSettings {
+                Button("Apri Impostazioni") {
+                    camera.errorMessage = nil
+                    openURL(URL(string: UIApplication.openSettingsURLString)!)
+                }
+            }
             Button("OK") { camera.errorMessage = nil }
         } message: {
             Text(camera.errorMessage ?? "")
@@ -215,6 +234,8 @@ struct ContentView: View {
             } label: {
                 Image(systemName: flashIconName)
             }
+            .accessibilityLabel("Flash")
+            .accessibilityValue(flashAccessibilityValue)
 
             if camera.isLivePhotoSupported, camera.mode == .photo {
                 Button {
@@ -222,6 +243,8 @@ struct ContentView: View {
                 } label: {
                     Image(systemName: camera.isLivePhotoEnabled ? "livephoto" : "livephoto.slash")
                 }
+                .accessibilityLabel("Live Photo")
+                .accessibilityValue(camera.isLivePhotoEnabled ? "Attivo" : "Disattivato")
             }
 
             if camera.isHDRSupported {
@@ -231,6 +254,8 @@ struct ContentView: View {
                     Text("HDR").font(.caption.weight(.bold))
                         .opacity(camera.isHDREnabled ? 1 : 0.4)
                 }
+                .accessibilityLabel("HDR")
+                .accessibilityValue(camera.isHDREnabled ? "Attivo" : "Disattivato")
             }
 
             if camera.mode == .photo {
@@ -244,6 +269,8 @@ struct ContentView: View {
                         }
                     }
                 }
+                .accessibilityLabel("Autoscatto")
+                .accessibilityValue(camera.timerSeconds == 0 ? "Disattivato" : "\(camera.timerSeconds) secondi")
             }
 
             Button {
@@ -251,6 +278,8 @@ struct ContentView: View {
             } label: {
                 Image(systemName: showGrid ? "grid" : "square")
             }
+            .accessibilityLabel("Griglia")
+            .accessibilityValue(showGrid ? "Attiva" : "Disattivata")
 
             Button {
                 camera.setHistogramEnabled(!camera.isHistogramEnabled)
@@ -258,6 +287,8 @@ struct ContentView: View {
                 Image(systemName: "chart.bar.fill")
                     .opacity(camera.isHistogramEnabled ? 1 : 0.4)
             }
+            .accessibilityLabel("Istogramma")
+            .accessibilityValue(camera.isHistogramEnabled ? "Attivo" : "Disattivato")
 
             Button {
                 camera.setZebraEnabled(!camera.isZebraEnabled)
@@ -265,6 +296,8 @@ struct ContentView: View {
                 Image(systemName: "line.diagonal")
                     .opacity(camera.isZebraEnabled ? 1 : 0.4)
             }
+            .accessibilityLabel("Zebra")
+            .accessibilityValue(camera.isZebraEnabled ? "Attiva" : "Disattivata")
 
             Button {
                 showLevel.toggle()
@@ -273,12 +306,15 @@ struct ContentView: View {
                 Image(systemName: "gyroscope")
                     .opacity(showLevel ? 1 : 0.4)
             }
+            .accessibilityLabel("Livella")
+            .accessibilityValue(showLevel ? "Attiva" : "Disattivata")
 
             Button {
                 showQualitySettings = true
             } label: {
                 Image(systemName: "gearshape")
             }
+            .accessibilityLabel("Impostazioni")
         }
         .font(.title3)
         .foregroundStyle(.white)
@@ -294,6 +330,14 @@ struct ContentView: View {
         case .auto: return "bolt.badge.automatic"
         case .on: return "bolt.fill"
         default: return "bolt.slash"
+        }
+    }
+
+    private var flashAccessibilityValue: String {
+        switch camera.flashMode {
+        case .auto: return "Automatico"
+        case .on: return "Attivo"
+        default: return "Disattivato"
         }
     }
 
@@ -316,6 +360,7 @@ struct ContentView: View {
                 .padding(.vertical, 14)
                 .contentShape(Rectangle())
         }
+        .accessibilityAddTraits(camera.mode == mode ? .isSelected : [])
     }
 
     private var shutterButton: some View {
@@ -362,6 +407,20 @@ struct ContentView: View {
                     }
                 }
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(shutterAccessibilityLabel)
+        .accessibilityAction { camera.triggerShutter() }
+    }
+
+    /// Il bottone di scatto usa un `DragGesture` (serve per il QuickTake, tenere premuto per
+    /// avviare un video), non un `Button`: senza queste etichette esplicite VoiceOver non lo
+    /// esporrebbe affatto come elemento azionabile.
+    private var shutterAccessibilityLabel: String {
+        if camera.mode == .video {
+            return camera.isRecordingVideo ? "Ferma registrazione" : "Avvia registrazione"
+        }
+        return "Scatta foto"
     }
 
     private var recordingBadge: some View {
