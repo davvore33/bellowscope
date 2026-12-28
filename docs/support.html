@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viewbench — Supporto / Support</title>
+<style>
+  :root {
+    --bg: #121214;
+    --yellow: #ffcc00;
+    --text: #e8e8ea;
+    --muted: #9a9a9e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    line-height: 1.6;
+  }
+  header {
+    padding: 48px 24px 24px;
+    text-align: center;
+    border-bottom: 1px solid #2a2a2e;
+  }
+  header h1 { color: var(--yellow); font-size: 1.8rem; margin: 0 0 8px; }
+  header p { color: var(--muted); margin: 0; font-size: 0.95rem; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 24px 80px; }
+  section { margin-bottom: 40px; }
+  h2 {
+    color: var(--yellow);
+    font-size: 1.1rem;
+    border-bottom: 1px solid #2a2a2e;
+    padding-bottom: 8px;
+    margin-top: 40px;
+  }
+  .lang-divider {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 56px 0 24px;
+  }
+  .lang-divider::before, .lang-divider::after {
+    content: "";
+    display: inline-block;
+    width: 60px;
+    height: 1px;
+    background: #2a2a2e;
+    vertical-align: middle;
+    margin: 0 12px;
+  }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 10px; }
+  a { color: var(--yellow); }
+  .cta {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: #121214;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    padding: 24px;
+    border-top: 1px solid #2a2a2e;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Viewbench — Supporto</h1>
+  <p>Assistenza, domande frequenti / Help &amp; FAQ</p>
+</header>
+<main>
+
+<section lang="it">
+  <h2>Come ricevere assistenza</h2>
+  <p>Per segnalare un problema, chiedere aiuto o suggerire una funzione, apri una Issue sul repository pubblico del progetto:</p>
+  <a class="cta" href="https://github.com/davvore33/rangefinder/issues/new">Apri una richiesta su GitHub</a>
+
+  <h2>Domande frequenti</h2>
+  <ul>
+    <li><strong>Come importo una LUT?</strong> Impostazioni (icona ingranaggio) → LUT → "Importa LUT (.cube)…". Sono supportate le LUT 3D in formato .cube, lo stesso usato da DaVinci Resolve.</li>
+    <li><strong>Posso usare un accessorio Bluetooth esterno?</strong> Sì — un accessorio di scatto/zoom compatibile con il framework di sistema Game Controller viene riconosciuto automaticamente: la rotazione controlla lo zoom, il pulsante fisico lo scatto.</li>
+    <li><strong>Perché il formato RAW non è disponibile?</strong> Dipende dal sensore del tuo iPhone: alcuni modelli non supportano la cattura RAW/ProRAW sulla fotocamera in uso.</li>
+    <li><strong>I miei dati vengono inviati da qualche parte?</strong> No. Leggi la <a href="privacy.html">informativa sulla privacy</a>: tutto resta sul dispositivo.</li>
+  </ul>
+</section>
+
+<div class="lang-divider">English version</div>
+
+<section lang="en">
+  <h2>How to get help</h2>
+  <p>To report an issue, ask for help, or suggest a feature, open an issue on the project's public repository:</p>
+  <a class="cta" href="https://github.com/davvore33/rangefinder/issues/new">Open a request on GitHub</a>
+
+  <h2>Frequently asked questions</h2>
+  <ul>
+    <li><strong>How do I import a LUT?</strong> Settings (gear icon) → LUT → "Import LUT (.cube)…". 3D LUTs in .cube format are supported — the same format used by DaVinci Resolve.</li>
+    <li><strong>Can I use an external Bluetooth accessory?</strong> Yes — a shutter/zoom accessory compatible with the system Game Controller framework is recognized automatically: rotation controls zoom, the physical button triggers the shutter.</li>
+    <li><strong>Why is RAW format unavailable?</strong> It depends on your iPhone's sensor: some models don't support RAW/ProRAW capture on the camera in use.</li>
+    <li><strong>Is my data sent anywhere?</strong> No. See the <a href="privacy.html">privacy policy</a>: everything stays on the device.</li>
+  </ul>
+</section>
+
+</main>
+<footer>
+  Viewbench · <a href="https://github.com/davvore33/rangefinder">github.com/davvore33/rangefinder</a>
+</footer>
+</body>
+</html>
