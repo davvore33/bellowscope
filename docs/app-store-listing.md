@@ -1,4 +1,4 @@
-# Scheda App Store Connect — Viewbench
+# Scheda App Store Connect — Bellowscope
 
 Bozza di metadati per la submission. Compilare i campi "Italiano" e "English (U.S.)" separatamente in App Store Connect con il testo corrispondente qui sotto.
 
@@ -22,7 +22,7 @@ L'app non usa networking né crittografia custom (nessuna chiamata di rete in tu
 
 ## Italiano
 
-**Nome**: Viewbench
+**Nome**: Bellowscope
 
 **Sottotitolo** (30 caratteri max): `Fotocamera pro, vere LUT` (24 caratteri)
 
@@ -31,7 +31,7 @@ L'app non usa networking né crittografia custom (nessuna chiamata di rete in tu
 
 **Descrizione**:
 ```
-Viewbench è una fotocamera professionale per iPhone pensata per chi vuole il controllo pieno sull'immagine, in scatto e non solo in post-produzione.
+Bellowscope è una fotocamera professionale per iPhone pensata per chi vuole il controllo pieno sull'immagine, in scatto e non solo in post-produzione.
 
 LUT VERE, NON UN FILTRO
 Importa le tue LUT .cube — lo stesso formato usato da DaVinci Resolve — e vedile applicate in tempo reale sul mirino. La LUT scelta viene incorporata direttamente nelle foto che scatti, così il look che vedi è quello che ottieni.
@@ -52,7 +52,7 @@ ACCESSORIO ESTERNO (opzionale)
 Supporta un accessorio Bluetooth di scatto/zoom compatibile con il framework di sistema Game Controller: ruota per zoomare, premi per scattare.
 
 PRIVACY AL PRIMO POSTO
-Nessun account, nessuna pubblicità, nessun tracciamento. Tutto — impostazioni e LUT importate — resta sul tuo dispositivo. Viewbench funziona completamente offline.
+Nessun account, nessuna pubblicità, nessun tracciamento. Tutto — impostazioni e LUT importate — resta sul tuo dispositivo. Bellowscope funziona completamente offline.
 
 Gratuita, senza acquisti in-app.
 ```
@@ -61,7 +61,7 @@ Gratuita, senza acquisti in-app.
 
 ## English (U.S.)
 
-**Name**: Viewbench
+**Name**: Bellowscope
 
 **Subtitle** (30 chars max): `Pro camera with real LUTs` (26 characters)
 
@@ -70,7 +70,7 @@ Gratuita, senza acquisti in-app.
 
 **Description**:
 ```
-Viewbench is a professional iPhone camera built for people who want full control over the image — while shooting, not just in post.
+Bellowscope is a professional iPhone camera built for people who want full control over the image — while shooting, not just in post.
 
 REAL LUTS, NOT A FILTER
 Import your own .cube LUTs — the same format DaVinci Resolve uses — and see them applied live on the viewfinder. The LUT you choose is baked directly into the photos you capture, so what you see is what you get.
@@ -91,7 +91,7 @@ EXTERNAL ACCESSORY (optional)
 Supports a Bluetooth shutter/zoom accessory compatible with the system Game Controller framework: rotate to zoom, press to shoot.
 
 PRIVACY FIRST
-No account, no ads, no tracking. Everything — settings and imported LUTs — stays on your device. Viewbench works entirely offline.
+No account, no ads, no tracking. Everything — settings and imported LUTs — stays on your device. Bellowscope works entirely offline.
 
 Free, with no in-app purchases.
 ```

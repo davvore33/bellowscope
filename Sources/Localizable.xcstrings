@@ -207,12 +207,12 @@
         }
       }
     },
-    "Benvenuto in Viewbench": {
+    "Benvenuto in Bellowscope": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welcome to Viewbench"
+            "value": "Welcome to Bellowscope"
           }
         }
       }

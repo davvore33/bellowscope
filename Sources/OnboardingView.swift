@@ -14,7 +14,7 @@ struct OnboardingView: View {
                 Image(systemName: "viewfinder")
                     .font(.system(size: 40, weight: .light))
                     .foregroundStyle(.yellow)
-                Text("Benvenuto in Viewbench")
+                Text("Benvenuto in Bellowscope")
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(.white)
             }
