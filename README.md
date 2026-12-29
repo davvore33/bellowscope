@@ -1,6 +1,8 @@
-# Rangefinder
+# Bellowscope
 
 Una fotocamera per iOS pensata per chi scatta sul serio: controlli manuali completi, LUT da color grading professionale, e gli strumenti da set (istogramma, zebra, livella) che l'app Fotocamere di sistema non offre.
+
+> Nota sul nome: l'app si chiama **Bellowscope** sull'App Store. Il progetto Xcode, il bundle ID (`local.rangefinder.Rangefinder`) e questo repository si chiamano ancora "Rangefinder" — il nome interno scelto all'inizio del progetto, prima che "Rangefinder" risultasse già in uso da altre app sull'App Store. Cambiarlo ora romperebbe l'identità dell'app già inviata in revisione ad Apple (bundle ID fisso, e l'URL della privacy policy/supporto ospitato su questo stesso repo), quindi resta così deliberatamente.
 
 ## Funzionalità
 

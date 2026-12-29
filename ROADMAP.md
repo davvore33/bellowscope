@@ -2,9 +2,11 @@
 
 Obiettivo: pubblicazione pubblica sull'App Store, app gratuita, interfaccia in italiano + inglese.
 
-## ⚠️ Nome pubblico da decidere
+## ✅ Nome pubblico: risolto — "Bellowscope"
 
-"Rangefinder" è già usato da più app sull'App Store (es. "Rangefinder" di Stefano Caschi — misurazione distanze, id369171302; "Rangefinder Camera Rangefinder", id1497926874). Apple richiede un nome pubblico univoco sulla scheda Store, quindi non potremo pubblicare con questo nome così com'è. Il nome del progetto/codice può restare "Rangefinder" internamente — serve solo scegliere un nome pubblico diverso prima della Fase 3 (icona definitiva, screenshot, scheda Store). Non blocca le Fasi 1-2.
+"Rangefinder" era già usato da più app sull'App Store (es. "Rangefinder" di Stefano Caschi — misurazione distanze, id369171302; "Rangefinder Camera Rangefinder", id1497926874), quindi in Fase 3 è stato scelto un primo nome pubblico alternativo, "Viewbench". Apple ha poi respinto anche quello in fase di submission (conflitto sulla localizzazione inglese, non visibile da una ricerca normale sullo Store), e il nome pubblico è stato cambiato una seconda volta in **"Bellowscope"** — quello con cui l'app è stata effettivamente sottomessa per la revisione il 2026-12-29.
+
+Il nome del progetto/codice resta "Rangefinder" internamente (bundle ID `local.rangefinder.Rangefinder`, repo GitHub, titolo del progetto Xcode): cambiarlo comporterebbe rifare la registrazione dell'app su App Store Connect e spostare l'URL della privacy policy/supporto (ospitato su questo stesso repo), quindi è stato lasciato così deliberatamente. Il nome pubblico/App Store resta invece "Bellowscope" ovunque (scheda Store, nome visualizzato sulla Home, documentazione, pagine privacy/supporto).
 
 ## Fase 0 — Fatto
 
