@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06264868F9700817DAEBB0F9 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE88F8A18B611656390AA74B /* AboutView.swift */; };
 		0D978257E8B18F63B2361F8B /* CameraController+Rotation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC7D16AAE57E0585752A599 /* CameraController+Rotation.swift */; };
 		0ED7EFB4D699BD1F68952BE1 /* LUTLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70EB043E659BD584352636D7 /* LUTLibrary.swift */; };
 		0F5C13E5A9946398D5881152 /* HistogramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */; };
@@ -115,6 +116,7 @@
 		E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShutterInputController.swift; sourceTree = "<group>"; };
 		EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemGestureDeferrer.swift; sourceTree = "<group>"; };
 		ECC2704CB142091E50F23A03 /* QuickMenuPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickMenuPanel.swift; sourceTree = "<group>"; };
+		EE88F8A18B611656390AA74B /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		F2EE3AB667227AF0A929C5D9 /* LocationTagger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationTagger.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -122,6 +124,7 @@
 		56068851F8FABEF7DB62436B /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				EE88F8A18B611656390AA74B /* AboutView.swift */,
 				B37093E4485F79FE09EF80A7 /* ArcRingView.swift */,
 				129C3B4752ABF539854110F8 /* Assets.xcassets */,
 				054EDBF454BA1F2EFBE591BC /* CameraController.swift */,
@@ -296,6 +299,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				06264868F9700817DAEBB0F9 /* AboutView.swift in Sources */,
 				FB06E3F8FCA16A082A9BFA79 /* ArcRingView.swift in Sources */,
 				DEB88E1D6160B629094D6C92 /* CameraController+Exposure.swift in Sources */,
 				EDCA332B5AE45D48DCCED875 /* CameraController+Manual.swift in Sources */,

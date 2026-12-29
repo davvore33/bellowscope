@@ -158,6 +158,10 @@ struct QualitySettingsSheet: View {
                         .navigationTitle("Sperimentale")
                     }
                 }
+
+                Section {
+                    NavigationLink("Informazioni") { AboutView() }
+                }
             }
             // Senza ghiera non resterebbe modo di tornare in autofocus.
             .onChange(of: showFocusRing) { _, isShown in
