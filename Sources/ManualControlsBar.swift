@@ -1,13 +1,16 @@
 import SwiftUI
 
-enum ManualPanel { case focus, whiteBalance }
+enum ManualPanel { case exposure, focus, whiteBalance }
 
-/// Pulsanti fuoco e WB nella barra in alto; aprono i pannelli di `ManualControlsPanel`.
+/// Pulsanti esposizione, fuoco e WB nella barra in alto; aprono i pannelli di `ManualControlsPanel`.
 struct ManualControlsButtons: View {
     @ObservedObject var camera: CameraController
     @Binding var openPanel: ManualPanel?
 
     var body: some View {
+        panelButton(.exposure, title: camera.isExposureLocked ? "AE-L" : "EV", highlighted: camera.isExposureLocked || camera.exposureBias != 0)
+            .accessibilityLabel("Esposizione")
+            .accessibilityValue(String(format: "%+.1f EV", camera.exposureBias))
         if camera.isAutoFocusSupported || camera.isManualFocusSupported {
             panelButton(.focus, title: camera.focusMode.label, highlighted: camera.focusMode != .continuous)
                 .accessibilityLabel("Modo di messa a fuoco")
@@ -42,15 +45,49 @@ struct ManualControlsPanel: View {
     private let kelvinRange: ClosedRange<Float> = 2500...10000
 
     var body: some View {
-        if openPanel == .focus || (openPanel == .whiteBalance && camera.isManualWhiteBalanceSupported) {
+        if openPanel == .exposure || openPanel == .focus || (openPanel == .whiteBalance && camera.isManualWhiteBalanceSupported) {
             VStack(spacing: 8) {
-                if openPanel == .focus { focusPanel } else { whiteBalancePanel }
+                switch openPanel {
+                case .exposure: exposurePanel
+                case .focus: focusPanel
+                default: whiteBalancePanel
+                }
             }
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity)
             // Sta sopra le ghiere: senza sfondo le loro scritte si confondono con i suoi pulsanti.
             .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
             .padding(.horizontal, 10)
+        }
+    }
+
+    @ViewBuilder
+    private var exposurePanel: some View {
+        HStack {
+            Text(verbatim: "EV")
+            Slider(
+                value: Binding(
+                    get: { camera.exposureBias },
+                    set: { camera.exposureBias = ExposureMath.snap($0) }
+                ),
+                in: ExposureMath.biasRange
+            )
+            .accessibilityLabel("Compensazione esposizione")
+            Text(String(format: "%+.1f", camera.exposureBias))
+                .monospacedDigit()
+                .frame(width: 32, alignment: .trailing)
+        }
+        .font(.caption2)
+        .foregroundStyle(.white)
+        .padding(.horizontal, 28)
+
+        HStack(spacing: 8) {
+            chip(String(localized: "Blocco AE"), icon: camera.isExposureLocked ? "lock.fill" : "lock.open", selected: camera.isExposureLocked) {
+                camera.isExposureLocked.toggle()
+            }
+            chip(String(localized: "Azzera EV"), icon: "arrow.counterclockwise", selected: false) {
+                camera.exposureBias = 0
+            }
         }
     }
 

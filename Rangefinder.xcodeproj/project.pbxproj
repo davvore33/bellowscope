@@ -27,6 +27,7 @@
 		65852125BE6E997E7ECEB8CD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0376A5615BFBDC2985F5EB /* ContentView.swift */; };
 		6DAA6713D373A8D8DF633A66 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1847BCA62891D8CB31CD1B01 /* OnboardingView.swift */; };
 		71DE62C6029FABA17FB40A9D /* LUTFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACEED50BADB483EA06F5A1C /* LUTFilterTests.swift */; };
+		7665D184A40031DED83AA614 /* ExposureMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C163098F4D4F710E28C730 /* ExposureMathTests.swift */; };
 		7D85A427791AC2F28BE03F4C /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054EDBF454BA1F2EFBE591BC /* CameraController.swift */; };
 		879C9934106EC7FE62904F15 /* GridOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA511B768C44BC596C91BC6C /* GridOverlayView.swift */; };
 		8E1180A10F260E7FF23D670D /* ManualControlsBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE04399DD06DF368E7D9552F /* ManualControlsBar.swift */; };
@@ -41,6 +42,7 @@
 		C75ABEC42C1D5EB01E7BF15C /* QualitySettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028C542729051A7AA9B51B93 /* QualitySettingsSheet.swift */; };
 		CAEA0AA8DBACFB3B98132C1E /* DialZoomControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */; };
 		CD9427538AD1478092202E1E /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */; };
+		DEB88E1D6160B629094D6C92 /* CameraController+Exposure.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642E796ED562BB5C01F5A159 /* CameraController+Exposure.swift */; };
 		ECFABBB1B91AEF4CA0671AE0 /* ZoomControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */; };
 		EDCA332B5AE45D48DCCED875 /* CameraController+Manual.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C52A8C6ED7DD9E22A0C902B /* CameraController+Manual.swift */; };
 		F2798CA698C54D7687A27DFF /* PhotoProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492593882AE0DD3DC2FCB732 /* PhotoProcessor.swift */; };
@@ -85,6 +87,7 @@
 		5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistogramView.swift; sourceTree = "<group>"; };
 		6067F12F46E0DF57598D2120 /* FocusZoneReticleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusZoneReticleView.swift; sourceTree = "<group>"; };
 		635A344BB83DB87EFD0E3889 /* SideRingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideRingsView.swift; sourceTree = "<group>"; };
+		642E796ED562BB5C01F5A159 /* CameraController+Exposure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraController+Exposure.swift"; sourceTree = "<group>"; };
 		6A63DCD97BA59C28DEE7EF52 /* FrameAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameAnalyzer.swift; sourceTree = "<group>"; };
 		6C52A8C6ED7DD9E22A0C902B /* CameraController+Manual.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraController+Manual.swift"; sourceTree = "<group>"; };
 		6FEF35DF86789C7E389D8E1B /* ManualControlsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualControlsTests.swift; sourceTree = "<group>"; };
@@ -100,6 +103,7 @@
 		B6382F048F75028089F2B703 /* RingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingControlView.swift; sourceTree = "<group>"; };
 		BA511B768C44BC596C91BC6C /* GridOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridOverlayView.swift; sourceTree = "<group>"; };
 		C1737FC857C9B8D341FCCDD5 /* LUTParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTParserTests.swift; sourceTree = "<group>"; };
+		C1C163098F4D4F710E28C730 /* ExposureMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExposureMathTests.swift; sourceTree = "<group>"; };
 		D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
 		D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZebraOverlayView.swift; sourceTree = "<group>"; };
 		DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelOverlayView.swift; sourceTree = "<group>"; };
@@ -115,6 +119,7 @@
 				B37093E4485F79FE09EF80A7 /* ArcRingView.swift */,
 				129C3B4752ABF539854110F8 /* Assets.xcassets */,
 				054EDBF454BA1F2EFBE591BC /* CameraController.swift */,
+				642E796ED562BB5C01F5A159 /* CameraController+Exposure.swift */,
 				6C52A8C6ED7DD9E22A0C902B /* CameraController+Manual.swift */,
 				8DC7D16AAE57E0585752A599 /* CameraController+Rotation.swift */,
 				D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */,
@@ -155,6 +160,7 @@
 			isa = PBXGroup;
 			children = (
 				299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */,
+				C1C163098F4D4F710E28C730 /* ExposureMathTests.swift */,
 				42FB2F1A3AF7FD7D52C6C163 /* LevelTests.swift */,
 				0ACEED50BADB483EA06F5A1C /* LUTFilterTests.swift */,
 				C1737FC857C9B8D341FCCDD5 /* LUTParserTests.swift */,
@@ -282,6 +288,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FB06E3F8FCA16A082A9BFA79 /* ArcRingView.swift in Sources */,
+				DEB88E1D6160B629094D6C92 /* CameraController+Exposure.swift in Sources */,
 				EDCA332B5AE45D48DCCED875 /* CameraController+Manual.swift in Sources */,
 				0D978257E8B18F63B2361F8B /* CameraController+Rotation.swift in Sources */,
 				7D85A427791AC2F28BE03F4C /* CameraController.swift in Sources */,
@@ -320,6 +327,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CAEA0AA8DBACFB3B98132C1E /* DialZoomControllerTests.swift in Sources */,
+				7665D184A40031DED83AA614 /* ExposureMathTests.swift in Sources */,
 				71DE62C6029FABA17FB40A9D /* LUTFilterTests.swift in Sources */,
 				4EDF2BD708F9FB03F09CD617 /* LUTParserTests.swift in Sources */,
 				3E49620034FAB78AEFDD4677 /* LevelTests.swift in Sources */,

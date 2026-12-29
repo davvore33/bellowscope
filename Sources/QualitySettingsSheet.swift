@@ -121,7 +121,23 @@ struct QualitySettingsSheet: View {
                 } header: {
                     Text("Area fuoco")
                 } footer: {
-                    Text("In Zona un riquadro sull'anteprima resta il punto di fuoco ed esposizione finché non lo si trascina altrove.")
+                    Text("In Zona il riquadro sull'anteprima resta il punto di fuoco finché non lo si trascina altrove.")
+                }
+
+                Section {
+                    Picker("Misurazione", selection: Binding(
+                        get: { camera.meteringMode },
+                        set: { camera.meteringMode = $0 }
+                    )) {
+                        ForEach(FocusAreaMode.allCases, id: \.self) { mode in
+                            Text(mode.label).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                } header: {
+                    Text("Esposizione")
+                } footer: {
+                    Text("In Ampia l'esposizione considera tutta la scena. In Zona misura dentro il riquadro, lo stesso del fuoco.")
                 }
 
                 Section("Ghiere") {

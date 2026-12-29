@@ -121,9 +121,30 @@ final class CameraController: NSObject, ObservableObject {
         didSet {
             UserDefaults.standard.set(Double(focusZonePoint.x), forKey: DefaultsKey.focusZoneX.rawValue)
             UserDefaults.standard.set(Double(focusZonePoint.y), forKey: DefaultsKey.focusZoneY.rawValue)
+            if meteringMode == .zone { applyExposure() }
         }
     }
-    /// Il punto da passare a `focusAndExpose` per un refresh non originato da un tocco esplicito
+    /// Misurazione dell'esposizione; in Zona usa il riquadro di `focusZonePoint`.
+    @Published var meteringMode: FocusAreaMode = .wide {
+        didSet {
+            UserDefaults.standard.set(meteringMode.rawValue, forKey: DefaultsKey.meteringMode.rawValue)
+            applyExposure()
+        }
+    }
+    /// Il riquadro persistente serve se almeno uno tra fuoco ed esposizione è in Zona.
+    var showsZoneBox: Bool { focusAreaMode == .zone || meteringMode == .zone }
+    /// Compensazione EV in stop, persistita come la ghiera di una fotocamera.
+    @Published var exposureBias: Float = 0 {
+        didSet {
+            UserDefaults.standard.set(exposureBias, forKey: DefaultsKey.exposureBias.rawValue)
+            applyExposure()
+        }
+    }
+    /// Blocco AE: non persistito, si rilascia quando cambia il device.
+    @Published var isExposureLocked = false {
+        didSet { applyExposure() }
+    }
+    /// Il punto da passare a `focus(at:)` per un refresh non originato da un tocco esplicito
     /// (mezza pressione dell'accessorio, cambio lente): al centro in Ampia, sulla Zona altrimenti.
     var defaultFocusPoint: CGPoint { focusAreaMode == .zone ? focusZonePoint : CGPoint(x: 0.5, y: 0.5) }
     @Published var lensPosition: Float = 1
@@ -187,6 +208,7 @@ final class CameraController: NSObject, ObservableObject {
         case photoFormat, videoResolution, videoFrameRate, activeLUTPath
         case photoColorSpace, videoColorSpace, videoCodec, focusMode
         case focusAreaMode, focusZoneX, focusZoneY
+        case meteringMode, exposureBias
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -327,6 +349,10 @@ final class CameraController: NSObject, ObservableObject {
         if d.object(forKey: DefaultsKey.focusZoneX.rawValue) != nil, d.object(forKey: DefaultsKey.focusZoneY.rawValue) != nil {
             focusZonePoint = CGPoint(x: d.double(forKey: DefaultsKey.focusZoneX.rawValue), y: d.double(forKey: DefaultsKey.focusZoneY.rawValue))
         }
+        if let raw = d.string(forKey: DefaultsKey.meteringMode.rawValue), let value = FocusAreaMode(rawValue: raw) {
+            meteringMode = value
+        }
+        exposureBias = d.float(forKey: DefaultsKey.exposureBias.rawValue)
         if let path = d.string(forKey: DefaultsKey.activeLUTPath.rawValue) {
             let url = URL(fileURLWithPath: path)
             if FileManager.default.fileExists(atPath: url.path) {
@@ -633,10 +659,14 @@ final class CameraController: NSObject, ObservableObject {
         // In Zona il punto persiste anche attraverso un cambio di obiettivo/fotocamera, invece
         // di perdersi nel reset al centro che `configureFocusAndWhiteBalance` applica sopra.
         if focusAreaMode == .zone {
-            focusAndExpose(at: focusZonePoint)
+            focus(at: focusZonePoint)
         }
         if !session.isRunning {
             session.startRunning()
+        }
+        // Dopo l'avvio: prima l'anteprima non sa convertire il riquadro in coordinate device.
+        Task { @MainActor in
+            if self.isExposureLocked { self.isExposureLocked = false } else { self.applyExposure() }
         }
         publishManualState(for: device)
 
@@ -691,6 +721,8 @@ final class CameraController: NSObject, ObservableObject {
     /// colore e il codec del file video. In modalità Foto si acquisisce sempre in P3 (vedi
     /// `PhotoColorSpace`), la scelta video non si applica.
     private func applyVideoFormat(resolution: VideoResolution, frameRate: Int, hdrPreferred: Bool) {
+        // Cambiare `activeFormat` riporta l'esposizione ai default.
+        defer { applyExposure() }
         guard let device = device else { return }
         let dims = resolution.dimensions
         let candidates = device.formats.filter { format in
@@ -915,9 +947,9 @@ final class CameraController: NSObject, ObservableObject {
         Task { @MainActor in self.zoomFactor = applied }
     }
 
-    /// Punto normalizzato (0...1, origine in alto a sx) rispetto all'anteprima: imposta sia il
-    /// fuoco che l'esposizione, come il tocco sul mirino nell'app Fotocamere di sistema.
-    func focusAndExpose(at devicePoint: CGPoint) {
+    /// Punto normalizzato (0...1, origine in alto a sx) rispetto all'anteprima. L'esposizione
+    /// non passa di qui: segue la misurazione scelta, vedi `applyExposure`.
+    func focus(at devicePoint: CGPoint) {
         sessionQueue.async {
             guard let device = self.device else { return }
             do {
@@ -926,10 +958,6 @@ final class CameraController: NSObject, ObservableObject {
                 if let onTap = mode.deviceModeOnTap, device.isFocusPointOfInterestSupported, device.isFocusModeSupported(onTap) {
                     device.focusPointOfInterest = devicePoint
                     device.focusMode = onTap
-                }
-                if device.isExposurePointOfInterestSupported {
-                    device.exposurePointOfInterest = devicePoint
-                    device.exposureMode = .autoExpose
                 }
                 device.unlockForConfiguration()
             } catch {

@@ -47,8 +47,8 @@ struct ContentView: View {
 
             CameraPreviewView(session: camera.session, onLayerReady: camera.attachPreviewLayer) { layerPoint, devicePoint in
                 EventLog.shared.add("Focus", "tap layer=\(layerPoint) device=\(devicePoint) area=\(camera.focusAreaMode)")
-                camera.focusAndExpose(at: devicePoint)
-                if camera.focusAreaMode == .zone {
+                camera.focus(at: devicePoint)
+                if camera.showsZoneBox {
                     // Il riquadro persistente è già il feedback visivo: nessun reticolo effimero.
                     camera.focusZonePoint = devicePoint
                 } else {
@@ -103,8 +103,9 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
 
-            if camera.focusAreaMode == .zone {
-                FocusZoneReticleView(isManual: camera.isManualFocus)
+            if camera.showsZoneBox {
+                // Bianco quando il riquadro non comanda il fuoco (MF, o solo misurazione).
+                FocusZoneReticleView(isFocusTarget: camera.focusAreaMode == .zone && !camera.isManualFocus)
                     .position(draggedZoneScreenPoint ?? zoneScreenPoint)
                     .ignoresSafeArea()
                     .gesture(
@@ -604,7 +605,7 @@ struct ContentView: View {
     /// che l'utente lo intendesse.
     private func triggerHalfPressFocus() {
         EventLog.shared.add("Focus", "mezza pressione point=\(camera.defaultFocusPoint) area=\(camera.focusAreaMode) isDialActive=\(isDialActive)")
-        camera.focusAndExpose(at: camera.defaultFocusPoint)
+        camera.focus(at: camera.defaultFocusPoint)
         if camera.focusAreaMode == .wide {
             showFocusReticle(at: CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY))
         }
@@ -627,7 +628,8 @@ struct ContentView: View {
         let devicePoint = layer.captureDevicePointConverted(fromLayerPoint: screenPoint)
         EventLog.shared.add("Focus", "trascinamento screen=\(screenPoint) device=\(devicePoint)")
         camera.focusZonePoint = devicePoint
-        camera.focusAndExpose(at: devicePoint)
+        // Con il fuoco in Ampia il riquadro è solo di misurazione: trascinarlo non mette a fuoco.
+        if camera.focusAreaMode == .zone { camera.focus(at: devicePoint) }
     }
 
     private func showFocusReticle(at point: CGPoint) {

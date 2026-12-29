@@ -1027,22 +1027,82 @@
         }
       }
     },
-    "Punto di fuoco": {
+    "Riquadro di fuoco ed esposizione": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Focus point"
+            "value": "Focus and exposure box"
           }
         }
       }
     },
-    "In Zona un riquadro sull'anteprima resta il punto di fuoco ed esposizione finché non lo si trascina altrove.": {
+    "In Zona il riquadro sull'anteprima resta il punto di fuoco finché non lo si trascina altrove.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Zone, a box on the preview stays the focus/exposure point until you drag it elsewhere."
+            "value": "In Zone, the box on the preview stays the focus point until you drag it elsewhere."
+          }
+        }
+      }
+    },
+    "Misurazione": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metering"
+          }
+        }
+      }
+    },
+    "Esposizione": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposure"
+          }
+        }
+      }
+    },
+    "In Ampia l'esposizione considera tutta la scena. In Zona misura dentro il riquadro, lo stesso del fuoco.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Wide, exposure considers the whole scene. In Zone, it meters inside the box, the same one used for focus."
+          }
+        }
+      }
+    },
+    "Compensazione esposizione": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposure compensation"
+          }
+        }
+      }
+    },
+    "Blocco AE": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AE lock"
+          }
+        }
+      }
+    },
+    "Azzera EV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset EV"
           }
         }
       }
