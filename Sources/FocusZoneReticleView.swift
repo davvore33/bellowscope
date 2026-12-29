@@ -6,9 +6,9 @@ import SwiftUI
 struct FocusZoneReticleView: View {
     let isManual: Bool
 
-    /// Verde evidenziatore: più visibile del giallo del reticolo effimero su un riquadro che
-    /// resta sullo schermo in modo permanente, invece di sparire dopo un tocco.
-    private static let highlighterGreen = Color(red: 0.72, green: 1.0, blue: 0.05)
+    /// Verde neon puro (come il mirino delle fotocamere Sony: campionato da un fermo immagine
+    /// di riferimento, ~#00FF11), non il verde-giallo tenue di `Color.green`.
+    private static let highlighterGreen = Color(red: 0, green: 1.0, blue: 0.07)
 
     var body: some View {
         ZStack {
