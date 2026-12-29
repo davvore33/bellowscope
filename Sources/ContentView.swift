@@ -113,6 +113,9 @@ struct ContentView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
         }
+        // Il cursore di AssistiveTouch trascina sullo schermo: vicino ai bordi farebbe scorrere
+        // via l'app. Si aggiunge a `SystemGestureDeferrer`.
+        .defersSystemGestures(on: .all)
         .sensoryFeedback(.impact, trigger: camera.captureFlashTick)
         .onChange(of: camera.captureFlashTick) {
             flashOpacity = 1
@@ -325,6 +328,8 @@ struct ContentView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             topControlsRow
         }
+        // Se i pulsanti ci stanno tutti, la barra non deve muoversi sotto un trascinamento.
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .allowsHitTesting(!isDialActive)
     }
 

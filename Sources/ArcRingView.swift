@@ -55,6 +55,9 @@ struct ArcRingView: View {
                     // Distanza minima: la ghiera è sempre a schermo, un tocco non deve muoverla.
                     DragGesture(minimumDistance: 8)
                         .onChanged { value in
+                            // Solo trascinamenti verticali: quelli orizzontali sono tipicamente il
+                            // cursore di un accessorio esterno, e porterebbero il fuoco in manuale.
+                            guard dragStart != nil || abs(value.translation.height) > abs(value.translation.width) else { return }
                             let start = dragStart ?? position
                             dragStart = start
                             set(start - value.translation.height / (radius * sweep))
