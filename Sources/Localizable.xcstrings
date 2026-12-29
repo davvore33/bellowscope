@@ -1106,6 +1106,46 @@
           }
         }
       }
+    },
+    "Area AF": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AF area"
+          }
+        }
+      }
+    },
+    "Tutte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
+    "Menu rapido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick menu"
+          }
+        }
+      }
+    },
+    "%@ (solo anteprima)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (preview only)"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

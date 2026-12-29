@@ -162,7 +162,7 @@ struct QualitySettingsSheet: View {
 
 /// Schermata radice della libreria LUT: separata dalle altre impostazioni perché con molte LUT
 /// importate l'albero può essere lungo, e non deve spingere giù il resto del pannello.
-private struct LUTPickerScreen: View {
+struct LUTPickerScreen: View {
     @ObservedObject var camera: CameraController
     @State private var showLUTImporter = false
 

@@ -6,14 +6,14 @@ struct ContentView: View {
     @StateObject private var dial = DialZoomController()
     @StateObject private var shutterInput = ShutterInputController()
     @StateObject private var levelController = LevelController()
-    @State private var showLevel = false
+    @AppStorage("showLevel") private var showLevel = false
     @ObservedObject private var log = EventLog.shared
     @State private var showLog = false
     @State private var isPinching = false
     @State private var pinchStartZoom: CGFloat = 1.0
     @State private var isDialActive = false
     @State private var dialIdleTask: Task<Void, Never>?
-    @State private var showGrid = false
+    @AppStorage("showGrid") private var showGrid = false
     @State private var focusReticle: CGPoint?
     @State private var focusReticleTask: Task<Void, Never>?
     /// Posizione dal trascinamento in corso del riquadro "Zona"; `nil` tra un trascinamento e
@@ -23,6 +23,7 @@ struct ContentView: View {
     @State private var isPressingShutter = false
     @State private var shutterPressTask: Task<Void, Never>?
     @State private var showQualitySettings = false
+    @State private var showLUTPicker = false
     @State private var openPanel: ManualPanel?
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
@@ -46,6 +47,11 @@ struct ContentView: View {
             .allowsHitTesting(false)
 
             CameraPreviewView(session: camera.session, onLayerReady: camera.attachPreviewLayer) { layerPoint, devicePoint in
+                // Con il menu aperto il tocco sul mirino lo chiude soltanto.
+                if openPanel == .quick {
+                    openPanel = nil
+                    return
+                }
                 EventLog.shared.add("Focus", "tap layer=\(layerPoint) device=\(devicePoint) area=\(camera.focusAreaMode)")
                 camera.focus(at: devicePoint)
                 if camera.showsZoneBox {
@@ -165,6 +171,7 @@ struct ContentView: View {
             dial.onHalfPress = { triggerHalfPressFocus() }
             shutterInput.onTrigger = { camera.triggerShutter() }
             dial.start()
+            if showLevel { levelController.start() }
             shutterInput.start()
         }
         .onChange(of: hasCompletedOnboarding) { _, isCompleted in
@@ -185,6 +192,13 @@ struct ContentView: View {
             Button("OK") { camera.errorMessage = nil }
         } message: {
             Text(camera.errorMessage ?? "")
+        }
+        .onChange(of: showLevel) { _, isShown in
+            if isShown { levelController.start() } else { levelController.stop() }
+        }
+        .sheet(isPresented: $showLUTPicker) {
+            NavigationStack { LUTPickerScreen(camera: camera) }
+                .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showQualitySettings) {
             QualitySettingsSheet(camera: camera)
@@ -253,7 +267,7 @@ struct ContentView: View {
 
     @ViewBuilder
     private var histogram: some View {
-        if camera.isHistogramEnabled {
+        if camera.isHistogramEnabled, openPanel != .quick {
             HStack {
                 Spacer()
                 HistogramView(histogram: camera.histogram)
@@ -301,9 +315,21 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
     private var manualPanel: some View {
-        ManualControlsPanel(camera: camera, openPanel: $openPanel)
+        if openPanel == .quick {
+            QuickMenuPanel(
+                camera: camera,
+                showGrid: $showGrid,
+                showLevel: $showLevel,
+                openLUT: { showLUTPicker = true },
+                openSettings: { showQualitySettings = true }
+            )
             .allowsHitTesting(!isDialActive)
+        } else {
+            ManualControlsPanel(camera: camera, openPanel: $openPanel)
+                .allowsHitTesting(!isDialActive)
+        }
     }
 
     private var zoomButtons: some View {
@@ -359,24 +385,41 @@ struct ContentView: View {
     /// La barra scorre; l'ingranaggio resta fisso a destra, così le impostazioni sono sempre a vista.
     private var topControls: some View {
         HStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                topControlsRow
-            }
-            // Se i pulsanti ci stanno tutti, la barra non deve muoversi sotto un trascinamento.
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-
             Button {
-                showQualitySettings = true
+                camera.cycleFlashMode()
             } label: {
-                Image(systemName: "gearshape")
+                Image(systemName: flashIconName)
                     .topBarTarget()
             }
-            .accessibilityLabel("Impostazioni")
+            .accessibilityLabel("Flash")
+            .accessibilityValue(flashAccessibilityValue)
             .background(.black.opacity(0.35), in: Capsule())
-            .padding(.trailing, 10)
+
+            Spacer()
+
+            HStack(spacing: 8) {
+                ManualControlsButtons(camera: camera, openPanel: $openPanel)
+            }
+            .padding(.horizontal, 8)
+            .background(.black.opacity(0.35), in: Capsule())
+
+            Spacer()
+
+            Button {
+                openPanel = openPanel == .quick ? nil : .quick
+            } label: {
+                Text(verbatim: "Q")
+                    .fontWeight(.bold)
+                    .foregroundStyle(openPanel == .quick ? .yellow : .white)
+                    .topBarTarget()
+            }
+            .accessibilityLabel("Menu rapido")
+            .accessibilityAddTraits(openPanel == .quick ? .isSelected : [])
+            .background(.black.opacity(0.35), in: Capsule())
         }
         .font(.title3)
         .foregroundStyle(.white)
+        .padding(.horizontal, 10)
         .padding(.top, 12)
         .allowsHitTesting(!isDialActive)
     }
@@ -407,110 +450,21 @@ struct ContentView: View {
             // Un RAW salvato non vale dove il RAW non è offerto.
             parts.append(camera.photoFormat.label)
         }
+        if camera.isHDRSupported, camera.isHDREnabled {
+            parts.append("HDR")
+        }
+        if camera.mode == .photo, camera.isLivePhotoSupported, camera.isLivePhotoEnabled {
+            parts.append("Live")
+        }
+        if camera.mode == .photo, camera.timerSeconds > 0 {
+            parts.append("⏱ \(camera.timerSeconds)s")
+        }
         if let lut = camera.activeLUTURL {
-            parts.append("LUT \(lut.deletingPathExtension().lastPathComponent)")
+            // Nei video la LUT si vede ma non viene registrata.
+            let name = "LUT \(lut.deletingPathExtension().lastPathComponent)"
+            parts.append(camera.mode == .video ? String(localized: "\(name) (solo anteprima)") : name)
         }
         return parts
-    }
-
-    private var topControlsRow: some View {
-        HStack(spacing: 0) {
-            Button {
-                camera.cycleFlashMode()
-            } label: {
-                Image(systemName: flashIconName)
-                    .topBarTarget()
-            }
-            .accessibilityLabel("Flash")
-            .accessibilityValue(flashAccessibilityValue)
-
-            // Subito dopo il flash: restano visibili senza scorrere la barra.
-            ManualControlsButtons(camera: camera, openPanel: $openPanel)
-
-            if camera.isLivePhotoSupported, camera.mode == .photo {
-                Button {
-                    camera.isLivePhotoEnabled.toggle()
-                } label: {
-                    Image(systemName: camera.isLivePhotoEnabled ? "livephoto" : "livephoto.slash")
-                    .topBarTarget()
-                }
-                .accessibilityLabel("Live Photo")
-                .accessibilityValue(camera.isLivePhotoEnabled ? "Attivo" : "Disattivato")
-            }
-
-            if camera.isHDRSupported {
-                Button {
-                    camera.setHDREnabled(!camera.isHDREnabled)
-                } label: {
-                    Text("HDR").font(.caption.weight(.bold))
-                        .opacity(camera.isHDREnabled ? 1 : 0.4)
-                        .topBarTarget()
-                }
-                .accessibilityLabel("HDR")
-                .accessibilityValue(camera.isHDREnabled ? "Attivo" : "Disattivato")
-            }
-
-            if camera.mode == .photo {
-                Button {
-                    camera.timerSeconds = [0, 3, 10].first { $0 > camera.timerSeconds } ?? 0
-                } label: {
-                    HStack(spacing: 2) {
-                        Image(systemName: camera.timerSeconds == 0 ? "timer" : "timer.circle.fill")
-                        if camera.timerSeconds > 0 {
-                            Text("\(camera.timerSeconds)s").font(.caption)
-                        }
-                    }
-                    .topBarTarget()
-                }
-                .accessibilityLabel("Autoscatto")
-                .accessibilityValue(camera.timerSeconds == 0 ? "Disattivato" : "\(camera.timerSeconds) secondi")
-            }
-
-            Button {
-                showGrid.toggle()
-            } label: {
-                Image(systemName: showGrid ? "grid" : "square")
-                    .topBarTarget()
-            }
-            .accessibilityLabel("Griglia")
-            .accessibilityValue(showGrid ? "Attiva" : "Disattivata")
-
-            Button {
-                camera.setHistogramEnabled(!camera.isHistogramEnabled)
-            } label: {
-                Image(systemName: "chart.bar.fill")
-                    .opacity(camera.isHistogramEnabled ? 1 : 0.4)
-                    .topBarTarget()
-            }
-            .accessibilityLabel("Istogramma")
-            .accessibilityValue(camera.isHistogramEnabled ? "Attivo" : "Disattivato")
-
-            Button {
-                camera.setZebraEnabled(!camera.isZebraEnabled)
-            } label: {
-                Image(systemName: "line.diagonal")
-                    .opacity(camera.isZebraEnabled ? 1 : 0.4)
-                    .topBarTarget()
-            }
-            .accessibilityLabel("Zebra")
-            .accessibilityValue(camera.isZebraEnabled ? "Attiva" : "Disattivata")
-
-            Button {
-                showLevel.toggle()
-                if showLevel { levelController.start() } else { levelController.stop() }
-            } label: {
-                Image(systemName: "gyroscope")
-                    .opacity(showLevel ? 1 : 0.4)
-                    .topBarTarget()
-            }
-            .accessibilityLabel("Livella")
-            .accessibilityValue(showLevel ? "Attiva" : "Disattivata")
-        }
-        .font(.title3)
-        .foregroundStyle(.white)
-        .padding(.horizontal, 4)
-        .background(.black.opacity(0.35), in: Capsule())
-        .padding(.horizontal, 10)
     }
 
     private var flashIconName: String {

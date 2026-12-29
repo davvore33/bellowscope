@@ -181,9 +181,13 @@ final class CameraController: NSObject, ObservableObject {
     var previewAngle: CGFloat = 90
     var captureAngle: CGFloat = 90
 
-    @Published var isHistogramEnabled = false
+    @Published var isHistogramEnabled = false {
+        didSet { UserDefaults.standard.set(isHistogramEnabled, forKey: DefaultsKey.histogram.rawValue) }
+    }
     @Published var histogram = ChannelHistogram(red: [], green: [], blue: [])
-    @Published var isZebraEnabled = false
+    @Published var isZebraEnabled = false {
+        didSet { UserDefaults.standard.set(isZebraEnabled, forKey: DefaultsKey.zebra.rawValue) }
+    }
     @Published var zebraCells: [Bool] = []
     @Published var zebraCols = 0
     @Published var zebraRows = 0
@@ -209,6 +213,7 @@ final class CameraController: NSObject, ObservableObject {
         case photoColorSpace, videoColorSpace, videoCodec, focusMode
         case focusAreaMode, focusZoneX, focusZoneY
         case meteringMode, exposureBias
+        case histogram, zebra
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -338,6 +343,8 @@ final class CameraController: NSObject, ObservableObject {
         if let raw = d.string(forKey: DefaultsKey.videoCodec.rawValue), let value = VideoCodec(rawValue: raw) {
             videoCodec = value
         }
+        if d.bool(forKey: DefaultsKey.histogram.rawValue) { setHistogramEnabled(true) }
+        if d.bool(forKey: DefaultsKey.zebra.rawValue) { setZebraEnabled(true) }
         loadWhiteBalance()
         if let raw = d.string(forKey: DefaultsKey.focusMode.rawValue), let value = FocusMode(rawValue: raw), value != .manual {
             autoFocusMode = value

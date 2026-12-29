@@ -30,6 +30,7 @@
 		7665D184A40031DED83AA614 /* ExposureMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C163098F4D4F710E28C730 /* ExposureMathTests.swift */; };
 		7D85A427791AC2F28BE03F4C /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054EDBF454BA1F2EFBE591BC /* CameraController.swift */; };
 		879C9934106EC7FE62904F15 /* GridOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA511B768C44BC596C91BC6C /* GridOverlayView.swift */; };
+		8C695D030B080607C07AFE29 /* QuickMenuPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECC2704CB142091E50F23A03 /* QuickMenuPanel.swift */; };
 		8E1180A10F260E7FF23D670D /* ManualControlsBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE04399DD06DF368E7D9552F /* ManualControlsBar.swift */; };
 		948D531A00B333B9EE1F01C4 /* ZoomControlViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E00C0FB0728F49B7AF9B445 /* ZoomControlViewTests.swift */; };
 		955BE14B94F030E4AAE2B678 /* RingControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6382F048F75028089F2B703 /* RingControlView.swift */; };
@@ -110,6 +111,7 @@
 		DE04399DD06DF368E7D9552F /* ManualControlsBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualControlsBar.swift; sourceTree = "<group>"; };
 		E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShutterInputController.swift; sourceTree = "<group>"; };
 		EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemGestureDeferrer.swift; sourceTree = "<group>"; };
+		ECC2704CB142091E50F23A03 /* QuickMenuPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickMenuPanel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -144,6 +146,7 @@
 				492593882AE0DD3DC2FCB732 /* PhotoProcessor.swift */,
 				35FD6BB25B35F30391B76B96 /* PrivacyInfo.xcprivacy */,
 				028C542729051A7AA9B51B93 /* QualitySettingsSheet.swift */,
+				ECC2704CB142091E50F23A03 /* QuickMenuPanel.swift */,
 				8E8D75F3F54733198D507B37 /* RangefinderApp.swift */,
 				B6382F048F75028089F2B703 /* RingControlView.swift */,
 				E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */,
@@ -311,6 +314,7 @@
 				6DAA6713D373A8D8DF633A66 /* OnboardingView.swift in Sources */,
 				F2798CA698C54D7687A27DFF /* PhotoProcessor.swift in Sources */,
 				C75ABEC42C1D5EB01E7BF15C /* QualitySettingsSheet.swift in Sources */,
+				8C695D030B080607C07AFE29 /* QuickMenuPanel.swift in Sources */,
 				1770C762F0D757438C0072A7 /* RangefinderApp.swift in Sources */,
 				955BE14B94F030E4AAE2B678 /* RingControlView.swift in Sources */,
 				95C45449D513B96597A214A5 /* ShutterInputController.swift in Sources */,

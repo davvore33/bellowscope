@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum ManualPanel { case exposure, focus, whiteBalance }
+enum ManualPanel { case quick, exposure, focus, whiteBalance }
 
 /// Pulsanti esposizione, fuoco e WB nella barra in alto; aprono i pannelli di `ManualControlsPanel`.
 struct ManualControlsButtons: View {
