@@ -47,8 +47,8 @@ struct ContentView: View {
             .allowsHitTesting(false)
 
             CameraPreviewView(session: camera.session, onLayerReady: camera.attachPreviewLayer) { layerPoint, devicePoint in
-                // Con il menu aperto il tocco sul mirino lo chiude soltanto.
-                if openPanel == .quick {
+                // Con un pannello aperto il tocco sul mirino lo chiude soltanto.
+                if openPanel != nil {
                     openPanel = nil
                     return
                 }
@@ -211,13 +211,14 @@ struct ContentView: View {
     private var portraitControls: some View {
         VStack {
             topControls
-            outputBadge
-            manualPanel
+            quickMenu
             histogram
             Spacer()
             statusMessages
-            zoomButtons
-                .padding(.bottom, 14)
+            zoomOrPanel
+                .padding(.bottom, 10)
+            exposureControls
+                .padding(.bottom, 4)
             modeSwitcher
                 .padding(.bottom, 10)
                 .allowsHitTesting(!isDialActive)
@@ -239,13 +240,18 @@ struct ContentView: View {
         HStack(spacing: 0) {
             VStack(spacing: 4) {
                 topControls
-                outputBadge
-                manualPanel
+                quickMenu
                 histogram
                 Spacer(minLength: 0)
                 statusMessages
-                HStack(spacing: 24) {
-                    zoomButtons
+                if openPanel != nil, openPanel != .quick {
+                    manualPanel
+                }
+                HStack(spacing: 16) {
+                    exposureControls
+                    if openPanel == nil || openPanel == .quick {
+                        zoomButtons
+                    }
                     modeSwitcher
                         .allowsHitTesting(!isDialActive)
                 }
@@ -316,7 +322,7 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private var manualPanel: some View {
+    private var quickMenu: some View {
         if openPanel == .quick {
             QuickMenuPanel(
                 camera: camera,
@@ -326,10 +332,30 @@ struct ContentView: View {
                 openSettings: { showQualitySettings = true }
             )
             .allowsHitTesting(!isDialActive)
-        } else {
-            ManualControlsPanel(camera: camera, openPanel: $openPanel)
-                .allowsHitTesting(!isDialActive)
         }
+    }
+
+    private var manualPanel: some View {
+        ManualControlsPanel(camera: camera, openPanel: $openPanel)
+            .allowsHitTesting(!isDialActive)
+    }
+
+    /// In verticale il pannello aperto prende il posto dei pulsanti zoom.
+    @ViewBuilder
+    private var zoomOrPanel: some View {
+        if openPanel == nil || openPanel == .quick {
+            zoomButtons
+        } else {
+            manualPanel
+        }
+    }
+
+    /// Fuoco, esposizione e WB a portata di pollice.
+    private var exposureControls: some View {
+        HStack(spacing: 8) {
+            ManualControlsButtons(camera: camera, openPanel: $openPanel)
+        }
+        .allowsHitTesting(!isDialActive)
     }
 
     private var zoomButtons: some View {
@@ -395,15 +421,9 @@ struct ContentView: View {
             .accessibilityValue(flashAccessibilityValue)
             .background(.black.opacity(0.35), in: Capsule())
 
-            Spacer()
-
-            HStack(spacing: 8) {
-                ManualControlsButtons(camera: camera, openPanel: $openPanel)
-            }
-            .padding(.horizontal, 8)
-            .background(.black.opacity(0.35), in: Capsule())
-
-            Spacer()
+            Spacer(minLength: 8)
+            outputBadge
+            Spacer(minLength: 8)
 
             Button {
                 openPanel = openPanel == .quick ? nil : .quick
@@ -437,7 +457,6 @@ struct ContentView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
                 .background(.black.opacity(0.35), in: Capsule())
-                .padding(.horizontal, 60)
                 .allowsHitTesting(false)
         }
     }

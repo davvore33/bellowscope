@@ -2,20 +2,20 @@ import SwiftUI
 
 enum ManualPanel { case quick, exposure, focus, whiteBalance }
 
-/// Pulsanti esposizione, fuoco e WB nella barra in alto; aprono i pannelli di `ManualControlsPanel`.
+/// Pulsanti fuoco, esposizione e WB sopra lo scatto; aprono i pannelli di `ManualControlsPanel`.
 struct ManualControlsButtons: View {
     @ObservedObject var camera: CameraController
     @Binding var openPanel: ManualPanel?
 
     var body: some View {
+        if camera.isAutoFocusSupported || camera.isManualFocusSupported {
+            panelButton(.focus, title: camera.focusMode.label, value: camera.focusAreaMode.label, highlighted: camera.focusMode != .continuous)
+                .accessibilityLabel("Modo di messa a fuoco")
+                .accessibilityValue("\(camera.focusMode.label), \(camera.focusAreaMode.label)")
+        }
         panelButton(.exposure, title: camera.isExposureLocked ? "AE-L" : "EV", value: String(format: "%+.1f", camera.exposureBias), highlighted: camera.isExposureLocked || camera.exposureBias != 0)
             .accessibilityLabel("Esposizione")
             .accessibilityValue(String(format: "%+.1f EV", camera.exposureBias))
-        if camera.isAutoFocusSupported || camera.isManualFocusSupported {
-            panelButton(.focus, title: camera.focusMode.label, highlighted: camera.focusMode != .continuous)
-                .accessibilityLabel("Modo di messa a fuoco")
-                .accessibilityValue(camera.focusMode.label)
-        }
         if camera.isManualWhiteBalanceSupported {
             panelButton(.whiteBalance, title: "WB", value: whiteBalanceReadout, highlighted: camera.whiteBalancePreset != .auto)
                 .accessibilityLabel("Bilanciamento del bianco")
@@ -43,13 +43,15 @@ struct ManualControlsButtons: View {
                 }
             }
             .foregroundStyle(highlighted || openPanel == panel ? .yellow : .white)
-            .topBarTarget()
+            .frame(minWidth: 60, minHeight: 44)
+            .background(.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
         }
         .accessibilityAddTraits(openPanel == panel ? .isSelected : [])
     }
 }
 
-/// Il pannello aperto dalla barra in alto, subito sotto di essa. Zoom e fuoco manuale hanno le
+/// Il pannello aperto dai pulsanti in basso, subito sopra di essi. Zoom e fuoco manuale hanno le
 /// ghiere laterali.
 struct ManualControlsPanel: View {
     @ObservedObject var camera: CameraController
