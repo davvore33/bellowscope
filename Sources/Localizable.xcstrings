@@ -766,6 +766,196 @@
           }
         }
       }
+    },
+    "Tungsteno": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tungsten"
+          }
+        }
+      }
+    },
+    "Fluorescente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fluorescent"
+          }
+        }
+      }
+    },
+    "Luce diurna": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daylight"
+          }
+        }
+      }
+    },
+    "Nuvoloso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloudy"
+          }
+        }
+      }
+    },
+    "Ombra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shade"
+          }
+        }
+      }
+    },
+    "Kelvin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelvin"
+          }
+        }
+      }
+    },
+    "Ferma la registrazione per passare al fuoco manuale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop recording to switch to manual focus"
+          }
+        }
+      }
+    },
+    "Fuoco manuale non disponibile su questo obiettivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual focus isn't available on this lens"
+          }
+        }
+      }
+    },
+    "Fuoco manuale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual focus"
+          }
+        }
+      }
+    },
+    "Torna in autofocus": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to autofocus"
+          }
+        }
+      }
+    },
+    "Ferma la registrazione per cambiare il bilanciamento del bianco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop recording to change white balance"
+          }
+        }
+      }
+    },
+    "Temperatura colore": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color temperature"
+          }
+        }
+      }
+    },
+    "Tinta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tint"
+          }
+        }
+      }
+    },
+    "Misura sul grigio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure on gray"
+          }
+        }
+      }
+    },
+    "Spazio colore": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color space"
+          }
+        }
+      }
+    },
+    "Codec": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codec"
+          }
+        }
+      }
+    },
+    "%@ (non disponibile)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (unavailable)"
+          }
+        }
+      }
+    },
+    "Vale per JPEG e HEIF. La fotocamera acquisisce in Display P3; sRGB e Adobe RGB sono convertiti al salvataggio. Il RAW non ha uno spazio colore fisso.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies to JPEG and HEIF. The camera captures in Display P3; sRGB and Adobe RGB are converted on save. RAW has no fixed color space."
+          }
+        }
+      }
+    },
+    "Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only options this iPhone supports at the chosen resolution and frame rate are listed. ProRes and Apple Log require a Pro model."
+          }
+        }
+      }
     }
   },
   "version": "1.1"

@@ -26,4 +26,28 @@ enum ZoomMath {
         }
         return stops
     }
+
+    /// Zoom "display" a cui ogni obiettivo fisico di un device virtuale mostra il suo campo pieno
+    /// (es. dual-wide con switch-over [2] e base 2: ultra-wide 0.5×, grandangolo 1×).
+    static func lensStarts(switchOvers: [CGFloat], base: CGFloat) -> [CGFloat] {
+        ([1.0] + switchOvers).map { $0 / base }
+    }
+
+    /// Indice dell'obiettivo fisico da usare per uno zoom "display": il più lungo che lo copre.
+    static func lensIndex(forDisplayZoom zoom: CGFloat, starts: [CGFloat]) -> Int {
+        starts.lastIndex { $0 <= zoom + 0.001 } ?? 0
+    }
+
+    /// Posizione 0...1 sulla ghiera zoom. Scala logaritmica: ogni raddoppio occupa lo stesso arco,
+    /// come sulla ghiera di un obiettivo.
+    static func ringPosition(forZoom zoom: CGFloat, min minZoom: CGFloat, max maxZoom: CGFloat) -> CGFloat {
+        guard maxZoom > minZoom, minZoom > 0 else { return 0 }
+        let clamped = Swift.min(Swift.max(zoom, minZoom), maxZoom)
+        return log(clamped / minZoom) / log(maxZoom / minZoom)
+    }
+
+    static func zoom(forRingPosition position: CGFloat, min minZoom: CGFloat, max maxZoom: CGFloat) -> CGFloat {
+        guard maxZoom > minZoom, minZoom > 0 else { return minZoom }
+        return minZoom * pow(maxZoom / minZoom, Swift.min(Swift.max(position, 0), 1))
+    }
 }

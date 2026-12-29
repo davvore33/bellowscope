@@ -28,15 +28,7 @@ final class LUTPreviewRenderer: NSObject {
     func setLUT(_ lut: LUT3D?) {
         lock.lock()
         defer { lock.unlock() }
-        guard let lut else {
-            filter = nil
-            return
-        }
-        let data = lut.rgbaData.withUnsafeBufferPointer { Data(buffer: $0) }
-        let f = CIFilter(name: "CIColorCube")
-        f?.setValue(lut.size, forKey: "inputCubeDimension")
-        f?.setValue(data, forKey: "inputCubeData")
-        filter = f
+        filter = lut?.makeFilter()
     }
 
     /// L'anteprima diretta mirror-a automaticamente la fotocamera anteriore; questo output

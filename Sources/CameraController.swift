@@ -108,6 +108,32 @@ final class CameraController: NSObject, ObservableObject {
     @Published var availableFrameRates: [Int] = [30]
     @Published var isVideo10BitActive = false
 
+    @Published var isManualFocusSupported = false
+    @Published var isManualFocus = false
+    @Published var lensPosition: Float = 1
+    @Published var focusNeedsLensSwap = false
+    @Published var isManualWhiteBalanceSupported = false
+    @Published var whiteBalancePreset: WhiteBalancePreset = .auto
+    @Published var whiteBalanceKelvin: Float = 5500
+    @Published var whiteBalanceTint: Float = 0
+    @Published var whiteBalanceNeedsLensSwap = false
+    var isManualFocusLocked: Bool { isRecordingVideo && focusNeedsLensSwap }
+    var isWhiteBalanceLocked: Bool { isRecordingVideo && whiteBalanceNeedsLensSwap }
+
+    @Published var photoColorSpace: PhotoColorSpace = .displayP3 {
+        didSet { UserDefaults.standard.set(photoColorSpace.rawValue, forKey: DefaultsKey.photoColorSpace.rawValue) }
+    }
+    @Published var videoColorSpace: VideoColorSpace = .auto {
+        didSet { UserDefaults.standard.set(videoColorSpace.rawValue, forKey: DefaultsKey.videoColorSpace.rawValue) }
+    }
+    @Published var videoCodec: VideoCodec = .auto {
+        didSet { UserDefaults.standard.set(videoCodec.rawValue, forKey: DefaultsKey.videoCodec.rawValue) }
+    }
+    @Published var availableVideoColorSpaces: [VideoColorSpace] = [.auto]
+    @Published var availableVideoCodecs: [VideoCodec] = [.auto]
+    @Published var unavailableVideoColorSpaces: [VideoColorSpace] = []
+    @Published var unavailableVideoCodecs: [VideoCodec] = []
+
     @Published var isHistogramEnabled = false
     @Published var histogram = ChannelHistogram(red: [], green: [], blue: [])
     @Published var isZebraEnabled = false
@@ -133,6 +159,7 @@ final class CameraController: NSObject, ObservableObject {
 
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate, activeLUTPath
+        case photoColorSpace, videoColorSpace, videoCodec
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -140,16 +167,27 @@ final class CameraController: NSObject, ObservableObject {
         .front: 2.0,
     ]
 
-    private let sessionQueue = DispatchQueue(label: "local.rangefinder.Rangefinder.session")
+    let sessionQueue = DispatchQueue(label: "local.rangefinder.Rangefinder.session")
     private let photoOutput = AVCapturePhotoOutput()
-    private let movieOutput = AVCaptureMovieFileOutput()
+    let movieOutput = AVCaptureMovieFileOutput()
     private let frameAnalyzer = FrameAnalyzer()
     let lutRenderer = LUTPreviewRenderer()
     private let lutBakeContext = CIContext()
     /// Accesso solo da `sessionQueue`: la LUT applicata allo scatto, tenuta in parallelo a quella
     /// (uguale) già passata a `lutRenderer` per l'anteprima live.
     private var activeLUT: LUT3D?
-    private var device: AVCaptureDevice?
+    var device: AVCaptureDevice?
+    /// La fotocamera "di casa" per la posizione corrente (virtuale multi-obiettivo se esiste);
+    /// `device` è l'obiettivo effettivamente in sessione, che in manuale può essere quello fisico.
+    var virtualDevice: AVCaptureDevice?
+    var virtualZoomBase: CGFloat = 1.0
+    /// Stato letto/scritto solo su `sessionQueue`.
+    var requestedZoom: CGFloat = 1.0
+    var manualLensPosition: Float?
+    var wbPreset: WhiteBalancePreset = .auto
+    var wbKelvin: Float = 5500
+    var wbTint: Float = 0
+    private var sessionMode: CaptureMode = .photo
     private var currentInput: AVCaptureDeviceInput?
     private var audioInput: AVCaptureDeviceInput?
     /// Min/max in spazio "display" (quello che vede l'utente: .5-10× dietro, 1-2× davanti).
@@ -232,6 +270,16 @@ final class CameraController: NSObject, ObservableObject {
         if d.object(forKey: DefaultsKey.videoFrameRate.rawValue) != nil {
             videoFrameRate = d.integer(forKey: DefaultsKey.videoFrameRate.rawValue)
         }
+        if let raw = d.string(forKey: DefaultsKey.photoColorSpace.rawValue), let value = PhotoColorSpace(rawValue: raw) {
+            photoColorSpace = value
+        }
+        if let raw = d.string(forKey: DefaultsKey.videoColorSpace.rawValue), let value = VideoColorSpace(rawValue: raw) {
+            videoColorSpace = value
+        }
+        if let raw = d.string(forKey: DefaultsKey.videoCodec.rawValue), let value = VideoCodec(rawValue: raw) {
+            videoCodec = value
+        }
+        loadWhiteBalance()
         if let path = d.string(forKey: DefaultsKey.activeLUTPath.rawValue) {
             let url = URL(fileURLWithPath: path)
             if FileManager.default.fileExists(atPath: url.path) {
@@ -286,28 +334,11 @@ final class CameraController: NSObject, ObservableObject {
         }
     }
 
-    /// Applica la LUT attiva (se c'è una, e lo scatto non è RAW: il RAW resta volutamente
-    /// intatto, è pensato per la color grading in post) ricodificando nello stesso contenitore
-    /// (HEIC/JPEG) dei dati originali.
-    private func applyLUTIfNeeded(to data: Data) -> Data {
-        guard let activeLUT, photoFormat != .raw,
-              let filter = CIFilter(name: "CIColorCube") else { return data }
-        let cubeData = activeLUT.rgbaData.withUnsafeBufferPointer { Data(buffer: $0) }
-        filter.setValue(activeLUT.size, forKey: "inputCubeDimension")
-        filter.setValue(cubeData, forKey: "inputCubeData")
-
-        guard let ciImage = CIImage(data: data) else { return data }
-        filter.setValue(ciImage, forKey: kCIInputImageKey)
-        guard let output = filter.outputImage?.cropped(to: ciImage.extent) else { return data }
-
-        let colorSpace = ciImage.colorSpace ?? CGColorSpaceCreateDeviceRGB()
-        let sourceType = CGImageSourceCreateWithData(data as CFData, nil).flatMap(CGImageSourceGetType) as String?
-        let wantsHEIF = sourceType == UTType.heic.identifier
-
-        if wantsHEIF, let heif = lutBakeContext.heifRepresentation(of: output, format: .RGBA8, colorSpace: colorSpace) {
-            return heif
-        }
-        return lutBakeContext.jpegRepresentation(of: output, colorSpace: colorSpace) ?? data
+    /// LUT attiva e spazio colore scelto, applicati al file salvato. Il RAW resta volutamente
+    /// intatto, è pensato per la color grading in post.
+    private func processPhoto(_ data: Data) -> Data {
+        guard photoFormat != .raw else { return data }
+        return PhotoProcessor.process(data, lut: activeLUT, target: photoColorSpace.conversionTarget, context: lutBakeContext)
     }
 
     func setHistogramEnabled(_ enabled: Bool) {
@@ -383,6 +414,10 @@ final class CameraController: NSObject, ObservableObject {
 
     func setMode(_ newMode: CaptureMode) {
         Task { @MainActor in self.mode = newMode }
+        sessionQueue.async {
+            self.sessionMode = newMode
+            self.reapplyVideoFormat()
+        }
     }
 
     /// Azione unica dello scatto, usata dal bottone a schermo, dal tasto volume fisico e dai
@@ -421,116 +456,137 @@ final class CameraController: NSObject, ObservableObject {
 
     private func configureSession(position: AVCaptureDevice.Position) {
         sessionQueue.async {
-            guard let device = Self.preferredDevice(for: position),
-                  let input = try? AVCaptureDeviceInput(device: device) else {
-                Task { @MainActor in
-                    self.errorMessage = position == .back
-                        ? String(localized: "Nessuna fotocamera posteriore disponibile.")
-                        : String(localized: "Nessuna fotocamera anteriore disponibile.")
-                }
+            guard let preferred = Self.preferredDevice(for: position) else {
+                self.reportMissingCamera(position)
                 return
             }
-
-            self.session.beginConfiguration()
-            // .inputPriority invece di un preset fisso: lasciamo che sia `activeFormat`
-            // (scelto da `applyVideoFormat`) a determinare risoluzione/fps, non il preset.
-            self.session.sessionPreset = .inputPriority
-            let oldInput = self.currentInput
-            if let oldInput {
-                self.session.removeInput(oldInput)
-            }
-            guard self.session.canAddInput(input) else {
-                // Il nuovo input non è utilizzabile: ripristina quello vecchio invece di lasciare
-                // la sessione senza alcun input video (altrimenti l'anteprima resta bloccata/nera
-                // finché l'app non viene riavviata).
-                if let oldInput, self.session.canAddInput(oldInput) {
-                    self.session.addInput(oldInput)
-                }
-                self.session.commitConfiguration()
-                Task { @MainActor in self.errorMessage = String(localized: "Impossibile usare questa fotocamera.") }
-                return
-            }
-            self.session.addInput(input)
-            self.currentInput = input
-
-            if self.audioInput == nil, let mic = AVCaptureDevice.default(for: .audio), let micInput = try? AVCaptureDeviceInput(device: mic), self.session.canAddInput(micInput) {
-                self.session.addInput(micInput)
-                self.audioInput = micInput
-            }
-            if self.session.canAddOutput(self.photoOutput), !self.session.outputs.contains(self.photoOutput) {
-                self.session.addOutput(self.photoOutput)
-            }
-            if self.session.canAddOutput(self.movieOutput), !self.session.outputs.contains(self.movieOutput) {
-                self.session.addOutput(self.movieOutput)
-            }
-            if self.session.canAddOutput(self.frameAnalyzer.output), !self.session.outputs.contains(self.frameAnalyzer.output) {
-                self.session.addOutput(self.frameAnalyzer.output)
-            }
-            if let connection = self.frameAnalyzer.output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
-                connection.videoRotationAngle = 90
-            }
-            if self.session.canAddOutput(self.lutRenderer.output), !self.session.outputs.contains(self.lutRenderer.output) {
-                self.session.addOutput(self.lutRenderer.output)
-            }
-            if let connection = self.lutRenderer.output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
-                connection.videoRotationAngle = 90
-            }
-            self.lutRenderer.setMirrored(position == .front)
-            self.session.commitConfiguration()
-
-            self.device = device
-
-            // isAppleProRAWEnabled va impostata prima di startRunning (richiede una riconfigurazione
-            // lunga della pipeline): solo dopo compargono i formati ProRAW in availableRawPhotoPixelFormatTypes.
-            let livePhotoSupported = self.photoOutput.isLivePhotoCaptureSupported
-            self.photoOutput.isLivePhotoCaptureEnabled = livePhotoSupported
-            let proRawSupported = self.photoOutput.isAppleProRAWSupported
-            if proRawSupported {
-                self.photoOutput.isAppleProRAWEnabled = true
-            }
-
-            // Letto PRIMA di `applyVideoFormat`: min/maxAvailableVideoZoomFactor possono dipendere
-            // dall'`activeFormat` attivo in quel momento, e il formato di default del device (quello
-            // scelto da iOS all'apertura, prima che lo rimpiazziamo con uno dei nostri candidati
-            // video) è quello con il range più ampio.
-            self.zoomFactorBase = device.virtualDeviceSwitchOverVideoZoomFactors.first.map { CGFloat($0.doubleValue) } ?? 1.0
-            let desiredMax = Self.maxZoomByPosition[position] ?? 2.0
-            self.maxZoom = min(desiredMax, ZoomMath.displayZoom(fromDevice: device.maxAvailableVideoZoomFactor, base: self.zoomFactorBase))
-            self.minZoom = ZoomMath.displayZoom(fromDevice: device.minAvailableVideoZoomFactor, base: self.zoomFactorBase)
-            Task { @MainActor in
-                EventLog.shared.add("Camera", "device=\(device.deviceType.rawValue) switchOver=\(device.virtualDeviceSwitchOverVideoZoomFactors) deviceMin/Max=\(device.minAvailableVideoZoomFactor)/\(device.maxAvailableVideoZoomFactor) displayMin/Max=\(self.minZoom)/\(self.maxZoom)")
-            }
-
-            let resolutions = self.computeAvailableResolutions(for: device)
-            let resolution = resolutions.contains(self.videoResolution) ? self.videoResolution : (resolutions.first(where: { $0 == .p1080 }) ?? resolutions.first ?? .p1080)
-            let frameRates = self.computeAvailableFrameRates(for: device, resolution: resolution)
-            let frameRate = frameRates.contains(self.videoFrameRate) ? self.videoFrameRate : (frameRates.first ?? 30)
-            self.applyVideoFormat(resolution: resolution, frameRate: frameRate, hdrPreferred: self.isHDREnabled)
-
+            self.virtualDevice = preferred
+            self.virtualZoomBase = preferred.virtualDeviceSwitchOverVideoZoomFactors.first.map { CGFloat($0.doubleValue) } ?? 1.0
+            self.manualLensPosition = nil
             // Inquadratura iniziale sempre a 1×, anche quando l'ultra-wide (0.5×) è disponibile:
             // è il comportamento standard di Fotocamere, non il minimo tecnico del device.
-            self.applyZoom(1.0, on: device, rate: 64)
-            self.applyHDRPreference(on: device, enabled: self.isHDREnabled)
-            if !self.session.isRunning {
-                self.session.startRunning()
-            }
+            self.requestedZoom = 1.0
+            guard let target = self.deviceForZoom(1.0) else { return }
+            self.install(target, position: position, zoom: 1.0)
+        }
+    }
 
-            let stops = ZoomMath.zoomStops(minZoom: self.minZoom, maxZoom: self.maxZoom)
-            let hdrSupported = device.activeFormat.isVideoHDRSupported
-            let rawTypes = self.photoOutput.availableRawPhotoPixelFormatTypes
-            Task { @MainActor in
-                self.position = position
-                self.zoomStops = stops
-                self.isLivePhotoSupported = livePhotoSupported
-                self.isHDRSupported = hdrSupported
-                self.isRawSupported = !rawTypes.isEmpty
-                self.isProRAWSupported = proRawSupported
-                self.availableVideoResolutions = resolutions
-                self.videoResolution = resolution
-                self.availableFrameRates = frameRates
-                self.videoFrameRate = frameRate
-                self.isVideo10BitActive = self.isHDREnabled && hdrSupported
+    private func reportMissingCamera(_ position: AVCaptureDevice.Position) {
+        Task { @MainActor in
+            self.errorMessage = position == .back
+                ? String(localized: "Nessuna fotocamera posteriore disponibile.")
+                : String(localized: "Nessuna fotocamera anteriore disponibile.")
+        }
+    }
+
+    /// Chiamata su `sessionQueue`: mette `device` in sessione (avvio, cambio fotocamera, passaggio
+    /// tra device virtuale e obiettivo fisico) e riapplica formato, zoom, fuoco e WB.
+    func install(_ device: AVCaptureDevice, position: AVCaptureDevice.Position, zoom: CGFloat) {
+        guard let input = try? AVCaptureDeviceInput(device: device) else {
+            reportMissingCamera(position)
+            return
+        }
+
+        session.beginConfiguration()
+        // .inputPriority invece di un preset fisso: lasciamo che sia `activeFormat`
+        // (scelto da `applyVideoFormat`) a determinare risoluzione/fps, non il preset.
+        session.sessionPreset = .inputPriority
+        // Lo spazio colore lo scegliamo noi in `applyVideoFormat`.
+        session.automaticallyConfiguresCaptureDeviceForWideColor = false
+        let oldInput = currentInput
+        if let oldInput {
+            session.removeInput(oldInput)
+        }
+        guard session.canAddInput(input) else {
+            // Il nuovo input non è utilizzabile: ripristina quello vecchio invece di lasciare
+            // la sessione senza alcun input video (altrimenti l'anteprima resta bloccata/nera
+            // finché l'app non viene riavviata).
+            if let oldInput, session.canAddInput(oldInput) {
+                session.addInput(oldInput)
             }
+            session.commitConfiguration()
+            Task { @MainActor in self.errorMessage = String(localized: "Impossibile usare questa fotocamera.") }
+            return
+        }
+        session.addInput(input)
+        currentInput = input
+
+        if audioInput == nil, let mic = AVCaptureDevice.default(for: .audio), let micInput = try? AVCaptureDeviceInput(device: mic), session.canAddInput(micInput) {
+            session.addInput(micInput)
+            audioInput = micInput
+        }
+        for output in [photoOutput, movieOutput, frameAnalyzer.output, lutRenderer.output] as [AVCaptureOutput] {
+            if session.canAddOutput(output), !session.outputs.contains(output) {
+                session.addOutput(output)
+            }
+        }
+        for output in [frameAnalyzer.output, lutRenderer.output] {
+            if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
+            }
+        }
+        lutRenderer.setMirrored(position == .front)
+        session.commitConfiguration()
+
+        self.device = device
+
+        // isAppleProRAWEnabled va impostata prima di startRunning (richiede una riconfigurazione
+        // lunga della pipeline): solo dopo compargono i formati ProRAW in availableRawPhotoPixelFormatTypes.
+        let livePhotoSupported = photoOutput.isLivePhotoCaptureSupported
+        photoOutput.isLivePhotoCaptureEnabled = livePhotoSupported
+        let proRawSupported = photoOutput.isAppleProRAWSupported
+        if proRawSupported {
+            photoOutput.isAppleProRAWEnabled = true
+        }
+
+        // Sul device virtuale la base è quella del primo switch-over; su un obiettivo fisico
+        // dipende da dove cade il suo campo pieno sulla scala "display".
+        if device == virtualDevice {
+            zoomFactorBase = virtualZoomBase
+        } else if let lens = physicalLens(forZoom: zoom) {
+            zoomFactorBase = lens.base
+        }
+        // Letto PRIMA di `applyVideoFormat`: min/maxAvailableVideoZoomFactor possono dipendere
+        // dall'`activeFormat` attivo in quel momento, e il formato di default del device è quello
+        // con il range più ampio. I limiti mostrati in UI sono sempre quelli del device virtuale:
+        // in manuale, uscire dal campo di un obiettivo fa passare al successivo.
+        if let reference = virtualDevice {
+            let desiredMax = Self.maxZoomByPosition[position] ?? 2.0
+            maxZoom = min(desiredMax, ZoomMath.displayZoom(fromDevice: reference.maxAvailableVideoZoomFactor, base: virtualZoomBase))
+            minZoom = ZoomMath.displayZoom(fromDevice: reference.minAvailableVideoZoomFactor, base: virtualZoomBase)
+        }
+        Task { @MainActor in
+            EventLog.shared.add("Camera", "device=\(device.deviceType.rawValue) base=\(self.zoomFactorBase) displayMin/Max=\(self.minZoom)/\(self.maxZoom)")
+        }
+
+        let resolutions = computeAvailableResolutions(for: device)
+        let resolution = resolutions.contains(videoResolution) ? videoResolution : (resolutions.first(where: { $0 == .p1080 }) ?? resolutions.first ?? .p1080)
+        let frameRates = computeAvailableFrameRates(for: device, resolution: resolution)
+        let frameRate = frameRates.contains(videoFrameRate) ? videoFrameRate : (frameRates.first ?? 30)
+        applyVideoFormat(resolution: resolution, frameRate: frameRate, hdrPreferred: isHDREnabled)
+
+        applyZoom(zoom, on: device, rate: 64)
+        applyHDRPreference(on: device, enabled: isHDREnabled)
+        configureFocusAndWhiteBalance(on: device)
+        if !session.isRunning {
+            session.startRunning()
+        }
+        publishManualState(for: device)
+
+        let stops = ZoomMath.zoomStops(minZoom: minZoom, maxZoom: maxZoom)
+        let hdrSupported = device.activeFormat.isVideoHDRSupported
+        let rawTypes = photoOutput.availableRawPhotoPixelFormatTypes
+        Task { @MainActor in
+            self.position = position
+            self.zoomStops = stops
+            self.isLivePhotoSupported = livePhotoSupported
+            self.isHDRSupported = hdrSupported
+            self.isRawSupported = !rawTypes.isEmpty
+            self.isProRAWSupported = proRawSupported
+            self.availableVideoResolutions = resolutions
+            self.videoResolution = resolution
+            self.availableFrameRates = frameRates
+            self.videoFrameRate = frameRate
         }
     }
 
@@ -561,8 +617,9 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     /// Chiamata su `sessionQueue`: sceglie l'`activeFormat` con le dimensioni/fps richiesti
-    /// (preferendo uno HDR-capable se l'HDR è attivo), e aggiorna il codec del file video di
-    /// conseguenza (HEVC 10-bit quando l'HDR è effettivamente applicabile, altrimenti H.264).
+    /// (preferendo uno che supporti lo spazio colore scelto e, se attivo, l'HDR), imposta lo spazio
+    /// colore e il codec del file video. In modalità Foto si acquisisce sempre in P3 (vedi
+    /// `PhotoColorSpace`), la scelta video non si applica.
     private func applyVideoFormat(resolution: VideoResolution, frameRate: Int, hdrPreferred: Bool) {
         guard let device = device else { return }
         let dims = resolution.dimensions
@@ -571,11 +628,19 @@ final class CameraController: NSObject, ObservableObject {
             guard d.width == dims.width, d.height == dims.height else { return false }
             return format.videoSupportedFrameRateRanges.contains { $0.minFrameRate <= Double(frameRate) && Double(frameRate) <= $0.maxFrameRate }
         }
-        guard let chosen = (hdrPreferred ? candidates.first(where: { $0.isVideoHDRSupported }) : nil) ?? candidates.first else { return }
+        let isVideo = sessionMode == .video
+        let choice: VideoColorSpace = isVideo ? videoColorSpace : .displayP3
+        let withColor = choice.captureColorSpace.map { wanted in candidates.filter { $0.supportedColorSpaces.contains(wanted) } } ?? []
+        let pool = withColor.isEmpty ? candidates : withColor
+        guard let chosen = (hdrPreferred ? pool.first(where: { $0.isVideoHDRSupported }) : nil) ?? pool.first else { return }
+        let colorSpace = choice.resolved(supported: chosen.supportedColorSpaces, hdrPreferred: hdrPreferred && isVideo)
 
         do {
             try device.lockForConfiguration()
             device.activeFormat = chosen
+            if let colorSpace {
+                device.activeColorSpace = colorSpace
+            }
             let duration = CMTime(value: 1, timescale: CMTimeScale(frameRate))
             device.activeVideoMinFrameDuration = duration
             device.activeVideoMaxFrameDuration = duration
@@ -585,11 +650,59 @@ final class CameraController: NSObject, ObservableObject {
         }
 
         let usesHDR = hdrPreferred && chosen.isVideoHDRSupported
-        let codec: AVVideoCodecType = usesHDR ? .hevc : .h264
-        if let connection = movieOutput.connection(with: .video), movieOutput.availableVideoCodecTypes.contains(codec) {
+        let tenBit = usesHDR || colorSpace == .HLG_BT2020 || colorSpace == .appleLog
+        let availableCodecs = movieOutput.availableVideoCodecTypes
+        let codec = videoCodec.resolved(available: availableCodecs, tenBit: tenBit)
+        if let connection = movieOutput.connection(with: .video), availableCodecs.contains(codec) {
             movieOutput.setOutputSettings([AVVideoCodecKey: codec], for: connection)
         }
-        Task { @MainActor in self.isVideo10BitActive = usesHDR }
+
+        // La scelta salvata resta in elenco anche quando non è disponibile (la UI la marca),
+        // altrimenti il picker resterebbe senza selezione.
+        let colorSpaces = VideoColorSpace.allCases.filter { option in
+            if option == videoColorSpace { return true }
+            guard let wanted = option.captureColorSpace else { return true }
+            return candidates.contains { $0.supportedColorSpaces.contains(wanted) }
+        }
+        let codecs = VideoCodec.allCases.filter { $0 == videoCodec || ($0.codecType.map(availableCodecs.contains) ?? true) }
+        let unavailableColorSpaces = colorSpaces.filter { option in
+            option.captureColorSpace.map { wanted in !candidates.contains { $0.supportedColorSpaces.contains(wanted) } } ?? false
+        }
+        let unavailableCodecs = codecs.filter { !($0.codecType.map(availableCodecs.contains) ?? true) }
+        Task { @MainActor in
+            self.isVideo10BitActive = usesHDR
+            // In modalità Foto il formato è in P3 e non dice nulla su cosa offre il video.
+            self.availableVideoColorSpaces = colorSpaces
+            self.availableVideoCodecs = codecs
+            self.unavailableVideoColorSpaces = unavailableColorSpaces
+            self.unavailableVideoCodecs = unavailableCodecs
+        }
+    }
+
+    /// Chiamata su `sessionQueue`. Cambiare formato interromperebbe una registrazione in corso.
+    private func reapplyVideoFormat() {
+        guard let device, !movieOutput.isRecording else { return }
+        applyVideoFormat(resolution: videoResolution, frameRate: videoFrameRate, hdrPreferred: isHDREnabled)
+        refreshZoomRange(for: device, position: device.position)
+        configureFocusAndWhiteBalance(on: device)
+    }
+
+    func setPhotoColorSpace(_ value: PhotoColorSpace) {
+        Task { @MainActor in self.photoColorSpace = value }
+    }
+
+    func setVideoColorSpace(_ value: VideoColorSpace) {
+        Task { @MainActor in
+            self.videoColorSpace = value
+            self.sessionQueue.async { self.reapplyVideoFormat() }
+        }
+    }
+
+    func setVideoCodec(_ value: VideoCodec) {
+        Task { @MainActor in
+            self.videoCodec = value
+            self.sessionQueue.async { self.reapplyVideoFormat() }
+        }
     }
 
     func setVideoResolution(_ resolution: VideoResolution) {
@@ -646,24 +759,16 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     /// Chiamata su `sessionQueue` dopo ogni cambio di `activeFormat` (risoluzione, HDR, fps): il
-    /// nuovo formato può avere un `maxAvailableVideoZoomFactor` diverso da quello precedente, quindi
-    /// vanno ricalcolate le tacche mostrate in UI e, se lo zoom attuale ora eccede il nuovo massimo,
-    /// va riapplicato il clamp al device stesso.
+    /// nuovo formato può avere un range di zoom diverso, quindi lo zoom richiesto va riapplicato
+    /// (con clamp) e le tacche ricalcolate.
     private func refreshZoomRange(for device: AVCaptureDevice, position: AVCaptureDevice.Position) {
-        // zoomFactorBase non cambia qui (stesso device, cambia solo l'activeFormat), ma min/max
-        // del device possono dipendere dal formato: vanno riconvertiti in spazio "display".
-        let desiredMax = Self.maxZoomByPosition[position] ?? 2.0
-        let newMax = min(desiredMax, ZoomMath.displayZoom(fromDevice: device.maxAvailableVideoZoomFactor, base: self.zoomFactorBase))
-        let newMin = ZoomMath.displayZoom(fromDevice: device.minAvailableVideoZoomFactor, base: self.zoomFactorBase)
-        self.maxZoom = newMax
-        self.minZoom = newMin
-        let currentDisplay = ZoomMath.displayZoom(fromDevice: device.videoZoomFactor, base: self.zoomFactorBase)
-        if currentDisplay > newMax {
-            self.applyZoom(newMax, on: device)
-        } else if currentDisplay < newMin {
-            self.applyZoom(newMin, on: device)
+        if device == virtualDevice {
+            let desiredMax = Self.maxZoomByPosition[position] ?? 2.0
+            maxZoom = min(desiredMax, ZoomMath.displayZoom(fromDevice: device.maxAvailableVideoZoomFactor, base: zoomFactorBase))
+            minZoom = ZoomMath.displayZoom(fromDevice: device.minAvailableVideoZoomFactor, base: zoomFactorBase)
         }
-        let stops = ZoomMath.zoomStops(minZoom: newMin, maxZoom: newMax)
+        applyZoom(min(max(requestedZoom, minZoom), maxZoom), on: device)
+        let stops = ZoomMath.zoomStops(minZoom: minZoom, maxZoom: maxZoom)
         Task { @MainActor in self.zoomStops = stops }
     }
 
@@ -671,27 +776,36 @@ final class CameraController: NSObject, ObservableObject {
     /// movimento dell'accessorio esterno.
     func adjustZoom(by delta: CGFloat) {
         sessionQueue.async {
-            guard let device = self.device else { return }
-            let currentDisplay = ZoomMath.displayZoom(fromDevice: device.videoZoomFactor, base: self.zoomFactorBase)
-            self.applyZoom(min(max(currentDisplay + delta, self.minZoom), self.maxZoom), on: device)
+            self.changeZoom(to: self.requestedZoom + delta)
         }
     }
 
     /// Fattore assoluto, per il pinch-to-zoom e per i pulsanti delle tacche.
     func setZoom(to factor: CGFloat) {
-        sessionQueue.async {
-            guard let device = self.device else { return }
-            self.applyZoom(min(max(factor, self.minZoom), self.maxZoom), on: device)
-        }
+        sessionQueue.async { self.changeZoom(to: factor) }
     }
 
     /// Come `setZoom`, ma con una rampa più lenta e deliberata (per il tocco su una tacca,
     /// inclusa quella 0.5×), invece della rincorsa quasi istantanea degli eventi continui
     /// (accessorio esterno/pinch).
     func animateZoom(to factor: CGFloat) {
-        sessionQueue.async {
-            guard let device = self.device else { return }
-            self.applyZoom(min(max(factor, self.minZoom), self.maxZoom), on: device, rate: 8)
+        sessionQueue.async { self.changeZoom(to: factor, rate: 8) }
+    }
+
+    /// Chiamata su `sessionQueue`: in manuale, passare un confine tra obiettivi cambia input.
+    private func changeZoom(to factor: CGFloat, rate: Float = 64) {
+        guard let device else { return }
+        let zoom = min(max(factor, minZoom), maxZoom)
+        if let target = deviceForZoom(zoom), target != device, !movieOutput.isRecording {
+            requestedZoom = zoom
+            install(target, position: device.position, zoom: zoom)
+        } else {
+            let lensBefore = physicalLens(forZoom: requestedZoom)?.device
+            applyZoom(zoom, on: device, rate: rate)
+            // MF/WB disponibili dipendono dall'obiettivo coperto dallo zoom.
+            if physicalLens(forZoom: requestedZoom)?.device != lensBefore {
+                publishManualState(for: device)
+            }
         }
     }
 
@@ -702,14 +816,19 @@ final class CameraController: NSObject, ObservableObject {
     /// zoom attraversa un punto di switch-over invece di tagliare di netto. Il rate alto di default
     /// rende la rincorsa comunque percepita come istantanea per i piccoli delta dell'accessorio esterno/pinch.
     private func applyZoom(_ factor: CGFloat, on device: AVCaptureDevice, rate: Float = 64) {
+        // Su un obiettivo fisico (manuale in registrazione) lo zoom può uscire dal suo campo.
+        let wanted = ZoomMath.deviceZoom(fromDisplay: factor, base: zoomFactorBase)
+        let deviceFactor = min(max(wanted, device.minAvailableVideoZoomFactor), device.maxAvailableVideoZoomFactor)
+        let applied = ZoomMath.displayZoom(fromDevice: deviceFactor, base: zoomFactorBase)
+        requestedZoom = applied
         do {
             try device.lockForConfiguration()
-            device.ramp(toVideoZoomFactor: ZoomMath.deviceZoom(fromDisplay: factor, base: zoomFactorBase), withRate: rate)
+            device.ramp(toVideoZoomFactor: deviceFactor, withRate: rate)
             device.unlockForConfiguration()
         } catch {
             return
         }
-        Task { @MainActor in self.zoomFactor = factor }
+        Task { @MainActor in self.zoomFactor = applied }
     }
 
     /// Punto normalizzato (0...1, origine in alto a sx) rispetto all'anteprima: imposta sia il
@@ -719,7 +838,7 @@ final class CameraController: NSObject, ObservableObject {
             guard let device = self.device else { return }
             do {
                 try device.lockForConfiguration()
-                if device.isFocusPointOfInterestSupported {
+                if self.manualLensPosition == nil, device.isFocusPointOfInterestSupported {
                     device.focusPointOfInterest = devicePoint
                     device.focusMode = .autoFocus
                 }
@@ -867,7 +986,7 @@ extension CameraController: AVCapturePhotoCaptureDelegate {
                 self.pendingCapture = nil
                 return
             }
-            self.pendingCapture?.photoData = self.applyLUTIfNeeded(to: rawData)
+            self.pendingCapture?.photoData = self.processPhoto(rawData)
             self.finalizeCaptureIfReady()
         }
     }

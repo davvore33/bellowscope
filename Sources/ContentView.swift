@@ -20,6 +20,7 @@ struct ContentView: View {
     @State private var isPressingShutter = false
     @State private var shutterPressTask: Task<Void, Never>?
     @State private var showQualitySettings = false
+    @State private var manualPanel: ManualControlsBar.Panel?
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
@@ -130,6 +131,10 @@ struct ContentView: View {
                 if showLog {
                     logOverlay
                 }
+
+                ManualControlsBar(camera: camera, panel: $manualPanel)
+                    .padding(.bottom, 8)
+                    .allowsHitTesting(!isDialActive)
 
                 VStack(spacing: 6) {
                     Text(String(format: "%.1f×", camera.zoomFactor))
@@ -246,7 +251,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showQualitySettings) {
             QualitySettingsSheet(camera: camera)
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
         }
     }
 

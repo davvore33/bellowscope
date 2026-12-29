@@ -35,7 +35,42 @@ struct QualitySettingsSheet: View {
                         }
                         .pickerStyle(.inline)
                     }
+
+                    Section {
+                        Picker("Spazio colore", selection: Binding(
+                            get: { camera.photoColorSpace },
+                            set: { camera.setPhotoColorSpace($0) }
+                        )) {
+                            ForEach(PhotoColorSpace.allCases, id: \.self) { space in
+                                Text(verbatim: space.label).tag(space)
+                            }
+                        }
+                        .disabled(camera.photoFormat == .raw)
+                    } footer: {
+                        Text("Vale per JPEG e HEIF. La fotocamera acquisisce in Display P3; sRGB e Adobe RGB sono convertiti al salvataggio. Il RAW non ha uno spazio colore fisso.")
+                    }
                 } else {
+                    Section {
+                        Picker("Spazio colore", selection: Binding(
+                            get: { camera.videoColorSpace },
+                            set: { camera.setVideoColorSpace($0) }
+                        )) {
+                            ForEach(camera.availableVideoColorSpaces, id: \.self) { space in
+                                Text(camera.unavailableVideoColorSpaces.contains(space) ? String(localized: "\(space.label) (non disponibile)") : space.label).tag(space)
+                            }
+                        }
+                        Picker("Codec", selection: Binding(
+                            get: { camera.videoCodec },
+                            set: { camera.setVideoCodec($0) }
+                        )) {
+                            ForEach(camera.availableVideoCodecs, id: \.self) { codec in
+                                Text(camera.unavailableVideoCodecs.contains(codec) ? String(localized: "\(codec.label) (non disponibile)") : codec.label).tag(codec)
+                            }
+                        }
+                    } footer: {
+                        Text("Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro.")
+                    }
+
                     Section("Risoluzione video") {
                         Picker("Risoluzione", selection: Binding(
                             get: { camera.videoResolution },
