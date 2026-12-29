@@ -3,43 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bellowscope</title>
+<title>Bellowscope — Pro camera for iPhone with real LUTs</title>
+<meta name="description" content="Manual controls, live .cube LUTs and set tools for iPhone. Free, no ads, no tracking.">
+<meta property="og:title" content="Bellowscope">
+<meta property="og:description" content="Manual controls, live .cube LUTs and set tools for iPhone.">
+<meta property="og:image" content="https://davvore33.github.io/rangefinder/img/icon.png">
+<link rel="icon" href="img/icon.png">
+<script>document.documentElement.dataset.lang=(navigator.language||"en").startsWith("it")?"it":"en"</script>
 <style>
-  body {
-    background: #121214;
-    color: #e8e8ea;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    margin: 0;
-    text-align: center;
-  }
-  main { max-width: 480px; padding: 24px; }
-  h1 { color: #ffcc00; margin-bottom: 8px; }
-  p { color: #9a9a9e; }
-  a {
-    color: #121214;
-    background: #ffcc00;
-    text-decoration: none;
-    padding: 12px 24px;
-    border-radius: 999px;
-    display: inline-block;
-    margin: 6px;
-    font-weight: 600;
-  }
-  .links { margin-top: 16px; }
+:root{--bg:#121214;--panel:#1b1b1e;--line:#2a2a2e;--yellow:#ffcc00;--text:#e8e8ea;--muted:#9a9a9e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html[data-lang="it"] [lang="en"],html[data-lang="en"] [lang="it"]{display:none}
+a{color:var(--yellow)}
+.switch{position:absolute;top:14px;right:16px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+.hero,.feature,main>section,footer{max-width:960px;margin:0 auto;padding:40px 24px}
+.hero,.feature{display:flex;align-items:center;gap:48px}
+.hero>div,.feature>div{flex:1}
+figure{margin:0;width:280px;flex:none}
+figure img{width:100%;height:auto;display:block;border-radius:36px;border:6px solid var(--line)}
+.icon{border-radius:22px;display:block}
+h1{color:var(--yellow);font-size:2.8rem;margin:16px 0 4px;line-height:1.1}
+h2{font-size:1.6rem;line-height:1.25;margin:0 0 12px}
+h3{color:var(--yellow);font-size:1.05rem;margin:0 0 6px}
+h3 small{color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:.7rem;vertical-align:middle}
+.tagline{font-size:1.35rem;line-height:1.35}
+.soon{color:var(--yellow);font-weight:600}
+.btn{display:inline-block;background:var(--yellow);color:var(--bg);text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;margin:4px 4px 4px 0;border:1px solid var(--yellow)}
+.btn.ghost{background:none;color:var(--yellow)}
+.feature:nth-of-type(even){flex-direction:row-reverse}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border-radius:16px;padding:18px}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.box{text-align:center}
+.note{color:var(--muted);font-size:.85rem}
+code{font-size:.9em}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.85rem}
+@media (max-width:720px){.hero,.feature,.feature:nth-of-type(even){flex-direction:column;gap:24px}.hero,.hero>div{text-align:center}.icon{margin:0 auto}}
 </style>
 </head>
 <body>
-<main>
-  <h1>Bellowscope</h1>
-  <p>Fotocamera professionale per iOS con supporto LUT.<br>Professional iOS camera app with LUT support.</p>
-  <div class="links">
-    <a href="privacy.html">Privacy Policy</a>
-    <a href="support.html">Support</a>
-  </div>
-</main>
+<button class="switch" type="button" onclick="var r=document.documentElement;r.dataset.lang=r.dataset.lang==='it'?'en':'it'"><span lang="it">English</span><span lang="en">Italiano</span></button>
+<header class="hero"><div><img class="icon" src="img/icon.png" width="96" height="96" alt=""><h1>Bellowscope</h1><p class="tagline" lang="it">La fotocamera per iPhone che si usa come una fotocamera.</p><p class="tagline" lang="en">The iPhone camera that handles like a camera.</p><p lang="it">Controlli manuali, le tue LUT in tempo reale e gli strumenti da set. Gratis, senza pubblicità, senza account.</p><p lang="en">Manual controls, your own LUTs live, and real set tools. Free, no ads, no account.</p><p class="soon"><span lang="it">In arrivo su App Store</span><span lang="en">Coming soon to the App Store</span></p><p><a class="btn" href="https://buymeacoffee.com/davvore33">☕ <span lang="it">Offrimi un caffè</span><span lang="en">Buy me a coffee</span></a> <a class="btn ghost" href="https://github.com/davvore33/rangefinder">GitHub</a></p></div><figure><img lang="it" src="img/main-it.jpg" width="603" height="1311" alt="Schermata di scatto con LUT attiva"><img lang="en" src="img/main-en.jpg" width="603" height="1311" alt="Shooting screen with a LUT applied"></figure></header><main><section class="feature"><figure><img lang="it" src="img/m-it.jpg" width="603" height="1311" alt="Pannello di esposizione manuale"><img lang="en" src="img/m-en.jpg" width="603" height="1311" alt="Manual exposure panel"></figure><div><h2><span lang="it">Decidi tu l’esposizione</span><span lang="en">You decide the exposure</span></h2><p lang="it">Fuoco, esposizione e bilanciamento del bianco stanno sopra lo scatto, a portata di pollice, con il valore sempre scritto.</p><p lang="en">Focus, exposure and white balance sit above the shutter, under your thumb, always showing their value.</p><ul><li><span lang="it">P, S (ISO automatici) e M</span><span lang="en">P, S (auto ISO) and M</span></li><li><span lang="it">Esposimetro in M</span><span lang="en">Meter readout in M</span></li><li><span lang="it">Tempi lunghi con anteprima reattiva</span><span lang="en">Long shutter speeds with a responsive preview</span></li></ul><p class="note" lang="it">Dalla versione 1.1.</p><p class="note" lang="en">From version 1.1.</p></div></section><section class="feature"><figure><img lang="it" src="img/q-it.jpg" width="603" height="1311" alt="Menu rapido Q"><img lang="en" src="img/q-en.jpg" width="603" height="1311" alt="Q quick menu"></figure><div><h2><span lang="it">Tutto il resto in un tocco</span><span lang="en">Everything else, one tap away</span></h2><p lang="it">Il menu <b>Q</b>, come sulle fotocamere: riquadri a posizione fissa con nome e stato. Il mirino resta libero.</p><p lang="en">The <b>Q</b> menu, as on real cameras: tiles that never move, each with its name and state. The viewfinder stays clear.</p><ul><li><span lang="it">Area AF, misurazione, autoscatto</span><span lang="en">AF area, metering, self-timer</span></li><li><span lang="it">Formato, HDR, Live Photo</span><span lang="en">Format, HDR, Live Photo</span></li><li><span lang="it">LUT, griglia, livella, istogramma</span><span lang="en">LUT, grid, level, histogram</span></li></ul><p class="note" lang="it">Dalla versione 1.1.</p><p class="note" lang="en">From version 1.1.</p></div></section><section><h2><span lang="it">Cosa c’è dentro</span><span lang="en">What is inside</span></h2><div class="grid"><div class="card"><h3><span lang="it">LUT vere</span><span lang="en">Real LUTs</span></h3><p lang="it">Importa i tuoi file <code>.cube</code>, gli stessi di DaVinci Resolve. Li vedi sul mirino e restano incorporati nelle foto; i video si salvano a colori nativi.</p><p lang="en">Import your own <code>.cube</code> files, the same ones DaVinci Resolve uses. See them live and bake them into photos; video is saved with native color.</p></div><div class="card"><h3><span lang="it">Esposizione manuale</span><span lang="en">Manual exposure</span> <small>1.1</small></h3><p lang="it">Modi P, S e M con tempo, ISO ed esposimetro. Compensazione EV e blocco AE.</p><p lang="en">P, S and M modes with shutter, ISO and a meter. EV compensation and AE lock.</p></div><div class="card"><h3><span lang="it">Fuoco come vuoi</span><span lang="en">Focus your way</span> <small>1.1</small></h3><p lang="it">AF-C, AF-S e fuoco manuale con ghiera. Area ampia o zona trascinabile.</p><p lang="en">AF-C, AF-S and manual focus with a dial. Wide area or a draggable zone.</p></div><div class="card"><h3><span lang="it">Misurazione a zona</span><span lang="en">Zone metering</span> <small>1.1</small></h3><p lang="it">Esponi su tutta la scena o solo dove sposti il riquadro.</p><p lang="en">Meter the whole scene, or only where you drag the box.</p></div><div class="card"><h3><span lang="it">Strumenti da set</span><span lang="en">Set tools</span></h3><p lang="it">Istogramma RGB, livella, griglia dei terzi. Zebrature sperimentali.</p><p lang="en">RGB histogram, level, rule-of-thirds grid. Experimental zebras.</p></div><div class="card"><h3><span lang="it">Foto e video</span><span lang="en">Photo and video</span></h3><p lang="it">JPEG, HEIF e RAW (se il dispositivo lo supporta). Video fino a 4K, 24/25/30/60 fps. Zoom continuo da 0,5×.</p><p lang="en">JPEG, HEIF and RAW (where the device supports it). Video up to 4K, 24/25/30/60 fps. Continuous zoom from 0.5×.</p></div><div class="card"><h3><span lang="it">GPS, se lo vuoi</span><span lang="en">GPS, if you want it</span> <small>1.1</small></h3><p lang="it">La posizione in foto e video è spenta finché non la accendi.</p><p lang="en">Location in photos and video stays off until you turn it on.</p></div><div class="card"><h3><span lang="it">Accessorio esterno</span><span lang="en">External accessory</span></h3><p lang="it">Opzionale: ghiera Bluetooth per lo zoom e tasto di scatto.</p><p lang="en">Optional: a Bluetooth zoom dial and shutter button.</p></div></div></section><section class="box"><h2><span lang="it">I tuoi scatti restano tuoi</span><span lang="en">Your shots stay yours</span></h2><p lang="it">Nessun server, nessun tracciamento, nessuna analisi di terze parti. L’app funziona offline. Il codice è open source con licenza MIT.</p><p lang="en">No server, no tracking, no third-party analytics. The app works offline. The code is open source under the MIT license.</p><p><a href="privacy.html">Privacy</a> · <a href="support.html"><span lang="it">Supporto</span><span lang="en">Support</span></a> · <a href="https://github.com/davvore33/rangefinder"><span lang="it">Codice sorgente</span><span lang="en">Source code</span></a></p></section><section class="box"><h2><span lang="it">Ti piace?</span><span lang="en">Enjoying it?</span></h2><p lang="it">Bellowscope è gratuita e senza acquisti in-app. Se vuoi sostenere lo sviluppo, puoi offrirmi un caffè.</p><p lang="en">Bellowscope is free with no in-app purchases. If you want to support development, you can buy me a coffee.</p><p><a class="btn" href="https://buymeacoffee.com/davvore33">☕ Buy me a coffee</a></p></section></main><footer><span lang="it">Sviluppata da</span><span lang="en">Made by</span> <a href="https://mtriggiani.me">Matteo Triggiani</a> · <span lang="it">Schermate dal simulatore con una scena dimostrativa.</span><span lang="en">Screenshots from the simulator with a demo scene.</span></footer>
 </body>
 </html>
