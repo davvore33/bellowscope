@@ -197,6 +197,7 @@ struct ContentView: View {
     private var portraitControls: some View {
         VStack {
             topControls
+            outputBadge
             manualPanel
             histogram
             Spacer()
@@ -224,6 +225,7 @@ struct ContentView: View {
         HStack(spacing: 0) {
             VStack(spacing: 4) {
                 topControls
+                outputBadge
                 manualPanel
                 histogram
                 Spacer(minLength: 0)
@@ -367,11 +369,9 @@ struct ContentView: View {
                 showQualitySettings = true
             } label: {
                 Image(systemName: "gearshape")
-                    .frame(width: 24)
+                    .topBarTarget()
             }
             .accessibilityLabel("Impostazioni")
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
             .background(.black.opacity(0.35), in: Capsule())
             .padding(.trailing, 10)
         }
@@ -381,12 +381,45 @@ struct ContentView: View {
         .allowsHitTesting(!isDialActive)
     }
 
+    /// Ciò che finisce nel file e che altrimenti si vedrebbe solo nelle Impostazioni.
+    @ViewBuilder
+    private var outputBadge: some View {
+        let parts = outputSummary
+        if !parts.isEmpty {
+            Text(verbatim: parts.joined(separator: " · "))
+                .font(.caption2.weight(.semibold))
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+                .background(.black.opacity(0.35), in: Capsule())
+                .padding(.horizontal, 60)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private var outputSummary: [String] {
+        var parts: [String] = []
+        if camera.mode == .video {
+            parts.append("\(camera.videoResolution.label) \(camera.videoFrameRate)")
+        } else if camera.photoFormat != .auto, camera.photoFormat != .raw || camera.isRawSupported {
+            // Un RAW salvato non vale dove il RAW non è offerto.
+            parts.append(camera.photoFormat.label)
+        }
+        if let lut = camera.activeLUTURL {
+            parts.append("LUT \(lut.deletingPathExtension().lastPathComponent)")
+        }
+        return parts
+    }
+
     private var topControlsRow: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: 0) {
             Button {
                 camera.cycleFlashMode()
             } label: {
                 Image(systemName: flashIconName)
+                    .topBarTarget()
             }
             .accessibilityLabel("Flash")
             .accessibilityValue(flashAccessibilityValue)
@@ -399,6 +432,7 @@ struct ContentView: View {
                     camera.isLivePhotoEnabled.toggle()
                 } label: {
                     Image(systemName: camera.isLivePhotoEnabled ? "livephoto" : "livephoto.slash")
+                    .topBarTarget()
                 }
                 .accessibilityLabel("Live Photo")
                 .accessibilityValue(camera.isLivePhotoEnabled ? "Attivo" : "Disattivato")
@@ -410,6 +444,7 @@ struct ContentView: View {
                 } label: {
                     Text("HDR").font(.caption.weight(.bold))
                         .opacity(camera.isHDREnabled ? 1 : 0.4)
+                        .topBarTarget()
                 }
                 .accessibilityLabel("HDR")
                 .accessibilityValue(camera.isHDREnabled ? "Attivo" : "Disattivato")
@@ -425,6 +460,7 @@ struct ContentView: View {
                             Text("\(camera.timerSeconds)s").font(.caption)
                         }
                     }
+                    .topBarTarget()
                 }
                 .accessibilityLabel("Autoscatto")
                 .accessibilityValue(camera.timerSeconds == 0 ? "Disattivato" : "\(camera.timerSeconds) secondi")
@@ -434,6 +470,7 @@ struct ContentView: View {
                 showGrid.toggle()
             } label: {
                 Image(systemName: showGrid ? "grid" : "square")
+                    .topBarTarget()
             }
             .accessibilityLabel("Griglia")
             .accessibilityValue(showGrid ? "Attiva" : "Disattivata")
@@ -443,6 +480,7 @@ struct ContentView: View {
             } label: {
                 Image(systemName: "chart.bar.fill")
                     .opacity(camera.isHistogramEnabled ? 1 : 0.4)
+                    .topBarTarget()
             }
             .accessibilityLabel("Istogramma")
             .accessibilityValue(camera.isHistogramEnabled ? "Attivo" : "Disattivato")
@@ -452,6 +490,7 @@ struct ContentView: View {
             } label: {
                 Image(systemName: "line.diagonal")
                     .opacity(camera.isZebraEnabled ? 1 : 0.4)
+                    .topBarTarget()
             }
             .accessibilityLabel("Zebra")
             .accessibilityValue(camera.isZebraEnabled ? "Attiva" : "Disattivata")
@@ -462,14 +501,14 @@ struct ContentView: View {
             } label: {
                 Image(systemName: "gyroscope")
                     .opacity(showLevel ? 1 : 0.4)
+                    .topBarTarget()
             }
             .accessibilityLabel("Livella")
             .accessibilityValue(showLevel ? "Attiva" : "Disattivata")
         }
         .font(.title3)
         .foregroundStyle(.white)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
         .background(.black.opacity(0.35), in: Capsule())
         .padding(.horizontal, 10)
     }
@@ -668,5 +707,12 @@ struct ContentView: View {
         }
         .background(.black.opacity(0.6))
         .padding(.horizontal)
+    }
+}
+
+extension View {
+    /// Area di tocco minima (44 pt, linee guida Apple) per i comandi della barra in alto.
+    func topBarTarget() -> some View {
+        frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
     }
 }

@@ -8,7 +8,7 @@ struct ManualControlsButtons: View {
     @Binding var openPanel: ManualPanel?
 
     var body: some View {
-        panelButton(.exposure, title: camera.isExposureLocked ? "AE-L" : "EV", highlighted: camera.isExposureLocked || camera.exposureBias != 0)
+        panelButton(.exposure, title: camera.isExposureLocked ? "AE-L" : "EV", value: String(format: "%+.1f", camera.exposureBias), highlighted: camera.isExposureLocked || camera.exposureBias != 0)
             .accessibilityLabel("Esposizione")
             .accessibilityValue(String(format: "%+.1f EV", camera.exposureBias))
         if camera.isAutoFocusSupported || camera.isManualFocusSupported {
@@ -17,19 +17,33 @@ struct ManualControlsButtons: View {
                 .accessibilityValue(camera.focusMode.label)
         }
         if camera.isManualWhiteBalanceSupported {
-            panelButton(.whiteBalance, title: "WB", highlighted: camera.whiteBalancePreset != .auto)
+            panelButton(.whiteBalance, title: "WB", value: whiteBalanceReadout, highlighted: camera.whiteBalancePreset != .auto)
                 .accessibilityLabel("Bilanciamento del bianco")
-                .accessibilityValue(camera.whiteBalancePreset.label)
+                .accessibilityValue("\(camera.whiteBalancePreset.label) \(whiteBalanceReadout)")
         }
     }
 
-    private func panelButton(_ panel: ManualPanel, title: String, highlighted: Bool) -> some View {
+    private var whiteBalanceReadout: String {
+        camera.whiteBalancePreset == .auto
+            ? String(localized: "Auto")
+            : String(format: "%.0fK", camera.whiteBalanceKelvin)
+    }
+
+    private func panelButton(_ panel: ManualPanel, title: String, value: String? = nil, highlighted: Bool) -> some View {
         Button {
             openPanel = openPanel == panel ? nil : panel
         } label: {
-            Text(verbatim: title)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(highlighted || openPanel == panel ? .yellow : .white)
+            // Valore sotto il nome: si legge lo stato senza allargare la barra.
+            VStack(spacing: 0) {
+                Text(verbatim: title)
+                    .font(.caption.weight(.bold))
+                if let value {
+                    Text(verbatim: value)
+                        .font(.caption2.monospacedDigit())
+                }
+            }
+            .foregroundStyle(highlighted || openPanel == panel ? .yellow : .white)
+            .topBarTarget()
         }
         .accessibilityAddTraits(openPanel == panel ? .isSelected : [])
     }
