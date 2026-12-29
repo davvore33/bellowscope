@@ -23,9 +23,7 @@ struct QualitySettingsSheet: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                }
-                if camera.mode == .photo {
-                    Section("Formato foto") {
+                    if camera.mode == .photo {
                         Picker("Formato", selection: Binding(
                             get: { camera.photoFormat == .raw && !camera.isRawSupported ? .auto : camera.photoFormat },
                             set: { camera.setPhotoFormat($0) }
@@ -34,10 +32,6 @@ struct QualitySettingsSheet: View {
                                 Text(label(for: format)).tag(format)
                             }
                         }
-                        .pickerStyle(.inline)
-                    }
-
-                    Section {
                         Picker("Spazio colore", selection: Binding(
                             get: { camera.photoColorSpace },
                             set: { camera.setPhotoColorSpace($0) }
@@ -47,11 +41,33 @@ struct QualitySettingsSheet: View {
                             }
                         }
                         .disabled(camera.photoFormat == .raw && camera.isRawSupported)
-                    } footer: {
+                    }
+                } header: {
+                    Text("Immagine")
+                } footer: {
+                    if camera.mode == .photo {
                         Text("Vale per JPEG e HEIF. La fotocamera acquisisce in Display P3; sRGB e Adobe RGB sono convertiti al salvataggio. Il RAW non ha uno spazio colore fisso.")
                     }
-                } else {
+                }
+
+                if camera.mode == .video {
                     Section {
+                        Picker("Risoluzione", selection: Binding(
+                            get: { camera.videoResolution },
+                            set: { camera.setVideoResolution($0) }
+                        )) {
+                            ForEach(camera.availableVideoResolutions, id: \.self) { res in
+                                Text("\(res.label) (\(res.dimensions.height)p)").tag(res)
+                            }
+                        }
+                        Picker("Fotogrammi al secondo", selection: Binding(
+                            get: { camera.videoFrameRate },
+                            set: { camera.setVideoFrameRate($0) }
+                        )) {
+                            ForEach(camera.availableFrameRates, id: \.self) { fps in
+                                Text("\(fps) fps").tag(fps)
+                            }
+                        }
                         Picker("Spazio colore", selection: Binding(
                             get: { camera.videoColorSpace },
                             set: { camera.setVideoColorSpace($0) }
@@ -68,48 +84,21 @@ struct QualitySettingsSheet: View {
                                 Text(camera.unavailableVideoCodecs.contains(codec) ? String(localized: "\(codec.label) (non disponibile)") : codec.label).tag(codec)
                             }
                         }
-                    } footer: {
-                        Text("Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro.")
-                    }
-
-                    Section("Risoluzione video") {
-                        Picker("Risoluzione", selection: Binding(
-                            get: { camera.videoResolution },
-                            set: { camera.setVideoResolution($0) }
-                        )) {
-                            ForEach(camera.availableVideoResolutions, id: \.self) { res in
-                                Text("\(res.label) (\(res.dimensions.height)p)").tag(res)
-                            }
-                        }
-                        .pickerStyle(.inline)
-                    }
-
-                    Section("Fotogrammi al secondo") {
-                        Picker("fps", selection: Binding(
-                            get: { camera.videoFrameRate },
-                            set: { camera.setVideoFrameRate($0) }
-                        )) {
-                            ForEach(camera.availableFrameRates, id: \.self) { fps in
-                                Text("\(fps) fps").tag(fps)
-                            }
-                        }
-                        .pickerStyle(.inline)
-                    }
-
-                    Section {
                         HStack {
                             Text("HDR 10-bit")
                             Spacer()
                             Text(camera.isVideo10BitActive ? "Attivo" : "Non attivo")
                                 .foregroundStyle(.secondary)
                         }
+                    } header: {
+                        Text("Video")
                     } footer: {
-                        Text("Dipende dal toggle HDR in alto e dal supporto della combinazione risoluzione/fps scelta.")
+                        Text("Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q.")
                     }
                 }
 
                 Section {
-                    Picker("Area", selection: Binding(
+                    Picker("Area fuoco", selection: Binding(
                         get: { camera.focusAreaMode },
                         set: { camera.focusAreaMode = $0 }
                     )) {
@@ -117,14 +106,6 @@ struct QualitySettingsSheet: View {
                             Text(mode.label).tag(mode)
                         }
                     }
-                    .pickerStyle(.inline)
-                } header: {
-                    Text("Area fuoco")
-                } footer: {
-                    Text("In Zona il riquadro sull'anteprima resta il punto di fuoco finché non lo si trascina altrove.")
-                }
-
-                Section {
                     Picker("Misurazione", selection: Binding(
                         get: { camera.meteringMode },
                         set: { camera.meteringMode = $0 }
@@ -133,17 +114,20 @@ struct QualitySettingsSheet: View {
                             Text(mode.label).tag(mode)
                         }
                     }
-                    .pickerStyle(.inline)
                 } header: {
-                    Text("Esposizione")
+                    Text("Fuoco ed esposizione")
                 } footer: {
-                    Text("In Ampia l'esposizione considera tutta la scena. In Zona misura dentro il riquadro, lo stesso del fuoco.")
+                    Text("In Zona un riquadro sull'anteprima, lo stesso per fuoco ed esposizione, resta dove lo trascini. In Ampia l'esposizione considera tutta la scena.")
                 }
 
-                Section("Ghiere") {
+                Section {
                     Toggle("Ghiera zoom", isOn: $showZoomRing)
                     Toggle("Ghiera fuoco", isOn: $showFocusRing)
                     Toggle("Inverti i lati", isOn: $swapRingSides)
+                } header: {
+                    Text("Comandi")
+                } footer: {
+                    Text("La ghiera fuoco compare solo in MF. Se la spegni, il fuoco manuale non è disponibile.")
                 }
             }
             // Senza ghiera non resterebbe modo di tornare in autofocus.

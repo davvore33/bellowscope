@@ -237,16 +237,6 @@
         }
       }
     },
-    "Dipende dal toggle HDR in alto e dal supporto della combinazione risoluzione/fps scelta.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Depends on the HDR toggle above and on whether the chosen resolution/fps combination supports it."
-          }
-        }
-      }
-    },
     "Disattivata": {
       "localizations": {
         "en": {
@@ -383,16 +373,6 @@
           "stringUnit": {
             "state": "translated",
             "value": ".cube format, the same one used by DaVinci Resolve. It shows live in the viewfinder and is baked into saved photos; not into videos, and not in RAW format."
-          }
-        }
-      }
-    },
-    "Formato foto": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photo Format"
           }
         }
       }
@@ -677,16 +657,6 @@
         }
       }
     },
-    "Risoluzione video": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video Resolution"
-          }
-        }
-      }
-    },
     "Scatta foto": {
       "localizations": {
         "en": {
@@ -733,16 +703,6 @@
           "stringUnit": {
             "state": "new",
             "value": "[%1$@] %2$@"
-          }
-        }
-      }
-    },
-    "fps": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "fps"
           }
         }
       }
@@ -907,26 +867,6 @@
         }
       }
     },
-    "Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only options this iPhone supports at the chosen resolution and frame rate are listed. ProRes and Apple Log require a Pro model."
-          }
-        }
-      }
-    },
-    "Ghiere": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dials"
-          }
-        }
-      }
-    },
     "Ghiera zoom": {
       "localizations": {
         "en": {
@@ -1037,16 +977,6 @@
         }
       }
     },
-    "In Zona il riquadro sull'anteprima resta il punto di fuoco finché non lo si trascina altrove.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Zone, the box on the preview stays the focus point until you drag it elsewhere."
-          }
-        }
-      }
-    },
     "Misurazione": {
       "localizations": {
         "en": {
@@ -1063,16 +993,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Exposure"
-          }
-        }
-      }
-    },
-    "In Ampia l'esposizione considera tutta la scena. In Zona misura dentro il riquadro, lo stesso del fuoco.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Wide, exposure considers the whole scene. In Zone, it meters inside the box, the same one used for focus."
           }
         }
       }
@@ -1143,6 +1063,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ (preview only)"
+          }
+        }
+      }
+    },
+    "Immagine": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image"
+          }
+        }
+      }
+    },
+    "Video": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
+    "Fuoco ed esposizione": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus and exposure"
+          }
+        }
+      }
+    },
+    "Comandi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controls"
+          }
+        }
+      }
+    },
+    "Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the options this iPhone supports at the chosen resolution and frame rate are listed. ProRes and Apple Log require a Pro model. 10-bit HDR also depends on HDR in the Q menu."
+          }
+        }
+      }
+    },
+    "In Zona un riquadro sull'anteprima, lo stesso per fuoco ed esposizione, resta dove lo trascini. In Ampia l'esposizione considera tutta la scena.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Zone, a box on the preview, shared by focus and exposure, stays where you drag it. In Wide, exposure considers the whole scene."
+          }
+        }
+      }
+    },
+    "La ghiera fuoco compare solo in MF. Se la spegni, il fuoco manuale non è disponibile.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The focus dial appears only in MF. If you turn it off, manual focus is not available."
           }
         }
       }

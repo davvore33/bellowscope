@@ -7,7 +7,8 @@ enum RingSettings {
     static let swapSides = "swapRingSides"
 }
 
-/// Le ghiere laterali: di default zoom a sinistra e fuoco a destra.
+/// Le ghiere laterali: di default zoom a sinistra e fuoco a destra. La ghiera fuoco compare solo in
+/// MF: in autofocus sarebbe un doppione, e un trascinamento involontario cambierebbe modo.
 struct SideRingsView: View {
     @ObservedObject var camera: CameraController
     let ringHeight: CGFloat
@@ -15,16 +16,18 @@ struct SideRingsView: View {
     @AppStorage(RingSettings.showFocus) private var showFocus = true
     @AppStorage(RingSettings.swapSides) private var swapSides = false
 
+    private var showsFocusRing: Bool { showFocus && camera.isManualFocus }
+
     var body: some View {
         HStack(alignment: .top) {
             if swapSides {
-                if showFocus { focusRing(side: .leading) }
+                if showsFocusRing { focusRing(side: .leading) }
                 Spacer()
                 if showZoom { zoomRing(side: .trailing) }
             } else {
                 if showZoom { zoomRing(side: .leading) }
                 Spacer()
-                if showFocus { focusRing(side: .trailing) }
+                if showsFocusRing { focusRing(side: .trailing) }
             }
         }
     }
@@ -50,7 +53,7 @@ struct SideRingsView: View {
             ArcRingView(
                 side: side,
                 position: CGFloat(camera.lensPosition),
-                readout: camera.isManualFocus ? String(format: "MF %.2f", camera.lensPosition) : camera.focusMode.label,
+                readout: String(format: "MF %.2f", camera.lensPosition),
                 accessibilityTitle: String(localized: "Fuoco manuale"),
                 onChange: { camera.setManualFocus(Float($0)) },
                 height: ringHeight
@@ -58,7 +61,7 @@ struct SideRingsView: View {
             .disabled(!enabled)
             .opacity(enabled ? 1 : 0.35)
 
-            if camera.isManualFocus, !camera.isManualFocusLocked {
+            if !camera.isManualFocusLocked {
                 Button {
                     camera.setAutoFocus()
                 } label: {
