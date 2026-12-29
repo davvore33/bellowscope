@@ -108,6 +108,22 @@ struct QualitySettingsSheet: View {
                     }
                 }
 
+                Section {
+                    Picker("Area", selection: Binding(
+                        get: { camera.focusAreaMode },
+                        set: { camera.focusAreaMode = $0 }
+                    )) {
+                        ForEach(FocusAreaMode.allCases, id: \.self) { mode in
+                            Text(mode.label).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                } header: {
+                    Text("Area fuoco")
+                } footer: {
+                    Text("In Zona un riquadro sull'anteprima resta il punto di fuoco ed esposizione finché non lo si trascina altrove.")
+                }
+
                 Section("Ghiere") {
                     Toggle("Ghiera zoom", isOn: $showZoomRing)
                     Toggle("Ghiera fuoco", isOn: $showFocusRing)

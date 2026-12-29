@@ -986,6 +986,66 @@
           }
         }
       }
+    },
+    "Area fuoco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus area"
+          }
+        }
+      }
+    },
+    "Area": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Area"
+          }
+        }
+      }
+    },
+    "Ampia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wide"
+          }
+        }
+      }
+    },
+    "Zona": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone"
+          }
+        }
+      }
+    },
+    "Punto di fuoco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus point"
+          }
+        }
+      }
+    },
+    "In Zona un riquadro sull'anteprima resta il punto di fuoco ed esposizione finché non lo si trascina altrove.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Zone, a box on the preview stays the focus/exposure point until you drag it elsewhere."
+          }
+        }
+      }
     }
   },
   "version": "1.1"

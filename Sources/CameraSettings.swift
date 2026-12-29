@@ -39,6 +39,23 @@ enum FocusMode: String, CaseIterable {
     }
 }
 
+/// Dove continuano a puntare fuoco ed esposizione tra un tocco e l'altro, come il selettore
+/// dell'area AF di una fotocamera.
+enum FocusAreaMode: String, CaseIterable {
+    /// Il dispositivo sceglie su tutto il fotogramma; un tocco mette a fuoco lì una tantum.
+    case wide
+    /// Un riquadro persistente, spostabile a mano, resta il punto di fuoco/esposizione finché
+    /// non lo si sposta di nuovo (anche dalla mezza pressione di un accessorio esterno).
+    case zone
+
+    var label: String {
+        switch self {
+        case .wide: return String(localized: "Ampia")
+        case .zone: return String(localized: "Zona")
+        }
+    }
+}
+
 /// Preset di bilanciamento del bianco, come sulla ghiera WB di una fotocamera.
 enum WhiteBalancePreset: String, CaseIterable {
     case auto, tungsten, fluorescent, daylight, cloudy, shade, kelvin

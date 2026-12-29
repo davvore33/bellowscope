@@ -16,6 +16,9 @@ struct ContentView: View {
     @State private var showGrid = false
     @State private var focusReticle: CGPoint?
     @State private var focusReticleTask: Task<Void, Never>?
+    /// Posizione dal trascinamento in corso del riquadro "Zona"; `nil` tra un trascinamento e
+    /// l'altro, quando si mostra invece `zoneScreenPoint` (derivata da `camera.focusZonePoint`).
+    @State private var draggedZoneScreenPoint: CGPoint?
     @State private var isQuickTaking = false
     @State private var isPressingShutter = false
     @State private var shutterPressTask: Task<Void, Never>?
@@ -43,10 +46,20 @@ struct ContentView: View {
             .allowsHitTesting(false)
 
             CameraPreviewView(session: camera.session, onLayerReady: camera.attachPreviewLayer) { layerPoint, devicePoint in
+                EventLog.shared.add("Focus", "tap layer=\(layerPoint) device=\(devicePoint) area=\(camera.focusAreaMode)")
                 camera.focusAndExpose(at: devicePoint)
-                showFocusReticle(at: layerPoint)
+                if camera.focusAreaMode == .zone {
+                    // Il riquadro persistente è già il feedback visivo: nessun reticolo effimero.
+                    camera.focusZonePoint = devicePoint
+                } else {
+                    showFocusReticle(at: layerPoint)
+                }
             }
             .ignoresSafeArea()
+            // Altrimenti il tocco sintetico di AssistiveTouch che accompagna la mezza pressione
+            // (vedi `triggerHalfPressFocus`) arriverebbe comunque qui e, in Zona, sposterebbe il
+            // riquadro dove capita invece di limitarsi a rimettere a fuoco quello già impostato.
+            .allowsHitTesting(!isDialActive)
             .gesture(
                 MagnificationGesture()
                     .onChanged { value in
@@ -90,6 +103,18 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
 
+            if camera.focusAreaMode == .zone {
+                FocusZoneReticleView(isManual: camera.isManualFocus)
+                    .position(draggedZoneScreenPoint ?? zoneScreenPoint)
+                    .ignoresSafeArea()
+                    .gesture(
+                        DragGesture(minimumDistance: 0, coordinateSpace: .named("preview"))
+                            .onChanged { value in draggedZoneScreenPoint = value.location }
+                            .onEnded { value in commitZonePosition(screenPoint: value.location) }
+                    )
+                    .allowsHitTesting(!isDialActive)
+            }
+
             // Sotto ai controlli: il pannello aperto dalla barra, quando aperto, ha la precedenza sui tocchi.
             SideRingsView(camera: camera, ringHeight: isLandscape ? 230 : 300)
                 .padding(.trailing, isLandscape ? shutterColumnWidth : 0)
@@ -114,6 +139,9 @@ struct ContentView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
         }
+        // Spazio comune in cui `CameraPreviewView` converte i tocchi e il riquadro "Zona" si
+        // trascina: stesse coordinate per entrambi, altrimenti il trascinamento salterebbe.
+        .coordinateSpace(name: "preview")
         // Il cursore di AssistiveTouch trascina sullo schermo: vicino ai bordi farebbe scorrere
         // via l'app. Si aggiunge a `SystemGestureDeferrer`.
         .defersSystemGestures(on: .all)
@@ -569,15 +597,37 @@ struct ContentView: View {
 
     /// La mezza pressione dell'accessorio non è un evento dedicato: arriva come lo stesso
     /// macro di movimento ampio che `DialZoomController` distingue dalla rotazione della ghiera
-    /// (vedi commento lì). La si tratta come un tap-to-focus al centro, e si blocca con
-    /// `markDialActive()` il tocco sintetico di AssistiveTouch che la accompagna: altrimenti
-    /// quel tocco può sfiorare controlli reali sullo schermo, osservato cambiare la modalità di
-    /// fuoco da MF a AF-S senza che l'utente lo intendesse.
+    /// (vedi commento lì). La si tratta come un tap-to-focus sul punto attivo (il centro in
+    /// Ampia, il riquadro "Zona" altrimenti), e si blocca con `markDialActive()` il tocco
+    /// sintetico di AssistiveTouch che la accompagna: altrimenti quel tocco può sfiorare
+    /// controlli reali sullo schermo, osservato cambiare la modalità di fuoco da MF a AF-S senza
+    /// che l'utente lo intendesse.
     private func triggerHalfPressFocus() {
-        let center = CGPoint(x: 0.5, y: 0.5)
-        camera.focusAndExpose(at: center)
-        showFocusReticle(at: CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY))
+        EventLog.shared.add("Focus", "mezza pressione point=\(camera.defaultFocusPoint) area=\(camera.focusAreaMode) isDialActive=\(isDialActive)")
+        camera.focusAndExpose(at: camera.defaultFocusPoint)
+        if camera.focusAreaMode == .wide {
+            showFocusReticle(at: CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY))
+        }
         markDialActive()
+    }
+
+    /// Posizione a schermo del riquadro "Zona", derivata dal punto dispositivo persistito.
+    private var zoneScreenPoint: CGPoint {
+        guard let layer = camera.previewLayer else {
+            return CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY)
+        }
+        return layer.layerPointConverted(fromCaptureDevicePoint: camera.focusZonePoint)
+    }
+
+    /// Fine trascinamento del riquadro "Zona": converte lo schermo in punto dispositivo, lo
+    /// persiste e innesca subito fuoco/esposizione lì, come un tocco.
+    private func commitZonePosition(screenPoint: CGPoint) {
+        draggedZoneScreenPoint = nil
+        guard let layer = camera.previewLayer else { return }
+        let devicePoint = layer.captureDevicePointConverted(fromLayerPoint: screenPoint)
+        EventLog.shared.add("Focus", "trascinamento screen=\(screenPoint) device=\(devicePoint)")
+        camera.focusZonePoint = devicePoint
+        camera.focusAndExpose(at: devicePoint)
     }
 
     private func showFocusReticle(at point: CGPoint) {

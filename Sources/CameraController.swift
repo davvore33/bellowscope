@@ -112,6 +112,20 @@ final class CameraController: NSObject, ObservableObject {
     @Published var focusMode: FocusMode = .continuous
     @Published var isAutoFocusSupported = false
     var isManualFocus: Bool { focusMode == .manual }
+    /// Persistito: dove tap, mezza pressione e il refresh dopo un cambio lente puntano il fuoco.
+    @Published var focusAreaMode: FocusAreaMode = .wide {
+        didSet { UserDefaults.standard.set(focusAreaMode.rawValue, forKey: DefaultsKey.focusAreaMode.rawValue) }
+    }
+    /// Punto normalizzato (0...1) del riquadro "Zona", persistito tra un lancio e l'altro.
+    @Published var focusZonePoint = CGPoint(x: 0.5, y: 0.5) {
+        didSet {
+            UserDefaults.standard.set(Double(focusZonePoint.x), forKey: DefaultsKey.focusZoneX.rawValue)
+            UserDefaults.standard.set(Double(focusZonePoint.y), forKey: DefaultsKey.focusZoneY.rawValue)
+        }
+    }
+    /// Il punto da passare a `focusAndExpose` per un refresh non originato da un tocco esplicito
+    /// (mezza pressione dell'accessorio, cambio lente): al centro in Ampia, sulla Zona altrimenti.
+    var defaultFocusPoint: CGPoint { focusAreaMode == .zone ? focusZonePoint : CGPoint(x: 0.5, y: 0.5) }
     @Published var lensPosition: Float = 1
     @Published var focusNeedsLensSwap = false
     @Published var isManualWhiteBalanceSupported = false
@@ -172,6 +186,7 @@ final class CameraController: NSObject, ObservableObject {
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate, activeLUTPath
         case photoColorSpace, videoColorSpace, videoCodec, focusMode
+        case focusAreaMode, focusZoneX, focusZoneY
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -302,6 +317,12 @@ final class CameraController: NSObject, ObservableObject {
         if let raw = d.string(forKey: DefaultsKey.focusMode.rawValue), let value = FocusMode(rawValue: raw), value != .manual {
             autoFocusMode = value
             focusMode = value
+        }
+        if let raw = d.string(forKey: DefaultsKey.focusAreaMode.rawValue), let value = FocusAreaMode(rawValue: raw) {
+            focusAreaMode = value
+        }
+        if d.object(forKey: DefaultsKey.focusZoneX.rawValue) != nil, d.object(forKey: DefaultsKey.focusZoneY.rawValue) != nil {
+            focusZonePoint = CGPoint(x: d.double(forKey: DefaultsKey.focusZoneX.rawValue), y: d.double(forKey: DefaultsKey.focusZoneY.rawValue))
         }
         if let path = d.string(forKey: DefaultsKey.activeLUTPath.rawValue) {
             let url = URL(fileURLWithPath: path)
@@ -596,6 +617,11 @@ final class CameraController: NSObject, ObservableObject {
         applyZoom(zoom, on: device, rate: 64)
         applyHDRPreference(on: device, enabled: isHDREnabled)
         configureFocusAndWhiteBalance(on: device)
+        // In Zona il punto persiste anche attraverso un cambio di obiettivo/fotocamera, invece
+        // di perdersi nel reset al centro che `configureFocusAndWhiteBalance` applica sopra.
+        if focusAreaMode == .zone {
+            focusAndExpose(at: focusZonePoint)
+        }
         if !session.isRunning {
             session.startRunning()
         }
