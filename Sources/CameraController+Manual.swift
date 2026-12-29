@@ -21,14 +21,6 @@ extension CameraController {
         }
     }
 
-    /// In autofocus la lente si muove da sola: la ghiera va riallineata quando la si apre.
-    func refreshManualState() {
-        sessionQueue.async {
-            guard let device = self.device else { return }
-            self.publishManualState(for: device)
-        }
-    }
-
     /// `kelvin` conta solo per il preset `.kelvin`; gli altri hanno la loro temperatura.
     func setWhiteBalance(_ preset: WhiteBalancePreset, kelvin: Float? = nil) {
         sessionQueue.async {

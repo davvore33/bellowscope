@@ -184,6 +184,11 @@ final class CameraController: NSObject, ObservableObject {
     /// Stato letto/scritto solo su `sessionQueue`.
     var requestedZoom: CGFloat = 1.0
     var manualLensPosition: Float?
+    private var lensObservation: NSKeyValueObservation?
+    /// Solo su `sessionQueue`: RAW offerto all'utente per la fotocamera corrente.
+    private var isRawOffered = false
+    /// Il formato davvero usato: un RAW salvato non vale dove il RAW non è offerto.
+    private var activePhotoFormat: PhotoFormat { photoFormat == .raw && !isRawOffered ? .auto : photoFormat }
     var wbPreset: WhiteBalancePreset = .auto
     var wbKelvin: Float = 5500
     var wbTint: Float = 0
@@ -337,7 +342,7 @@ final class CameraController: NSObject, ObservableObject {
     /// LUT attiva e spazio colore scelto, applicati al file salvato. Il RAW resta volutamente
     /// intatto, è pensato per la color grading in post.
     private func processPhoto(_ data: Data) -> Data {
-        guard photoFormat != .raw else { return data }
+        guard activePhotoFormat != .raw else { return data }
         return PhotoProcessor.process(data, lut: activeLUT, target: photoColorSpace.conversionTarget, context: lutBakeContext)
     }
 
@@ -529,6 +534,14 @@ final class CameraController: NSObject, ObservableObject {
         session.commitConfiguration()
 
         self.device = device
+        lensObservation = device.observe(\.lensPosition, options: [.new]) { [weak self] _, change in
+            guard let self, let value = change.newValue else { return }
+            self.sessionQueue.async {
+                // In manuale comanda la ghiera: la lente che la insegue la farebbe tremolare.
+                guard self.manualLensPosition == nil else { return }
+                Task { @MainActor in self.lensPosition = value }
+            }
+        }
 
         // isAppleProRAWEnabled va impostata prima di startRunning (richiede una riconfigurazione
         // lunga della pipeline): solo dopo compargono i formati ProRAW in availableRawPhotoPixelFormatTypes.
@@ -575,13 +588,16 @@ final class CameraController: NSObject, ObservableObject {
 
         let stops = ZoomMath.zoomStops(minZoom: minZoom, maxZoom: maxZoom)
         let hdrSupported = device.activeFormat.isVideoHDRSupported
-        let rawTypes = photoOutput.availableRawPhotoPixelFormatTypes
+        // La fotocamera virtuale può non offrire RAW mentre il singolo obiettivo usato in manuale
+        // sì: conta quella virtuale (o ProRAW), per non far comparire e sparire l'opzione.
+        let rawOffered = proRawSupported || (device == virtualDevice && !photoOutput.availableRawPhotoPixelFormatTypes.isEmpty)
+        isRawOffered = rawOffered
         Task { @MainActor in
             self.position = position
             self.zoomStops = stops
             self.isLivePhotoSupported = livePhotoSupported
             self.isHDRSupported = hdrSupported
-            self.isRawSupported = !rawTypes.isEmpty
+            self.isRawSupported = rawOffered
             self.isProRAWSupported = proRawSupported
             self.availableVideoResolutions = resolutions
             self.videoResolution = resolution
@@ -877,7 +893,7 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     private func makePhotoSettings() -> AVCapturePhotoSettings {
-        switch photoFormat {
+        switch activePhotoFormat {
         case .raw:
             if let rawType = photoOutput.availableRawPhotoPixelFormatTypes.first(where: { isProRAWSupported && AVCapturePhotoOutput.isAppleProRAWPixelFormat($0) })
                 ?? photoOutput.availableRawPhotoPixelFormatTypes.first {
@@ -904,7 +920,7 @@ final class CameraController: NSObject, ObservableObject {
                 settings.flashMode = self.flashMode
             }
             // Live Photo non è compatibile con lo scatto RAW.
-            let wantsLivePhoto = self.photoFormat != .raw && self.photoOutput.isLivePhotoCaptureEnabled && self.isLivePhotoEnabled
+            let wantsLivePhoto = self.activePhotoFormat != .raw && self.photoOutput.isLivePhotoCaptureEnabled && self.isLivePhotoEnabled
             if wantsLivePhoto {
                 let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mov")
                 settings.livePhotoMovieFileURL = url

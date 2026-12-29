@@ -24,13 +24,11 @@ struct QualitySettingsSheet: View {
                 if camera.mode == .photo {
                     Section("Formato foto") {
                         Picker("Formato", selection: Binding(
-                            get: { camera.photoFormat },
+                            get: { camera.photoFormat == .raw && !camera.isRawSupported ? .auto : camera.photoFormat },
                             set: { camera.setPhotoFormat($0) }
                         )) {
-                            ForEach(PhotoFormat.allCases, id: \.self) { format in
-                                Text(label(for: format))
-                                    .tag(format)
-                                    .disabled(format == .raw && !camera.isRawSupported)
+                            ForEach(PhotoFormat.allCases.filter { $0 != .raw || camera.isRawSupported }, id: \.self) { format in
+                                Text(label(for: format)).tag(format)
                             }
                         }
                         .pickerStyle(.inline)
@@ -45,7 +43,7 @@ struct QualitySettingsSheet: View {
                                 Text(verbatim: space.label).tag(space)
                             }
                         }
-                        .disabled(camera.photoFormat == .raw)
+                        .disabled(camera.photoFormat == .raw && camera.isRawSupported)
                     } footer: {
                         Text("Vale per JPEG e HEIF. La fotocamera acquisisce in Display P3; sRGB e Adobe RGB sono convertiti al salvataggio. Il RAW non ha uno spazio colore fisso.")
                     }
@@ -113,14 +111,7 @@ struct QualitySettingsSheet: View {
     }
 
     private func label(for format: PhotoFormat) -> String {
-        switch format {
-        case .raw:
-            if camera.isProRAWSupported { return String(localized: "RAW (Apple ProRAW)") }
-            if camera.isRawSupported { return String(localized: "RAW") }
-            return String(localized: "RAW (non disponibile)")
-        default:
-            return format.label
-        }
+        format == .raw && camera.isProRAWSupported ? String(localized: "RAW (Apple ProRAW)") : format.label
     }
 }
 

@@ -677,16 +677,6 @@
         }
       }
     },
-    "RAW (non disponibile)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RAW (unavailable)"
-          }
-        }
-      }
-    },
     "Risoluzione": {
       "localizations": {
         "en": {
@@ -823,26 +813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kelvin"
-          }
-        }
-      }
-    },
-    "Ferma la registrazione per passare al fuoco manuale": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stop recording to switch to manual focus"
-          }
-        }
-      }
-    },
-    "Fuoco manuale non disponibile su questo obiettivo": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manual focus isn't available on this lens"
           }
         }
       }

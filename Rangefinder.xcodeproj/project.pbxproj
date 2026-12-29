@@ -12,6 +12,7 @@
 		1302CF0445B5D60C79FA244F /* CameraSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A986AE72C471C6F28B1F4E5 /* CameraSettings.swift */; };
 		1770C762F0D757438C0072A7 /* RangefinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E8D75F3F54733198D507B37 /* RangefinderApp.swift */; };
 		18FED06F2C2F40D672E17AE5 /* ManualControlsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FEF35DF86789C7E389D8E1B /* ManualControlsTests.swift */; };
+		216569789B799648A2A556B3 /* SideRingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 635A344BB83DB87EFD0E3889 /* SideRingsView.swift */; };
 		2731227E0790FBD8ABCA4414 /* LevelOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */; };
 		3B91EE3A4B65B9282B32775D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 35FD6BB25B35F30391B76B96 /* PrivacyInfo.xcprivacy */; };
 		3D27DDE403250C9D9AA2CA3E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3ABDAE2923BDD1CE808CF2C9 /* InfoPlist.xcstrings */; };
@@ -42,6 +43,7 @@
 		F2798CA698C54D7687A27DFF /* PhotoProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492593882AE0DD3DC2FCB732 /* PhotoProcessor.swift */; };
 		F711090384252CDE688DD6FE /* LUTPreviewRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */; };
 		FA374C5B3FB836BCCB6FB896 /* DiagnosticsReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B21EDFC91C9095FBFADE813 /* DiagnosticsReporter.swift */; };
+		FB06E3F8FCA16A082A9BFA79 /* ArcRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B37093E4485F79FE09EF80A7 /* ArcRingView.swift */; };
 		FCE32480D1DC3B0A568A40B1 /* ZebraOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */; };
 		FEA92D899D54CDC29C888885 /* ZoomMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E8A4B3643C3F7F45A25B5C0 /* ZoomMath.swift */; };
 /* End PBXBuildFile section */
@@ -77,6 +79,7 @@
 		4F0376A5615BFBDC2985F5EB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomControlView.swift; sourceTree = "<group>"; };
 		5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistogramView.swift; sourceTree = "<group>"; };
+		635A344BB83DB87EFD0E3889 /* SideRingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideRingsView.swift; sourceTree = "<group>"; };
 		6A63DCD97BA59C28DEE7EF52 /* FrameAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameAnalyzer.swift; sourceTree = "<group>"; };
 		6C52A8C6ED7DD9E22A0C902B /* CameraController+Manual.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraController+Manual.swift"; sourceTree = "<group>"; };
 		6FEF35DF86789C7E389D8E1B /* ManualControlsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualControlsTests.swift; sourceTree = "<group>"; };
@@ -87,6 +90,7 @@
 		9E00C0FB0728F49B7AF9B445 /* ZoomControlViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomControlViewTests.swift; sourceTree = "<group>"; };
 		A1BD2CF470B3C4B68FDE63C3 /* LevelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelController.swift; sourceTree = "<group>"; };
 		A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTPreviewRenderer.swift; sourceTree = "<group>"; };
+		B37093E4485F79FE09EF80A7 /* ArcRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcRingView.swift; sourceTree = "<group>"; };
 		B6382F048F75028089F2B703 /* RingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingControlView.swift; sourceTree = "<group>"; };
 		BA511B768C44BC596C91BC6C /* GridOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridOverlayView.swift; sourceTree = "<group>"; };
 		C1737FC857C9B8D341FCCDD5 /* LUTParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTParserTests.swift; sourceTree = "<group>"; };
@@ -102,6 +106,7 @@
 		56068851F8FABEF7DB62436B /* Sources */ = {
 			isa = PBXGroup;
 			children = (
+				B37093E4485F79FE09EF80A7 /* ArcRingView.swift */,
 				129C3B4752ABF539854110F8 /* Assets.xcassets */,
 				054EDBF454BA1F2EFBE591BC /* CameraController.swift */,
 				6C52A8C6ED7DD9E22A0C902B /* CameraController+Manual.swift */,
@@ -129,6 +134,7 @@
 				8E8D75F3F54733198D507B37 /* RangefinderApp.swift */,
 				B6382F048F75028089F2B703 /* RingControlView.swift */,
 				E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */,
+				635A344BB83DB87EFD0E3889 /* SideRingsView.swift */,
 				EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */,
 				D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */,
 				5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */,
@@ -266,6 +272,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FB06E3F8FCA16A082A9BFA79 /* ArcRingView.swift in Sources */,
 				EDCA332B5AE45D48DCCED875 /* CameraController+Manual.swift in Sources */,
 				7D85A427791AC2F28BE03F4C /* CameraController.swift in Sources */,
 				CD9427538AD1478092202E1E /* CameraPreviewView.swift in Sources */,
@@ -289,6 +296,7 @@
 				1770C762F0D757438C0072A7 /* RangefinderApp.swift in Sources */,
 				955BE14B94F030E4AAE2B678 /* RingControlView.swift in Sources */,
 				95C45449D513B96597A214A5 /* ShutterInputController.swift in Sources */,
+				216569789B799648A2A556B3 /* SideRingsView.swift in Sources */,
 				C2973E07FD6116D05609F3E0 /* SystemGestureDeferrer.swift in Sources */,
 				FCE32480D1DC3B0A568A40B1 /* ZebraOverlayView.swift in Sources */,
 				ECFABBB1B91AEF4CA0671AE0 /* ZoomControlView.swift in Sources */,
@@ -325,7 +333,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Bellowscope;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -452,7 +460,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Bellowscope;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;

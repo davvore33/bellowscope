@@ -20,7 +20,7 @@ struct ContentView: View {
     @State private var isPressingShutter = false
     @State private var shutterPressTask: Task<Void, Never>?
     @State private var showQualitySettings = false
-    @State private var manualPanel: ManualControlsBar.Panel?
+    @State private var showWhiteBalance = false
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
@@ -83,6 +83,11 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
 
+            // Sotto ai controlli: il pannello WB, quando aperto, ha la precedenza sui tocchi.
+            SideRingsView(camera: camera)
+                .offset(y: -60)
+                .allowsHitTesting(!isDialActive)
+
             VStack {
                 topControls
 
@@ -132,17 +137,11 @@ struct ContentView: View {
                     logOverlay
                 }
 
-                ManualControlsBar(camera: camera, panel: $manualPanel)
+                ManualControlsBar(camera: camera, isOpen: $showWhiteBalance)
                     .padding(.bottom, 8)
                     .allowsHitTesting(!isDialActive)
 
                 VStack(spacing: 6) {
-                    Text(String(format: "%.1f×", camera.zoomFactor))
-                        .font(.footnote.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(.yellow)
-                        .contentTransition(.numericText())
-                        .animation(.easeOut(duration: 0.2), value: camera.zoomFactor)
-
                     ZoomControlView(stops: camera.zoomStops, current: camera.zoomFactor) { stop in
                         camera.animateZoom(to: stop)
                     }
