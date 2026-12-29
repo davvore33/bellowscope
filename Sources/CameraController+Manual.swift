@@ -84,9 +84,8 @@ extension CameraController {
 
     func applyManualSettings() {
         guard let current = device, let target = deviceForZoom(requestedZoom) else { return }
-        if target != current {
-            // Cambiare input interrompe la registrazione: in quel caso si resta dove si è.
-            guard !movieOutput.isRecording else { return }
+        // Cambiare input interrompe la registrazione: in quel caso si resta sul device attuale.
+        if target != current, !movieOutput.isRecording {
             install(target, position: current.position, zoom: requestedZoom)
             return
         }
@@ -106,8 +105,12 @@ extension CameraController {
             if device.isLockingFocusWithCustomLensPositionSupported {
                 device.setFocusModeLocked(lensPosition: manualLensPosition, completionHandler: nil)
             }
-        } else if device.focusMode == .locked, device.isFocusModeSupported(.continuousAutoFocus) {
-            device.focusMode = .continuousAutoFocus
+        } else if let mode = autoFocusMode.deviceModeToApply(current: device.focusMode), device.isFocusModeSupported(mode) {
+            // Il punto dell'ultimo tocco in AF-S non deve restare al passaggio in continuo.
+            if mode == .continuousAutoFocus, device.isFocusPointOfInterestSupported {
+                device.focusPointOfInterest = CGPoint(x: 0.5, y: 0.5)
+            }
+            device.focusMode = mode
         }
 
         if wbPreset == .auto {
@@ -136,7 +139,8 @@ extension CameraController {
         let focusSupported = lens.isLockingFocusWithCustomLensPositionSupported
         let wbSupported = lens.isLockingWhiteBalanceWithCustomDeviceGainsSupported
         let lensPosition = manualLensPosition ?? device.lensPosition
-        let isManualFocus = manualLensPosition != nil
+        let focusMode = manualLensPosition != nil ? FocusMode.manual : autoFocusMode
+        let autoFocusSupported = device.isFocusPointOfInterestSupported
         let preset = wbPreset
         let kelvin = wbKelvin
         let tint = wbTint
@@ -148,7 +152,8 @@ extension CameraController {
             self.isManualFocusSupported = focusSupported
             self.isManualWhiteBalanceSupported = wbSupported
             self.lensPosition = lensPosition
-            self.isManualFocus = isManualFocus
+            self.focusMode = focusMode
+            self.isAutoFocusSupported = autoFocusSupported
             self.whiteBalancePreset = preset
             self.whiteBalanceKelvin = kelvin
             self.whiteBalanceTint = tint

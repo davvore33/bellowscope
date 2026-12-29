@@ -50,7 +50,7 @@ struct SideRingsView: View {
             ArcRingView(
                 side: side,
                 position: CGFloat(camera.lensPosition),
-                readout: camera.isManualFocus ? String(format: "MF %.2f", camera.lensPosition) : "AF",
+                readout: camera.isManualFocus ? String(format: "MF %.2f", camera.lensPosition) : camera.focusMode.label,
                 accessibilityTitle: String(localized: "Fuoco manuale"),
                 onChange: { camera.setManualFocus(Float($0)) },
                 height: ringHeight

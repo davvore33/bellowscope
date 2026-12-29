@@ -1,6 +1,44 @@
 import AVFoundation
 import CoreGraphics
 
+/// Modo di messa a fuoco, come il selettore di una fotocamera.
+enum FocusMode: String, CaseIterable {
+    /// AF-C: fuoco continuo, il tocco sposta solo il punto.
+    case continuous
+    /// AF-S: mette a fuoco al tocco e poi resta bloccato.
+    case single
+    /// MF: comanda solo la ghiera.
+    case manual
+
+    var label: String {
+        switch self {
+        case .continuous: return "AF-C"
+        case .single: return "AF-S"
+        case .manual: return "MF"
+        }
+    }
+
+    /// Cosa impostare sul device quando si toccano le impostazioni (non lo schermo); `nil` = niente.
+    /// In AF-S un device ancora in continuo fa un'ultima messa a fuoco e si blocca; MF usa la
+    /// posizione lente, non un modo.
+    func deviceModeToApply(current: AVCaptureDevice.FocusMode) -> AVCaptureDevice.FocusMode? {
+        switch self {
+        case .continuous: return current == .continuousAutoFocus ? nil : .continuousAutoFocus
+        case .single: return current == .continuousAutoFocus ? .autoFocus : nil
+        case .manual: return nil
+        }
+    }
+
+    /// Cosa fa un tocco sull'anteprima; `nil` = il fuoco non si muove.
+    var deviceModeOnTap: AVCaptureDevice.FocusMode? {
+        switch self {
+        case .continuous: return .continuousAutoFocus
+        case .single: return .autoFocus
+        case .manual: return nil
+        }
+    }
+}
+
 /// Preset di bilanciamento del bianco, come sulla ghiera WB di una fotocamera.
 enum WhiteBalancePreset: String, CaseIterable {
     case auto, tungsten, fluorescent, daylight, cloudy, shade, kelvin

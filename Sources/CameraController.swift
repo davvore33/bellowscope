@@ -109,7 +109,9 @@ final class CameraController: NSObject, ObservableObject {
     @Published var isVideo10BitActive = false
 
     @Published var isManualFocusSupported = false
-    @Published var isManualFocus = false
+    @Published var focusMode: FocusMode = .continuous
+    @Published var isAutoFocusSupported = false
+    var isManualFocus: Bool { focusMode == .manual }
     @Published var lensPosition: Float = 1
     @Published var focusNeedsLensSwap = false
     @Published var isManualWhiteBalanceSupported = false
@@ -169,7 +171,7 @@ final class CameraController: NSObject, ObservableObject {
 
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate, activeLUTPath
-        case photoColorSpace, videoColorSpace, videoCodec
+        case photoColorSpace, videoColorSpace, videoCodec, focusMode
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -194,6 +196,8 @@ final class CameraController: NSObject, ObservableObject {
     /// Stato letto/scritto solo su `sessionQueue`.
     var requestedZoom: CGFloat = 1.0
     var manualLensPosition: Float?
+    /// AF-C o AF-S: resta valido anche in MF, per sapere dove tornare. Solo su `sessionQueue`.
+    var autoFocusMode: FocusMode = .continuous
     private var lensObservation: NSKeyValueObservation?
     /// Solo su `sessionQueue`: RAW offerto all'utente per la fotocamera corrente.
     private var isRawOffered = false
@@ -295,6 +299,10 @@ final class CameraController: NSObject, ObservableObject {
             videoCodec = value
         }
         loadWhiteBalance()
+        if let raw = d.string(forKey: DefaultsKey.focusMode.rawValue), let value = FocusMode(rawValue: raw), value != .manual {
+            autoFocusMode = value
+            focusMode = value
+        }
         if let path = d.string(forKey: DefaultsKey.activeLUTPath.rawValue) {
             let url = URL(fileURLWithPath: path)
             if FileManager.default.fileExists(atPath: url.path) {
@@ -710,6 +718,20 @@ final class CameraController: NSObject, ObservableObject {
         configureFocusAndWhiteBalance(on: device)
     }
 
+    func setFocusMode(_ mode: FocusMode) {
+        sessionQueue.async {
+            if mode == .manual {
+                // Si parte da dove è la lente adesso, senza salti.
+                self.manualLensPosition = self.manualLensPosition ?? self.device?.lensPosition
+            } else {
+                self.autoFocusMode = mode
+                self.manualLensPosition = nil
+                UserDefaults.standard.set(mode.rawValue, forKey: DefaultsKey.focusMode.rawValue)
+            }
+            self.applyManualSettings()
+        }
+    }
+
     func setPhotoColorSpace(_ value: PhotoColorSpace) {
         Task { @MainActor in self.photoColorSpace = value }
     }
@@ -861,9 +883,10 @@ final class CameraController: NSObject, ObservableObject {
             guard let device = self.device else { return }
             do {
                 try device.lockForConfiguration()
-                if self.manualLensPosition == nil, device.isFocusPointOfInterestSupported {
+                let mode = self.manualLensPosition == nil ? self.autoFocusMode : .manual
+                if let onTap = mode.deviceModeOnTap, device.isFocusPointOfInterestSupported, device.isFocusModeSupported(onTap) {
                     device.focusPointOfInterest = devicePoint
-                    device.focusMode = .autoFocus
+                    device.focusMode = onTap
                 }
                 if device.isExposurePointOfInterestSupported {
                     device.exposurePointOfInterest = devicePoint

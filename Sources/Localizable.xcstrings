@@ -956,6 +956,26 @@
           }
         }
       }
+    },
+    "Modo di messa a fuoco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus mode"
+          }
+        }
+      }
+    },
+    "Ferma la registrazione per passare al fuoco manuale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop recording to switch to manual focus"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

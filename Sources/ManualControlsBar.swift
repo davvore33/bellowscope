@@ -1,30 +1,68 @@
 import SwiftUI
 
-/// Pulsante WB sopra le tacche di zoom, con il suo pannello. Zoom e fuoco hanno le ghiere laterali.
+/// Pulsanti fuoco e WB sopra le tacche di zoom, con i loro pannelli. Zoom e fuoco manuale hanno
+/// le ghiere laterali.
 struct ManualControlsBar: View {
+    enum Panel { case focus, whiteBalance }
+
     @ObservedObject var camera: CameraController
-    @Binding var isOpen: Bool
+    @Binding var openPanel: Panel?
+    @AppStorage(RingSettings.showFocus) private var showFocusRing = true
 
     private let kelvinRange: ClosedRange<Float> = 2500...10000
 
     var body: some View {
-        if camera.isManualWhiteBalanceSupported {
-            VStack(spacing: 8) {
-                if isOpen { whiteBalancePanel }
+        VStack(spacing: 8) {
+            if openPanel == .focus { focusPanel }
+            if openPanel == .whiteBalance, camera.isManualWhiteBalanceSupported { whiteBalancePanel }
 
-                Button {
-                    isOpen.toggle()
-                } label: {
-                    Text(verbatim: "WB")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(camera.whiteBalancePreset != .auto ? .yellow : .white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(.black.opacity(isOpen ? 0.7 : 0.35), in: Capsule())
+            HStack(spacing: 8) {
+                if camera.isAutoFocusSupported || camera.isManualFocusSupported {
+                    panelButton(.focus, title: camera.focusMode.label, highlighted: camera.focusMode != .continuous)
+                        .accessibilityLabel("Modo di messa a fuoco")
+                        .accessibilityValue(camera.focusMode.label)
                 }
-                .accessibilityAddTraits(isOpen ? .isSelected : [])
+                if camera.isManualWhiteBalanceSupported {
+                    panelButton(.whiteBalance, title: "WB", highlighted: camera.whiteBalancePreset != .auto)
+                }
             }
         }
+    }
+
+    private func panelButton(_ panel: Panel, title: String, highlighted: Bool) -> some View {
+        Button {
+            openPanel = openPanel == panel ? nil : panel
+        } label: {
+            Text(verbatim: title)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(highlighted ? .yellow : .white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(.black.opacity(openPanel == panel ? 0.7 : 0.35), in: Capsule())
+        }
+        .accessibilityAddTraits(openPanel == panel ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var focusPanel: some View {
+        if camera.isManualFocusLocked {
+            hint("Ferma la registrazione per passare al fuoco manuale")
+        }
+        HStack(spacing: 8) {
+            ForEach(availableFocusModes, id: \.self) { mode in
+                chip(mode.label, selected: camera.focusMode == mode) {
+                    camera.setFocusMode(mode)
+                    openPanel = nil
+                }
+                .disabled(mode == .manual && camera.isManualFocusLocked)
+                .opacity(mode == .manual && camera.isManualFocusLocked ? 0.35 : 1)
+            }
+        }
+    }
+
+    /// MF si comanda solo dalla ghiera: senza ghiera (o senza lente regolabile) non si offre.
+    private var availableFocusModes: [FocusMode] {
+        FocusMode.allCases.filter { $0 != .manual || (showFocusRing && camera.isManualFocusSupported) }
     }
 
     @ViewBuilder

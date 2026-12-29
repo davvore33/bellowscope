@@ -20,7 +20,7 @@ struct ContentView: View {
     @State private var isPressingShutter = false
     @State private var shutterPressTask: Task<Void, Never>?
     @State private var showQualitySettings = false
-    @State private var showWhiteBalance = false
+    @State private var openPanel: ManualControlsBar.Panel?
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -81,7 +81,8 @@ struct ContentView: View {
 
             if let focusReticle {
                 Rectangle()
-                    .stroke(.yellow, lineWidth: 1.5)
+                    // In MF il tocco regola solo l'esposizione: riquadro bianco, non "a fuoco".
+                    .stroke(camera.isManualFocus ? .white : .yellow, lineWidth: 1.5)
                     .frame(width: 80, height: 80)
                     .position(focusReticle)
                     // Stesse coordinate dell'anteprima, che copre anche le safe area.
@@ -269,7 +270,7 @@ struct ContentView: View {
     }
 
     private var whiteBalance: some View {
-        ManualControlsBar(camera: camera, isOpen: $showWhiteBalance)
+        ManualControlsBar(camera: camera, openPanel: $openPanel)
             .padding(.bottom, isLandscape ? 0 : 8)
             .allowsHitTesting(!isDialActive)
     }

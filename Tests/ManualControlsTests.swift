@@ -74,4 +74,23 @@ final class ManualControlsTests: XCTestCase {
         let source = try XCTUnwrap(CGImageSourceCreateWithData(data as CFData, nil))
         return try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any])
     }
+
+    func testContinuousFocusStaysContinuousAfterTap() {
+        XCTAssertEqual(FocusMode.continuous.deviceModeOnTap, .continuousAutoFocus)
+        XCTAssertEqual(FocusMode.continuous.deviceModeToApply(current: .locked), .continuousAutoFocus)
+        XCTAssertNil(FocusMode.continuous.deviceModeToApply(current: .continuousAutoFocus))
+    }
+
+    func testSingleFocusMovesOnlyOnTap() {
+        XCTAssertEqual(FocusMode.single.deviceModeOnTap, .autoFocus)
+        // Un fuoco già bloccato non va rifatto quando cambia, per esempio, il WB.
+        XCTAssertNil(FocusMode.single.deviceModeToApply(current: .locked))
+        XCTAssertNil(FocusMode.single.deviceModeToApply(current: .autoFocus))
+        XCTAssertEqual(FocusMode.single.deviceModeToApply(current: .continuousAutoFocus), .autoFocus)
+    }
+
+    func testManualFocusIgnoresTap() {
+        XCTAssertNil(FocusMode.manual.deviceModeOnTap)
+        XCTAssertNil(FocusMode.manual.deviceModeToApply(current: .continuousAutoFocus))
+    }
 }
