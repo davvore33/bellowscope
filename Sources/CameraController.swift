@@ -211,6 +211,9 @@ final class CameraController: NSObject, ObservableObject {
     /// Stato letto/scritto solo su `sessionQueue`.
     var requestedZoom: CGFloat = 1.0
     var manualLensPosition: Float?
+    /// Diagnostica temporanea (vedi `lensObservation`): evita di loggare ogni singolo tick della
+    /// lente durante una scansione, solo gli spostamenti abbastanza grandi da essere un refocus.
+    var lastLoggedLensPosition: Float = -1
     /// AF-C o AF-S: resta valido anche in MF, per sapere dove tornare. Solo su `sessionQueue`.
     var autoFocusMode: FocusMode = .continuous
     private var lensObservation: NSKeyValueObservation?
@@ -570,11 +573,21 @@ final class CameraController: NSObject, ObservableObject {
 
         self.device = device
         DispatchQueue.main.async { self.trackRotation(of: device) }
-        lensObservation = device.observe(\.lensPosition, options: [.new]) { [weak self] _, change in
+        lensObservation = device.observe(\.lensPosition, options: [.new]) { [weak self] observedDevice, change in
             guard let self, let value = change.newValue else { return }
             self.sessionQueue.async {
                 // In manuale comanda la ghiera: la lente che la insegue la farebbe tremolare.
                 guard self.manualLensPosition == nil else { return }
+                // Diagnostica temporanea per la deriva del fuoco in AF-C: un refocus vero sposta
+                // la lente di più di un singolo tick di rumore.
+                if abs(value - self.lastLoggedLensPosition) > 0.02 {
+                    self.lastLoggedLensPosition = value
+                    let poi = observedDevice.focusPointOfInterest
+                    let mode = observedDevice.focusMode.rawValue
+                    Task { @MainActor in
+                        EventLog.shared.add("Focus", "lensPosition=\(value) focusPOI=\(poi) focusMode=\(mode)")
+                    }
+                }
                 Task { @MainActor in self.lensPosition = value }
             }
         }
