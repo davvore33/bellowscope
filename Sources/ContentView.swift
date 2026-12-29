@@ -133,6 +133,7 @@ struct ContentView: View {
                 camera.adjustZoom(by: delta)
                 markDialActive()
             }
+            dial.onHalfPress = { triggerHalfPressFocus() }
             shutterInput.onTrigger = { camera.triggerShutter() }
             dial.start()
             shutterInput.start()
@@ -564,6 +565,19 @@ struct ContentView: View {
             try? await Task.sleep(nanoseconds: 350_000_000)
             if !Task.isCancelled { isDialActive = false }
         }
+    }
+
+    /// La mezza pressione dell'accessorio non è un evento dedicato: arriva come lo stesso
+    /// macro di movimento ampio che `DialZoomController` distingue dalla rotazione della ghiera
+    /// (vedi commento lì). La si tratta come un tap-to-focus al centro, e si blocca con
+    /// `markDialActive()` il tocco sintetico di AssistiveTouch che la accompagna: altrimenti
+    /// quel tocco può sfiorare controlli reali sullo schermo, osservato cambiare la modalità di
+    /// fuoco da MF a AF-S senza che l'utente lo intendesse.
+    private func triggerHalfPressFocus() {
+        let center = CGPoint(x: 0.5, y: 0.5)
+        camera.focusAndExpose(at: center)
+        showFocusReticle(at: CGPoint(x: UIScreen.main.bounds.midX, y: UIScreen.main.bounds.midY))
+        markDialActive()
     }
 
     private func showFocusReticle(at point: CGPoint) {
