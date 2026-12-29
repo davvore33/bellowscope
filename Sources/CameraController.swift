@@ -653,6 +653,21 @@ final class CameraController: NSObject, ObservableObject {
         }
         applyDataOutputRotation()
         lutRenderer.setMirrored(position == .front)
+
+        // Lo zoom va impostato prima del commit: il device nuovo parte da `videoZoomFactor` 1,
+        // che su quello virtuale è lo 0.5× e si vedrebbe per un istante.
+        // Sul device virtuale la base è quella del primo switch-over; su un obiettivo fisico
+        // dipende da dove cade il suo campo pieno sulla scala "display".
+        if device == virtualDevice {
+            zoomFactorBase = virtualZoomBase
+        } else if let lens = physicalLens(forZoom: zoom) {
+            zoomFactorBase = lens.base
+        }
+        requestedZoom = zoom
+        if (try? device.lockForConfiguration()) != nil {
+            restoreZoom(on: device)
+            device.unlockForConfiguration()
+        }
         session.commitConfiguration()
 
         self.device = device
@@ -693,13 +708,6 @@ final class CameraController: NSObject, ObservableObject {
             photoOutput.isAppleProRAWEnabled = true
         }
 
-        // Sul device virtuale la base è quella del primo switch-over; su un obiettivo fisico
-        // dipende da dove cade il suo campo pieno sulla scala "display".
-        if device == virtualDevice {
-            zoomFactorBase = virtualZoomBase
-        } else if let lens = physicalLens(forZoom: zoom) {
-            zoomFactorBase = lens.base
-        }
         // Letto PRIMA di `applyVideoFormat`: min/maxAvailableVideoZoomFactor possono dipendere
         // dall'`activeFormat` attivo in quel momento, e il formato di default del device è quello
         // con il range più ampio. I limiti mostrati in UI sono sempre quelli del device virtuale:
@@ -806,6 +814,8 @@ final class CameraController: NSObject, ObservableObject {
         do {
             try device.lockForConfiguration()
             device.activeFormat = chosen
+            // Anche cambiare formato riporta lo zoom a 1.
+            restoreZoom(on: device)
             if let colorSpace {
                 device.activeColorSpace = colorSpace
             }
@@ -989,6 +999,12 @@ final class CameraController: NSObject, ObservableObject {
                 publishManualState(for: device)
             }
         }
+    }
+
+    /// Riporta subito, senza animazione, lo zoom richiesto. Con il device già bloccato.
+    private func restoreZoom(on device: AVCaptureDevice) {
+        let wanted = ZoomMath.deviceZoom(fromDisplay: requestedZoom, base: zoomFactorBase)
+        device.videoZoomFactor = min(max(wanted, device.minAvailableVideoZoomFactor), device.maxAvailableVideoZoomFactor)
     }
 
     /// Chiamata su `sessionQueue`. `factor` è in spazio "display" (.5/1/2/5/10, quello mostrato in
