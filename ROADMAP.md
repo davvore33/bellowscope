@@ -48,4 +48,25 @@ Prototipo funzionante: foto/video con fotocamera posteriore e anteriore, zoom co
 
 ## Backlog post-v1 (non blocca il lancio)
 
-Ritratto, Panorama, Notte, raffica, supporto iPad, widget, telecomando da Apple Watch, ProRAW se il device lo supporta.
+Ritratto, Panorama, Notte, raffica, supporto iPad, widget, telecomando da Apple Watch.
+
+## Versione 1.1 — Fatto
+
+- Misurazione Ampia/Zona, blocco AE, compensazione EV
+- Modi di esposizione P, S (ISO automatici) e M
+- Posizione GPS in foto e video (opzionale, spenta di default)
+- Riordino dell'interfaccia: menu rapido Q, fuoco/esposizione/WB sopra lo scatto, ghiera fuoco solo in MF
+- ProRAW sui dispositivi che lo supportano
+- Zebra spostata tra le funzioni sperimentali
+
+## Versione successiva
+
+- Stabilizzazione video (oggi non attivata)
+- Foto alla risoluzione massima del sensore (48 MP dove disponibile)
+- Zebra: analisi dei fotogrammi più veloce, poi fuori da "Sperimentale"
+- Focus peaking per il fuoco manuale
+- Bracketing di esposizione
+- Formati 4:3, 3:2, 16:9, 1:1
+- Raffica e intervallometro
+
+Da valutare: la modalità Notte di Apple non è disponibile alle app di terzi, Panorama andrebbe costruito da zero, Ritratto richiede i dati di profondità.

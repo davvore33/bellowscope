@@ -11,7 +11,7 @@ struct QuickMenuPanel: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
-        // 12 riquadri: 3×4 in verticale, 6×2 in orizzontale.
+        // 11 riquadri: 3 colonne in verticale, 6 in orizzontale.
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: verticalSizeClass == .compact ? 6 : 3), spacing: 6) {
             tile(String(localized: "Area AF"), camera.focusAreaMode.label) {
                 camera.focusAreaMode = camera.focusAreaMode == .wide ? .zone : .wide
@@ -53,9 +53,6 @@ struct QuickMenuPanel: View {
 
             tile(String(localized: "Istogramma"), onOff(camera.isHistogramEnabled), isOn: camera.isHistogramEnabled) {
                 camera.setHistogramEnabled(!camera.isHistogramEnabled)
-            }
-            tile("Zebra", onOff(camera.isZebraEnabled), isOn: camera.isZebraEnabled) {
-                camera.setZebraEnabled(!camera.isZebraEnabled)
             }
             tile(String(localized: "Impostazioni"), String(localized: "Tutte"), action: openSettings)
         }

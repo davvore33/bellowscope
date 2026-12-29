@@ -26,3 +26,39 @@ final class ExposureMathTests: XCTestCase {
         XCTAssertEqual(ExposureMath.snap(-0.1), 0)
     }
 }
+
+final class ExposureProgramTests: XCTestCase {
+    func testShutterLabels() {
+        XCTAssertEqual(ExposureMath.shutterLabel(1.0 / 125), "1/125")
+        XCTAssertEqual(ExposureMath.shutterLabel(0.5), "0.5 s")
+        XCTAssertEqual(ExposureMath.shutterLabel(1), "1 s")
+    }
+
+    func testNearestStopIsLogarithmic() {
+        XCTAssertEqual(ExposureMath.nearest(1.0 / 118, in: ExposureMath.shutterStops), 1.0 / 125)
+        XCTAssertEqual(ExposureMath.nearest(Float(415), in: ExposureMath.isoStops), 400)
+    }
+
+    func testStopsKeepDeviceLimits() {
+        XCTAssertEqual(ExposureMath.stops(ExposureMath.isoStops, from: 32, to: 100), [32, 40, 50, 64, 80, 100])
+    }
+
+    func testShotISOKeepsPreviewBrightness() {
+        XCTAssertEqual(ExposureMath.shotISO(previewISO: 1500, previewShutter: 1.0 / 15, shutter: 1, offset: 0, range: 25...3200), 100, accuracy: 0.1)
+    }
+
+    func testShotISORecoversWhenPreviewIsMaxedOut() {
+        XCTAssertEqual(ExposureMath.shotISO(previewISO: 3200, previewShutter: 1.0 / 15, shutter: 1, offset: -2, range: 25...3200), 853.3, accuracy: 0.1)
+    }
+
+    func testStopsBetweenShotAndPreview() {
+        XCTAssertEqual(ExposureMath.stopsBetween(shutter: 1, iso: 200, previewShutter: 1.0 / 15, previewISO: 3000), 0, accuracy: 0.001)
+        XCTAssertEqual(ExposureMath.stopsBetween(shutter: 1, iso: 400, previewShutter: 1.0 / 15, previewISO: 3000), 1, accuracy: 0.001)
+    }
+
+    func testAutoISOLowersWhenTooBright() {
+        XCTAssertEqual(ExposureMath.autoISO(current: 400, offset: 2, range: 25...3200), 200, accuracy: 0.01)
+        XCTAssertEqual(ExposureMath.autoISO(current: 400, offset: 0.1, range: 25...3200), 400)
+        XCTAssertEqual(ExposureMath.autoISO(current: 3000, offset: -3, range: 25...3200), 3200)
+    }
+}

@@ -67,7 +67,8 @@ extension CameraController {
         guard let virtualDevice else { return device }
         let needsFocus = manualLensPosition != nil && !virtualDevice.isLockingFocusWithCustomLensPositionSupported
         let needsWhiteBalance = wbPreset != .auto && !virtualDevice.isLockingWhiteBalanceWithCustomDeviceGainsSupported
-        guard needsFocus || needsWhiteBalance else { return virtualDevice }
+        let needsExposure = sessionExposureProgram != .program && !virtualDevice.isExposureModeSupported(.custom)
+        guard needsFocus || needsWhiteBalance || needsExposure else { return virtualDevice }
         return physicalLens(forZoom: zoom)?.device ?? virtualDevice
     }
 
@@ -141,6 +142,8 @@ extension CameraController {
         let lensPosition = manualLensPosition ?? device.lensPosition
         let focusMode = manualLensPosition != nil ? FocusMode.manual : autoFocusMode
         let autoFocusSupported = device.isFocusPointOfInterestSupported
+        let exposureSupported = lens.isExposureModeSupported(.custom)
+        let exposureNeedsSwap = device == virtualDevice && virtualDevice?.isExposureModeSupported(.custom) == false
         let preset = wbPreset
         let kelvin = wbKelvin
         let tint = wbTint
@@ -150,6 +153,8 @@ extension CameraController {
         let wbNeedsSwap = !canSwap && virtualDevice?.isLockingWhiteBalanceWithCustomDeviceGainsSupported == false
         Task { @MainActor in
             self.isManualFocusSupported = focusSupported
+            self.isManualExposureSupported = exposureSupported
+            self.exposureNeedsLensSwap = exposureNeedsSwap
             self.isManualWhiteBalanceSupported = wbSupported
             self.lensPosition = lensPosition
             self.focusMode = focusMode

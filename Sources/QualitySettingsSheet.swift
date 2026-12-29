@@ -5,9 +5,11 @@ import UniformTypeIdentifiers
 /// risoluzione/fps video in modalità Video, LUT.
 struct QualitySettingsSheet: View {
     @ObservedObject var camera: CameraController
+    @ObservedObject var location: LocationTagger
     @AppStorage(RingSettings.showZoom) private var showZoomRing = true
     @AppStorage(RingSettings.showFocus) private var showFocusRing = true
     @AppStorage(RingSettings.swapSides) private var swapRingSides = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         NavigationStack {
@@ -121,6 +123,17 @@ struct QualitySettingsSheet: View {
                 }
 
                 Section {
+                    Toggle("Posizione GPS", isOn: Binding(
+                        get: { location.isEnabled },
+                        set: { location.setEnabled($0) }
+                    ))
+                } header: {
+                    Text("Metadati")
+                } footer: {
+                    Text("Scrive la posizione in foto e video. Chi riceve i file può leggerla.")
+                }
+
+                Section {
                     Toggle("Ghiera zoom", isOn: $showZoomRing)
                     Toggle("Ghiera fuoco", isOn: $showFocusRing)
                     Toggle("Inverti i lati", isOn: $swapRingSides)
@@ -129,10 +142,32 @@ struct QualitySettingsSheet: View {
                 } footer: {
                     Text("La ghiera fuoco compare solo in MF. Se la spegni, il fuoco manuale non è disponibile.")
                 }
+
+                Section {
+                    NavigationLink("Sperimentale") {
+                        Form {
+                            Section {
+                                Toggle("Zebra", isOn: Binding(
+                                    get: { camera.isZebraEnabled },
+                                    set: { camera.setZebraEnabled($0) }
+                                ))
+                            } footer: {
+                                Text("Segna le zone bruciate. L'analisi dei fotogrammi è ancora lenta e le strisce seguono l'immagine con ritardo.")
+                            }
+                        }
+                        .navigationTitle("Sperimentale")
+                    }
+                }
             }
             // Senza ghiera non resterebbe modo di tornare in autofocus.
             .onChange(of: showFocusRing) { _, isShown in
                 if !isShown { camera.setAutoFocus() }
+            }
+            .alert("Posizione non autorizzata", isPresented: $location.isDenied) {
+                Button("Apri Impostazioni") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Abilita la posizione per Bellowscope nelle Impostazioni di iOS.")
             }
             .navigationTitle("Impostazioni")
             .navigationBarTitleDisplayMode(.inline)

@@ -31,6 +31,7 @@ targets:
         INFOPLIST_KEY_NSCameraUsageDescription: "Serve per mostrare il mirino e scattare foto/video."
         INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Serve per salvare foto e video nel Rullino."
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Serve per registrare l'audio dei video."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Serve per scrivere la posizione in foto e video, se la attivi nelle impostazioni."
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
   RangefinderTests:
     type: bundle.unit-test

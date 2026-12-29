@@ -140,6 +140,36 @@ final class CameraController: NSObject, ObservableObject {
             applyExposure()
         }
     }
+    /// Ghiera PSM. Modo, tempo e ISO persistiti, come su una fotocamera.
+    @Published var exposureProgram: ExposureProgram = .program {
+        didSet {
+            UserDefaults.standard.set(exposureProgram.rawValue, forKey: DefaultsKey.exposureProgram.rawValue)
+            applyExposure()
+        }
+    }
+    @Published var shutterSeconds: Double = 1.0 / 125 {
+        didSet {
+            UserDefaults.standard.set(shutterSeconds, forKey: DefaultsKey.shutterSeconds.rawValue)
+            if exposureProgram != .program { applyExposure() }
+        }
+    }
+    @Published var manualISO: Float = 200 {
+        didSet {
+            UserDefaults.standard.set(manualISO, forKey: DefaultsKey.manualISO.rawValue)
+            if exposureProgram == .manual { applyExposure() }
+        }
+    }
+    /// Scatto con tempo lungo in corso: il telefono va tenuto fermo.
+    @Published var isExposing = false
+    /// ISO dello scatto in S e M.
+    @Published var liveISO: Float = 200
+    /// Scarto dell'esposimetro in EV, in S e M.
+    @Published var meterOffset: Float = 0
+    @Published var availableShutterStops = ExposureMath.shutterStops
+    @Published var availableISOStops = ExposureMath.isoStops
+    @Published var isManualExposureSupported = false
+    @Published var exposureNeedsLensSwap = false
+    var isExposureProgramLocked: Bool { isRecordingVideo && exposureNeedsLensSwap }
     /// Blocco AE: non persistito, si rilascia quando cambia il device.
     @Published var isExposureLocked = false {
         didSet { applyExposure() }
@@ -213,6 +243,7 @@ final class CameraController: NSObject, ObservableObject {
         case photoColorSpace, videoColorSpace, videoCodec, focusMode
         case focusAreaMode, focusZoneX, focusZoneY
         case meteringMode, exposureBias
+        case exposureProgram, shutterSeconds, manualISO
         case histogram, zebra
     }
 
@@ -223,6 +254,10 @@ final class CameraController: NSObject, ObservableObject {
 
     let sessionQueue = DispatchQueue(label: "local.rangefinder.Rangefinder.session")
     private let photoOutput = AVCapturePhotoOutput()
+    let location = LocationTagger()
+    /// Posizione dello scatto e del filmato in corso, per la libreria foto. Solo `sessionQueue`.
+    private var photoLocation: CLLocation?
+    private var movieLocation: CLLocation?
     let movieOutput = AVCaptureMovieFileOutput()
     let frameAnalyzer = FrameAnalyzer()
     let lutRenderer = LUTPreviewRenderer()
@@ -251,6 +286,12 @@ final class CameraController: NSObject, ObservableObject {
     var wbPreset: WhiteBalancePreset = .auto
     var wbKelvin: Float = 5500
     var wbTint: Float = 0
+    var sessionExposureProgram: ExposureProgram = .program
+    var publishedMeterOffset: Float = 0
+    var isAdjustingISO = false
+    var sessionExposureSettings: ExposureSettings?
+    var isExposingLong = false
+    private var meterObservation: NSKeyValueObservation?
     private var sessionMode: CaptureMode = .photo
     private var currentInput: AVCaptureDeviceInput?
     private var audioInput: AVCaptureDeviceInput?
@@ -360,6 +401,16 @@ final class CameraController: NSObject, ObservableObject {
             meteringMode = value
         }
         exposureBias = d.float(forKey: DefaultsKey.exposureBias.rawValue)
+        if d.object(forKey: DefaultsKey.shutterSeconds.rawValue) != nil {
+            shutterSeconds = d.double(forKey: DefaultsKey.shutterSeconds.rawValue)
+        }
+        if d.object(forKey: DefaultsKey.manualISO.rawValue) != nil {
+            manualISO = d.float(forKey: DefaultsKey.manualISO.rawValue)
+        }
+        if let raw = d.string(forKey: DefaultsKey.exposureProgram.rawValue), let value = ExposureProgram(rawValue: raw) {
+            exposureProgram = value
+            sessionExposureProgram = value
+        }
         if let path = d.string(forKey: DefaultsKey.activeLUTPath.rawValue) {
             let url = URL(fileURLWithPath: path)
             if FileManager.default.fileExists(atPath: url.path) {
@@ -623,6 +674,14 @@ final class CameraController: NSObject, ObservableObject {
                 }
                 Task { @MainActor in self.lensPosition = value }
             }
+        }
+
+        isAdjustingISO = false
+        isExposingLong = false
+        Task { @MainActor in self.isExposing = false }
+        meterObservation = device.observe(\.exposureTargetOffset, options: [.new]) { [weak self] observedDevice, change in
+            guard let self, let value = change.newValue else { return }
+            self.sessionQueue.async { self.meterChanged(value, on: observedDevice) }
         }
 
         // isAppleProRAWEnabled va impostata prima di startRunning (richiede una riconfigurazione
@@ -1023,15 +1082,31 @@ final class CameraController: NSObject, ObservableObject {
             if let device = self.device, device.isFlashAvailable {
                 settings.flashMode = self.flashMode
             }
+            if self.sessionExposureProgram != .program {
+                // Senza questo iOS può fondere più scatti e ignorare tempo e ISO scelti.
+                if !AVCapturePhotoOutput.isAppleProRAWPixelFormat(settings.rawPhotoPixelFormatType) {
+                    settings.photoQualityPrioritization = .speed
+                }
+                if settings.flashMode == .auto { settings.flashMode = .off }
+            }
             // Live Photo non è compatibile con lo scatto RAW.
-            let wantsLivePhoto = self.activePhotoFormat != .raw && self.photoOutput.isLivePhotoCaptureEnabled && self.isLivePhotoEnabled
+            // Né con un tempo lungo, che il suo filmato non può seguire.
+            let wantsLivePhoto = !self.needsLongExposureCapture && self.activePhotoFormat != .raw && self.photoOutput.isLivePhotoCaptureEnabled && self.isLivePhotoEnabled
             if wantsLivePhoto {
                 let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mov")
                 settings.livePhotoMovieFileURL = url
             }
+            self.photoLocation = self.location.current
+            if let place = self.photoLocation {
+                settings.metadata[kCGImagePropertyGPSDictionary as String] = Geotag.exif(for: place)
+            }
             self.pendingCapture = PendingCapture(expectsLivePhoto: wantsLivePhoto)
             self.rotate(self.photoOutput, to: self.captureAngle)
-            self.photoOutput.capturePhoto(with: settings, delegate: self)
+            if self.needsLongExposureCapture {
+                self.applyCaptureExposure { self.photoOutput.capturePhoto(with: settings, delegate: self) }
+            } else {
+                self.photoOutput.capturePhoto(with: settings, delegate: self)
+            }
         }
     }
 
@@ -1045,6 +1120,8 @@ final class CameraController: NSObject, ObservableObject {
             }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mov")
             self.rotate(self.movieOutput, to: self.captureAngle)
+            self.movieLocation = self.location.current
+            self.movieOutput.metadata = self.movieLocation.map { [Geotag.movieMetadata(for: $0)] }
             self.movieOutput.startRecording(to: url, recordingDelegate: self)
             self.recordingStart = Date()
             Task { @MainActor in
@@ -1100,6 +1177,11 @@ extension CameraController: AVCapturePhotoCaptureDelegate {
         Task { @MainActor in self.captureFlashTick += 1 }
     }
 
+    /// Il sensore ha finito: l'anteprima può tornare veloce anche se la foto è ancora in elaborazione.
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishCaptureFor resolvedSettings: AVCaptureResolvedPhotoSettings, error: Error?) {
+        sessionQueue.async { self.endLongExposure() }
+    }
+
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
         sessionQueue.async {
             guard error == nil, let rawData = photo.fileDataRepresentation() else {
@@ -1131,8 +1213,10 @@ extension CameraController: AVCapturePhotoCaptureDelegate {
         guard let pending = pendingCapture, pending.isReady, let photoData = pending.photoData else { return }
         pendingCapture = nil
         let livePhotoURL = pending.livePhotoURL
+        let place = photoLocation
         PHPhotoLibrary.shared().performChanges({
             let request = PHAssetCreationRequest.forAsset()
+            request.location = place
             request.addResource(with: .photo, data: photoData, options: nil)
             if let livePhotoURL {
                 let options = PHAssetResourceCreationOptions()
@@ -1167,12 +1251,17 @@ extension CameraController: AVCaptureFileOutputRecordingDelegate {
             try? FileManager.default.removeItem(at: outputFileURL)
             return
         }
-        PHPhotoLibrary.shared().performChanges({
-            PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: outputFileURL, options: nil)
-        }, completionHandler: { success, error in
-            let message = success ? "video salvato" : "errore salvataggio video: \(error?.localizedDescription ?? "?")"
-            Task { @MainActor in EventLog.shared.add("Camera", message) }
-            try? FileManager.default.removeItem(at: outputFileURL)
-        })
+        sessionQueue.async {
+            let place = self.movieLocation
+            PHPhotoLibrary.shared().performChanges({
+                let request = PHAssetCreationRequest.forAsset()
+                request.location = place
+                request.addResource(with: .video, fileURL: outputFileURL, options: nil)
+            }, completionHandler: { success, error in
+                let message = success ? "video salvato" : "errore salvataggio video: \(error?.localizedDescription ?? "?")"
+                Task { @MainActor in EventLog.shared.add("Camera", message) }
+                try? FileManager.default.removeItem(at: outputFileURL)
+            })
+        }
     }
 }

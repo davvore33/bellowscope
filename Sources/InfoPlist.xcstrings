@@ -51,6 +51,23 @@
           }
         }
       }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to write the location into photos and videos, if you turn it on in settings."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve per scrivere la posizione in foto e video, se la attivi nelle impostazioni."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

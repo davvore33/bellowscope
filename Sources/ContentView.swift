@@ -171,6 +171,7 @@ struct ContentView: View {
             dial.onHalfPress = { triggerHalfPressFocus() }
             shutterInput.onTrigger = { camera.triggerShutter() }
             dial.start()
+            camera.location.start()
             if showLevel { levelController.start() }
             shutterInput.start()
         }
@@ -201,7 +202,7 @@ struct ContentView: View {
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showQualitySettings) {
-            QualitySettingsSheet(camera: camera)
+            QualitySettingsSheet(camera: camera, location: camera.location)
                 .presentationDetents([.medium, .large])
         }
     }
@@ -286,6 +287,15 @@ struct ContentView: View {
     private var statusMessages: some View {
         if camera.isRecordingVideo {
             recordingBadge
+        }
+
+        if camera.isExposing {
+            Text("Esposizione in corso, tieni fermo")
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.yellow)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(.black.opacity(0.6), in: Capsule())
         }
 
         if camera.mode == .video, !camera.isMicrophoneAuthorized {
@@ -463,6 +473,9 @@ struct ContentView: View {
 
     private var outputSummary: [String] {
         var parts: [String] = []
+        if camera.exposureProgram != .program {
+            parts.append("ISO \(Int(camera.liveISO.rounded()))")
+        }
         if camera.mode == .video {
             parts.append("\(camera.videoResolution.label) \(camera.videoFrameRate)")
         } else if camera.photoFormat != .auto, camera.photoFormat != .raw || camera.isRawSupported {

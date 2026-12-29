@@ -1136,6 +1136,116 @@
           }
         }
       }
+    },
+    "Ferma la registrazione per cambiare modo di esposizione": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop recording to change the exposure mode"
+          }
+        }
+      }
+    },
+    "Tempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shutter"
+          }
+        }
+      }
+    },
+    "Esposimetro %@ EV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meter %@ EV"
+          }
+        }
+      }
+    },
+    "Posizione GPS": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPS location"
+          }
+        }
+      }
+    },
+    "Metadati": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metadata"
+          }
+        }
+      }
+    },
+    "Scrive la posizione in foto e video. Chi riceve i file può leggerla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writes the location into photos and videos. Anyone who receives the files can read it."
+          }
+        }
+      }
+    },
+    "Sperimentale": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental"
+          }
+        }
+      }
+    },
+    "Segna le zone bruciate. L'analisi dei fotogrammi è ancora lenta e le strisce seguono l'immagine con ritardo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks blown highlights. Frame analysis is still slow and the stripes lag behind the image."
+          }
+        }
+      }
+    },
+    "Posizione non autorizzata": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location not allowed"
+          }
+        }
+      }
+    },
+    "Abilita la posizione per Bellowscope nelle Impostazioni di iOS.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow location for Bellowscope in iOS Settings."
+          }
+        }
+      }
+    },
+    "Esposizione in corso, tieni fermo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exposing, hold still"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

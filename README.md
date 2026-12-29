@@ -12,7 +12,9 @@ Una fotocamera per iOS pensata per chi scatta sul serio: controlli manuali compl
 - Formati foto: JPEG, HEIF, RAW.
 - Video: risoluzione e fps selezionabili, fino al 4K.
 - Flash (auto/on/off), HDR, Live Photo, timer (3s/10s), griglia dei terzi.
-- Tocco per mettere a fuoco ed esporre su un punto specifico.
+- Modi di esposizione P, S (ISO automatici) e M, compensazione EV e blocco AE.
+- Misurazione su tutta la scena o in una zona, tocco per mettere a fuoco.
+- Posizione GPS in foto e video, solo se la attivi.
 - QuickTake: tieni premuto lo scatto in modalità Foto per registrare un video al volo.
 - Feedback di scatto immediato (flash a schermo + vibrazione).
 
@@ -23,7 +25,7 @@ Una fotocamera per iOS pensata per chi scatta sul serio: controlli manuali compl
 
 **Strumenti da set**
 - Istogramma in tempo reale, sui tre canali colore.
-- Zebra pattern per individuare le zone di luce bruciata.
+- Zebra pattern per individuare le zone di luce bruciata (sperimentale).
 - Livella digitale per l'orizzonte.
 
 **Accessorio esterno (opzionale)**
