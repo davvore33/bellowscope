@@ -1,46 +1,57 @@
 import SwiftUI
 
-/// Pulsanti fuoco e WB sopra le tacche di zoom, con i loro pannelli. Zoom e fuoco manuale hanno
-/// le ghiere laterali.
-struct ManualControlsBar: View {
-    enum Panel { case focus, whiteBalance }
+enum ManualPanel { case focus, whiteBalance }
 
+/// Pulsanti fuoco e WB nella barra in alto; aprono i pannelli di `ManualControlsPanel`.
+struct ManualControlsButtons: View {
     @ObservedObject var camera: CameraController
-    @Binding var openPanel: Panel?
+    @Binding var openPanel: ManualPanel?
+
+    var body: some View {
+        if camera.isAutoFocusSupported || camera.isManualFocusSupported {
+            panelButton(.focus, title: camera.focusMode.label, highlighted: camera.focusMode != .continuous)
+                .accessibilityLabel("Modo di messa a fuoco")
+                .accessibilityValue(camera.focusMode.label)
+        }
+        if camera.isManualWhiteBalanceSupported {
+            panelButton(.whiteBalance, title: "WB", highlighted: camera.whiteBalancePreset != .auto)
+                .accessibilityLabel("Bilanciamento del bianco")
+                .accessibilityValue(camera.whiteBalancePreset.label)
+        }
+    }
+
+    private func panelButton(_ panel: ManualPanel, title: String, highlighted: Bool) -> some View {
+        Button {
+            openPanel = openPanel == panel ? nil : panel
+        } label: {
+            Text(verbatim: title)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(highlighted || openPanel == panel ? .yellow : .white)
+        }
+        .accessibilityAddTraits(openPanel == panel ? .isSelected : [])
+    }
+}
+
+/// Il pannello aperto dalla barra in alto, subito sotto di essa. Zoom e fuoco manuale hanno le
+/// ghiere laterali.
+struct ManualControlsPanel: View {
+    @ObservedObject var camera: CameraController
+    @Binding var openPanel: ManualPanel?
     @AppStorage(RingSettings.showFocus) private var showFocusRing = true
 
     private let kelvinRange: ClosedRange<Float> = 2500...10000
 
     var body: some View {
-        VStack(spacing: 8) {
-            if openPanel == .focus { focusPanel }
-            if openPanel == .whiteBalance, camera.isManualWhiteBalanceSupported { whiteBalancePanel }
-
-            HStack(spacing: 8) {
-                if camera.isAutoFocusSupported || camera.isManualFocusSupported {
-                    panelButton(.focus, title: camera.focusMode.label, highlighted: camera.focusMode != .continuous)
-                        .accessibilityLabel("Modo di messa a fuoco")
-                        .accessibilityValue(camera.focusMode.label)
-                }
-                if camera.isManualWhiteBalanceSupported {
-                    panelButton(.whiteBalance, title: "WB", highlighted: camera.whiteBalancePreset != .auto)
-                }
+        if openPanel == .focus || (openPanel == .whiteBalance && camera.isManualWhiteBalanceSupported) {
+            VStack(spacing: 8) {
+                if openPanel == .focus { focusPanel } else { whiteBalancePanel }
             }
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            // Sta sopra le ghiere: senza sfondo le loro scritte si confondono con i suoi pulsanti.
+            .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
+            .padding(.horizontal, 10)
         }
-    }
-
-    private func panelButton(_ panel: Panel, title: String, highlighted: Bool) -> some View {
-        Button {
-            openPanel = openPanel == panel ? nil : panel
-        } label: {
-            Text(verbatim: title)
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(highlighted ? .yellow : .white)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(.black.opacity(openPanel == panel ? 0.7 : 0.35), in: Capsule())
-        }
-        .accessibilityAddTraits(openPanel == panel ? .isSelected : [])
     }
 
     @ViewBuilder

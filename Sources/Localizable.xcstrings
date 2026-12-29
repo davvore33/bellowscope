@@ -976,6 +976,16 @@
           }
         }
       }
+    },
+    "Bilanciamento del bianco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White balance"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

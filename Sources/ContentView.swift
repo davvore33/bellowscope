@@ -20,7 +20,7 @@ struct ContentView: View {
     @State private var isPressingShutter = false
     @State private var shutterPressTask: Task<Void, Never>?
     @State private var showQualitySettings = false
-    @State private var openPanel: ManualControlsBar.Panel?
+    @State private var openPanel: ManualPanel?
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -90,7 +90,7 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
 
-            // Sotto ai controlli: il pannello WB, quando aperto, ha la precedenza sui tocchi.
+            // Sotto ai controlli: il pannello aperto dalla barra, quando aperto, ha la precedenza sui tocchi.
             SideRingsView(camera: camera, ringHeight: isLandscape ? 230 : 300)
                 .padding(.trailing, isLandscape ? shutterColumnWidth : 0)
                 .offset(y: isLandscape ? 24 : -60)
@@ -167,10 +167,10 @@ struct ContentView: View {
     private var portraitControls: some View {
         VStack {
             topControls
+            manualPanel
             histogram
             Spacer()
             statusMessages
-            whiteBalance
             zoomButtons
                 .padding(.bottom, 14)
             modeSwitcher
@@ -194,10 +194,10 @@ struct ContentView: View {
         HStack(spacing: 0) {
             VStack(spacing: 4) {
                 topControls
+                manualPanel
                 histogram
                 Spacer(minLength: 0)
                 statusMessages
-                whiteBalance
                 HStack(spacing: 24) {
                     zoomButtons
                     modeSwitcher
@@ -269,9 +269,8 @@ struct ContentView: View {
         }
     }
 
-    private var whiteBalance: some View {
-        ManualControlsBar(camera: camera, openPanel: $openPanel)
-            .padding(.bottom, isLandscape ? 0 : 8)
+    private var manualPanel: some View {
+        ManualControlsPanel(camera: camera, openPanel: $openPanel)
             .allowsHitTesting(!isDialActive)
     }
 
@@ -325,12 +324,30 @@ struct ContentView: View {
         .accessibilityLabel("Cambia fotocamera")
     }
 
+    /// La barra scorre; l'ingranaggio resta fisso a destra, così le impostazioni sono sempre a vista.
     private var topControls: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            topControlsRow
+        HStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                topControlsRow
+            }
+            // Se i pulsanti ci stanno tutti, la barra non deve muoversi sotto un trascinamento.
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+
+            Button {
+                showQualitySettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .frame(width: 24)
+            }
+            .accessibilityLabel("Impostazioni")
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(.black.opacity(0.35), in: Capsule())
+            .padding(.trailing, 10)
         }
-        // Se i pulsanti ci stanno tutti, la barra non deve muoversi sotto un trascinamento.
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        .font(.title3)
+        .foregroundStyle(.white)
+        .padding(.top, 12)
         .allowsHitTesting(!isDialActive)
     }
 
@@ -343,6 +360,9 @@ struct ContentView: View {
             }
             .accessibilityLabel("Flash")
             .accessibilityValue(flashAccessibilityValue)
+
+            // Subito dopo il flash: restano visibili senza scorrere la barra.
+            ManualControlsButtons(camera: camera, openPanel: $openPanel)
 
             if camera.isLivePhotoSupported, camera.mode == .photo {
                 Button {
@@ -415,20 +435,12 @@ struct ContentView: View {
             }
             .accessibilityLabel("Livella")
             .accessibilityValue(showLevel ? "Attiva" : "Disattivata")
-
-            Button {
-                showQualitySettings = true
-            } label: {
-                Image(systemName: "gearshape")
-            }
-            .accessibilityLabel("Impostazioni")
         }
         .font(.title3)
         .foregroundStyle(.white)
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(.black.opacity(0.35), in: Capsule())
-        .padding(.top, 12)
         .padding(.horizontal, 10)
     }
 
