@@ -23,6 +23,10 @@ struct ContentView: View {
     @State private var showWhiteBalance = false
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @AppStorage(RingSettings.showZoom) private var showZoomRing = true
+    /// Su iPhone l'altezza "compatta" significa telefono in orizzontale.
+    private var isLandscape: Bool { verticalSizeClass == .compact }
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
     var body: some View {
@@ -38,7 +42,7 @@ struct ContentView: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
 
-            CameraPreviewView(session: camera.session) { layerPoint, devicePoint in
+            CameraPreviewView(session: camera.session, onLayerReady: camera.attachPreviewLayer) { layerPoint, devicePoint in
                 camera.focusAndExpose(at: devicePoint)
                 showFocusReticle(at: layerPoint)
             }
@@ -64,7 +68,7 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
 
-            if showGrid { GridOverlayView() }
+            if showGrid { GridOverlayView().ignoresSafeArea() }
 
             if camera.isZebraEnabled {
                 ZebraOverlayView(cells: camera.zebraCells, cols: camera.zebraCols, rows: camera.zebraRows)
@@ -72,7 +76,7 @@ struct ContentView: View {
             }
 
             if showLevel {
-                LevelOverlayView(angleDegrees: levelController.angleDegrees, isLevel: levelController.isLevel)
+                LevelOverlayView(angleDegrees: levelController.angleDegrees - camera.interfaceRotation, isLevel: levelController.isLevel)
             }
 
             if let focusReticle {
@@ -80,121 +84,21 @@ struct ContentView: View {
                     .stroke(.yellow, lineWidth: 1.5)
                     .frame(width: 80, height: 80)
                     .position(focusReticle)
+                    // Stesse coordinate dell'anteprima, che copre anche le safe area.
+                    .ignoresSafeArea()
                     .allowsHitTesting(false)
             }
 
             // Sotto ai controlli: il pannello WB, quando aperto, ha la precedenza sui tocchi.
-            SideRingsView(camera: camera)
-                .offset(y: -60)
+            SideRingsView(camera: camera, ringHeight: isLandscape ? 230 : 300)
+                .padding(.trailing, isLandscape ? shutterColumnWidth : 0)
+                .offset(y: isLandscape ? 24 : -60)
                 .allowsHitTesting(!isDialActive)
 
-            VStack {
-                topControls
-
-                if camera.isHistogramEnabled {
-                    HStack {
-                        Spacer()
-                        HistogramView(histogram: camera.histogram)
-                            .padding(.trailing, 10)
-                    }
-                }
-
-                Spacer()
-
-                if camera.isRecordingVideo {
-                    recordingBadge
-                }
-
-                if camera.mode == .video, !camera.isMicrophoneAuthorized {
-                    Text("Audio disattivato: permesso microfono negato")
-                        .font(.caption2)
-                        .foregroundStyle(.yellow)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(.black.opacity(0.4), in: Capsule())
-                }
-
-                if camera.thermalState == .serious || camera.thermalState == .critical {
-                    Label(
-                        camera.thermalState == .critical
-                            ? String(localized: "Dispositivo troppo caldo: registrazione interrotta")
-                            : String(localized: "Dispositivo caldo: le prestazioni potrebbero calare"),
-                        systemImage: "thermometer.high"
-                    )
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(camera.thermalState == .critical ? .red : .yellow)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(.black.opacity(0.6), in: Capsule())
-                    .accessibilityLabel(
-                        camera.thermalState == .critical
-                            ? String(localized: "Dispositivo troppo caldo, registrazione interrotta")
-                            : String(localized: "Dispositivo caldo, le prestazioni potrebbero calare")
-                    )
-                }
-
-                if showLog {
-                    logOverlay
-                }
-
-                ManualControlsBar(camera: camera, isOpen: $showWhiteBalance)
-                    .padding(.bottom, 8)
-                    .allowsHitTesting(!isDialActive)
-
-                VStack(spacing: 6) {
-                    ZoomControlView(stops: camera.zoomStops, current: camera.zoomFactor) { stop in
-                        camera.animateZoom(to: stop)
-                    }
-                }
-                .padding(.bottom, 14)
-                .allowsHitTesting(!isDialActive)
-
-                modeSwitcher
-                    .padding(.bottom, 10)
-                    .allowsHitTesting(!isDialActive)
-
-                HStack {
-                    // Riquadro che apre l'app Foto reale (schema URL non ufficiale ma stabile da
-                    // anni: PHPickerViewController è stato scartato perché il tocco su una foto
-                    // la seleziona soltanto, non la apre). Il debug sul campo resta accessibile
-                    // con una pressione lunga nello stesso punto, cosi' non serve un altro slot.
-                    Button {
-                        openURL(URL(string: "photos-redirect://")!)
-                    } label: {
-                        Image(systemName: "photo.on.rectangle")
-                            .font(.title3)
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .background(.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
-                    }
-                    .simultaneousGesture(
-                        LongPressGesture(minimumDuration: 1.2).onEnded { _ in showLog.toggle() }
-                    )
-                    .accessibilityLabel("Galleria")
-                    .accessibilityHint("Apre l'app Foto")
-                    .padding(.leading)
-
-                    Spacer()
-
-                    shutterButton
-
-                    Spacer()
-
-                    Button {
-                        camera.toggleCameraPosition()
-                    } label: {
-                        Image(systemName: "arrow.triangle.2.circlepath.camera")
-                            .font(.title2)
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .background(.black.opacity(0.4), in: Circle())
-                    }
-                    .disabled(camera.isRecordingVideo)
-                    .accessibilityLabel("Cambia fotocamera")
-                    .padding(.trailing)
-                }
-                .padding(.bottom, 24)
-                .allowsHitTesting(!isDialActive)
+            if isLandscape {
+                landscapeControls
+            } else {
+                portraitControls
             }
 
             if let countdown = camera.countdownRemaining {
@@ -252,6 +156,169 @@ struct ContentView: View {
             QualitySettingsSheet(camera: camera)
                 .presentationDetents([.medium, .large])
         }
+    }
+
+    private let shutterColumnWidth: CGFloat = 96
+
+    private var portraitControls: some View {
+        VStack {
+            topControls
+            histogram
+            Spacer()
+            statusMessages
+            whiteBalance
+            zoomButtons
+                .padding(.bottom, 14)
+            modeSwitcher
+                .padding(.bottom, 10)
+                .allowsHitTesting(!isDialActive)
+
+            HStack {
+                galleryButton.padding(.leading)
+                Spacer()
+                shutterButton
+                Spacer()
+                flipButton.padding(.trailing)
+            }
+            .padding(.bottom, 24)
+            .allowsHitTesting(!isDialActive)
+        }
+    }
+
+    /// In orizzontale lo scatto va in una colonna a destra, il resto resta in basso al centro.
+    private var landscapeControls: some View {
+        HStack(spacing: 0) {
+            VStack(spacing: 4) {
+                topControls
+                histogram
+                Spacer(minLength: 0)
+                statusMessages
+                whiteBalance
+                HStack(spacing: 24) {
+                    zoomButtons
+                    modeSwitcher
+                        .allowsHitTesting(!isDialActive)
+                }
+                .padding(.bottom, 4)
+            }
+
+            VStack {
+                flipButton
+                Spacer()
+                shutterButton
+                Spacer()
+                galleryButton
+            }
+            .frame(width: shutterColumnWidth)
+            .padding(.vertical, 12)
+            .allowsHitTesting(!isDialActive)
+        }
+    }
+
+    @ViewBuilder
+    private var histogram: some View {
+        if camera.isHistogramEnabled {
+            HStack {
+                Spacer()
+                HistogramView(histogram: camera.histogram)
+                    .padding(.trailing, 10)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var statusMessages: some View {
+        if camera.isRecordingVideo {
+            recordingBadge
+        }
+
+        if camera.mode == .video, !camera.isMicrophoneAuthorized {
+            Text("Audio disattivato: permesso microfono negato")
+                .font(.caption2)
+                .foregroundStyle(.yellow)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(.black.opacity(0.4), in: Capsule())
+        }
+
+        if camera.thermalState == .serious || camera.thermalState == .critical {
+            Label(
+                camera.thermalState == .critical
+                    ? String(localized: "Dispositivo troppo caldo: registrazione interrotta")
+                    : String(localized: "Dispositivo caldo: le prestazioni potrebbero calare"),
+                systemImage: "thermometer.high"
+            )
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(camera.thermalState == .critical ? .red : .yellow)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(.black.opacity(0.6), in: Capsule())
+            .accessibilityLabel(
+                camera.thermalState == .critical
+                    ? String(localized: "Dispositivo troppo caldo, registrazione interrotta")
+                    : String(localized: "Dispositivo caldo, le prestazioni potrebbero calare")
+            )
+        }
+
+        if showLog {
+            logOverlay
+        }
+    }
+
+    private var whiteBalance: some View {
+        ManualControlsBar(camera: camera, isOpen: $showWhiteBalance)
+            .padding(.bottom, isLandscape ? 0 : 8)
+            .allowsHitTesting(!isDialActive)
+    }
+
+    private var zoomButtons: some View {
+        VStack(spacing: 6) {
+            // Senza la ghiera zoom il valore esatto va comunque mostrato.
+            if !showZoomRing {
+                Text(String(format: "%.1f×", camera.zoomFactor))
+                    .font(.footnote.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.yellow)
+            }
+            ZoomControlView(stops: camera.zoomStops, current: camera.zoomFactor) { stop in
+                camera.animateZoom(to: stop)
+            }
+        }
+        .allowsHitTesting(!isDialActive)
+    }
+
+    /// Riquadro che apre l'app Foto reale (schema URL non ufficiale ma stabile da anni:
+    /// PHPickerViewController è stato scartato perché il tocco su una foto la seleziona soltanto,
+    /// non la apre). Il debug sul campo resta accessibile con una pressione lunga nello stesso
+    /// punto, cosi' non serve un altro slot.
+    private var galleryButton: some View {
+        Button {
+            openURL(URL(string: "photos-redirect://")!)
+        } label: {
+            Image(systemName: "photo.on.rectangle")
+                .font(.title3)
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
+        }
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 1.2).onEnded { _ in showLog.toggle() }
+        )
+        .accessibilityLabel("Galleria")
+        .accessibilityHint("Apre l'app Foto")
+    }
+
+    private var flipButton: some View {
+        Button {
+            camera.toggleCameraPosition()
+        } label: {
+            Image(systemName: "arrow.triangle.2.circlepath.camera")
+                .font(.title2)
+                .foregroundStyle(.white)
+                .frame(width: 44, height: 44)
+                .background(.black.opacity(0.4), in: Circle())
+        }
+        .disabled(camera.isRecordingVideo)
+        .accessibilityLabel("Cambia fotocamera")
     }
 
     private var topControls: some View {

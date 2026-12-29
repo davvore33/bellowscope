@@ -14,13 +14,13 @@ struct ArcRingView: View {
     let accessibilityTitle: String
     let onChange: (CGFloat) -> Void
 
+    var height: CGFloat = 300
     static let width: CGFloat = 76
-    private let height: CGFloat = 300
     private let radius: CGFloat = 250
     private let apex: CGFloat = 62
     /// Angolo (radianti) coperto dall'intera corsa del valore.
     private let sweep: CGFloat = 1.75
-    private let visibleHalfAngle: CGFloat = 0.62
+    private var visibleHalfAngle: CGFloat { asin(min(1, (height / 2 - 6) / radius)) }
     private let tickCount = 40
 
     @State private var dragStart: CGFloat?
@@ -37,6 +37,19 @@ struct ArcRingView: View {
 
             Canvas { context, _ in draw(in: context) }
                 .frame(width: Self.width, height: height)
+                // Le estremità sfumano fino a sparire nell'immagine.
+                .mask(
+                    LinearGradient(
+                        stops: [
+                            .init(color: .clear, location: 0),
+                            .init(color: .black, location: 0.35),
+                            .init(color: .black, location: 0.65),
+                            .init(color: .clear, location: 1),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
                 .contentShape(Rectangle())
                 .gesture(
                     // Distanza minima: la ghiera è sempre a schermo, un tocco non deve muoverla.

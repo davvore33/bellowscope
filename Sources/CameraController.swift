@@ -134,6 +134,16 @@ final class CameraController: NSObject, ObservableObject {
     @Published var unavailableVideoColorSpaces: [VideoColorSpace] = []
     @Published var unavailableVideoCodecs: [VideoCodec] = []
 
+    @Published var interfaceRotation: Double = 0
+    /// Solo main thread.
+    weak var previewLayer: AVCaptureVideoPreviewLayer?
+    var rotationDevice: AVCaptureDevice?
+    var rotationCoordinator: AVCaptureDevice.RotationCoordinator?
+    var rotationObservations: [NSKeyValueObservation] = []
+    /// Solo `sessionQueue`.
+    var previewAngle: CGFloat = 90
+    var captureAngle: CGFloat = 90
+
     @Published var isHistogramEnabled = false
     @Published var histogram = ChannelHistogram(red: [], green: [], blue: [])
     @Published var isZebraEnabled = false
@@ -170,7 +180,7 @@ final class CameraController: NSObject, ObservableObject {
     let sessionQueue = DispatchQueue(label: "local.rangefinder.Rangefinder.session")
     private let photoOutput = AVCapturePhotoOutput()
     let movieOutput = AVCaptureMovieFileOutput()
-    private let frameAnalyzer = FrameAnalyzer()
+    let frameAnalyzer = FrameAnalyzer()
     let lutRenderer = LUTPreviewRenderer()
     private let lutBakeContext = CIContext()
     /// Accesso solo da `sessionQueue`: la LUT applicata allo scatto, tenuta in parallelo a quella
@@ -525,15 +535,12 @@ final class CameraController: NSObject, ObservableObject {
                 session.addOutput(output)
             }
         }
-        for output in [frameAnalyzer.output, lutRenderer.output] {
-            if let connection = output.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
-                connection.videoRotationAngle = 90
-            }
-        }
+        applyDataOutputRotation()
         lutRenderer.setMirrored(position == .front)
         session.commitConfiguration()
 
         self.device = device
+        DispatchQueue.main.async { self.trackRotation(of: device) }
         lensObservation = device.observe(\.lensPosition, options: [.new]) { [weak self] _, change in
             guard let self, let value = change.newValue else { return }
             self.sessionQueue.async {
@@ -926,6 +933,7 @@ final class CameraController: NSObject, ObservableObject {
                 settings.livePhotoMovieFileURL = url
             }
             self.pendingCapture = PendingCapture(expectsLivePhoto: wantsLivePhoto)
+            self.rotate(self.photoOutput, to: self.captureAngle)
             self.photoOutput.capturePhoto(with: settings, delegate: self)
         }
     }
@@ -939,6 +947,7 @@ final class CameraController: NSObject, ObservableObject {
                 device.unlockForConfiguration()
             }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mov")
+            self.rotate(self.movieOutput, to: self.captureAngle)
             self.movieOutput.startRecording(to: url, recordingDelegate: self)
             self.recordingStart = Date()
             Task { @MainActor in

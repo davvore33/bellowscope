@@ -4,6 +4,7 @@ import UIKit
 
 struct CameraPreviewView: UIViewRepresentable {
     let session: AVCaptureSession
+    var onLayerReady: ((AVCaptureVideoPreviewLayer) -> Void)?
     /// (punto nella vista, per il reticolo a schermo; punto dispositivo 0...1, per fuoco/esposizione)
     var onTap: ((CGPoint, CGPoint) -> Void)?
 
@@ -13,6 +14,7 @@ struct CameraPreviewView: UIViewRepresentable {
         view.videoPreviewLayer.videoGravity = .resizeAspectFill
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
         view.addGestureRecognizer(tap)
+        onLayerReady?(view.videoPreviewLayer)
         return view
     }
 

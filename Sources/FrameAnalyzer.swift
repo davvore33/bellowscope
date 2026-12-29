@@ -58,13 +58,17 @@ extension FrameAnalyzer: AVCaptureVideoDataOutputSampleBufferDelegate {
         var rBins = wantsHistogram ? [CGFloat](repeating: 0, count: 32) : []
         var gBins = wantsHistogram ? [CGFloat](repeating: 0, count: 32) : []
         var bBins = wantsHistogram ? [CGFloat](repeating: 0, count: 32) : []
-        var cells = wantsZebra ? [Bool](repeating: false, count: gridCols * gridRows) : []
+        // In landscape il fotogramma è più largo che alto: la griglia si gira con lui.
+        let isWide = width > height
+        let cols = isWide ? gridRows : gridCols
+        let rows = isWide ? gridCols : gridRows
+        var cells = wantsZebra ? [Bool](repeating: false, count: cols * rows) : []
 
-        let cellWidth = max(1, width / gridCols)
-        let cellHeight = max(1, height / gridRows)
+        let cellWidth = max(1, width / cols)
+        let cellHeight = max(1, height / rows)
 
-        for row in 0..<gridRows {
-            for col in 0..<gridCols {
+        for row in 0..<rows {
+            for col in 0..<cols {
                 let x = min(width - 1, col * cellWidth + cellWidth / 2)
                 let y = min(height - 1, row * cellHeight + cellHeight / 2)
                 let offset = y * bytesPerRow + x * 4
@@ -78,7 +82,7 @@ extension FrameAnalyzer: AVCaptureVideoDataOutputSampleBufferDelegate {
                 }
                 if wantsZebra {
                     let luma = 0.299 * r + 0.587 * g + 0.114 * b
-                    cells[row * gridCols + col] = luma >= zebraThreshold
+                    cells[row * cols + col] = luma >= zebraThreshold
                 }
             }
         }
@@ -97,8 +101,6 @@ extension FrameAnalyzer: AVCaptureVideoDataOutputSampleBufferDelegate {
             histogram = ChannelHistogram(red: [], green: [], blue: [])
         }
 
-        let cols = gridCols
-        let rows = gridRows
         DispatchQueue.main.async { [weak self] in
             if wantsHistogram { self?.onHistogram?(histogram) }
             if wantsZebra { self?.onZebraCells?(cells, cols, rows) }

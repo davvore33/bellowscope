@@ -5,6 +5,9 @@ import UniformTypeIdentifiers
 /// risoluzione/fps video in modalità Video, LUT.
 struct QualitySettingsSheet: View {
     @ObservedObject var camera: CameraController
+    @AppStorage(RingSettings.showZoom) private var showZoomRing = true
+    @AppStorage(RingSettings.showFocus) private var showFocusRing = true
+    @AppStorage(RingSettings.swapSides) private var swapRingSides = false
 
     var body: some View {
         NavigationStack {
@@ -104,8 +107,18 @@ struct QualitySettingsSheet: View {
                         Text("Dipende dal toggle HDR in alto e dal supporto della combinazione risoluzione/fps scelta.")
                     }
                 }
+
+                Section("Ghiere") {
+                    Toggle("Ghiera zoom", isOn: $showZoomRing)
+                    Toggle("Ghiera fuoco", isOn: $showFocusRing)
+                    Toggle("Inverti i lati", isOn: $swapRingSides)
+                }
             }
-            .navigationTitle("Qualità")
+            // Senza ghiera non resterebbe modo di tornare in autofocus.
+            .onChange(of: showFocusRing) { _, isShown in
+                if !isShown { camera.setAutoFocus() }
+            }
+            .navigationTitle("Impostazioni")
             .navigationBarTitleDisplayMode(.inline)
         }
     }

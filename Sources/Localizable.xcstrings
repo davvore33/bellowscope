@@ -647,16 +647,6 @@
         }
       }
     },
-    "Qualità": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quality"
-          }
-        }
-      }
-    },
     "RAW": {
       "localizations": {
         "en": {
@@ -923,6 +913,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Only options this iPhone supports at the chosen resolution and frame rate are listed. ProRes and Apple Log require a Pro model."
+          }
+        }
+      }
+    },
+    "Ghiere": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dials"
+          }
+        }
+      }
+    },
+    "Ghiera zoom": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom dial"
+          }
+        }
+      }
+    },
+    "Ghiera fuoco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus dial"
+          }
+        }
+      }
+    },
+    "Inverti i lati": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap sides"
           }
         }
       }

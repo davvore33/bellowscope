@@ -7,6 +7,15 @@ struct OnboardingView: View {
     let onFinish: () -> Void
 
     var body: some View {
+        GeometryReader { geo in
+            ScrollView {
+                content.frame(minHeight: geo.size.height)
+            }
+        }
+        .background(Color.black.ignoresSafeArea())
+    }
+
+    private var content: some View {
         VStack(spacing: 0) {
             Spacer()
 
@@ -48,8 +57,7 @@ struct OnboardingView: View {
             .padding(.horizontal, 32)
             .padding(.bottom, 40)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.ignoresSafeArea())
+        .frame(maxWidth: .infinity)
     }
 }
 
