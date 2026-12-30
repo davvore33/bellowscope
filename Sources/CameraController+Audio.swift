@@ -23,6 +23,17 @@ extension CameraController {
             manual = configureManualAudioSession()
         }
         if !manual { leaveManualAudioSession() }
+        // Aprire e chiudere una configurazione costa circa 0,2 s anche se non cambia nulla: a ogni
+        // cambio di modo si sentiva. Con l'ingresso scelto a mano si riconfigura sempre.
+        var mixingChanges = false
+        if #available(iOS 18.0, *) {
+            mixingChanges = session.configuresApplicationAudioSessionToMixWithOthers != (sessionMode == .photo)
+        }
+        guard needed != (audioInput != nil) || mixingChanges || sessionAudioInputPreference != .automatic else {
+            if let audioInput { configureMicrophone(audioInput) }
+            publishAudioInputInfo()
+            return
+        }
         session.beginConfiguration()
         if #available(iOS 18.0, *) {
             session.configuresApplicationAudioSessionToMixWithOthers = sessionMode == .photo

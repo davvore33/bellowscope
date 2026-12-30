@@ -1816,6 +1816,16 @@
           }
         }
       }
+    },
+    "Tutorial (video, in inglese)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutorial video"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

@@ -210,6 +210,9 @@ struct QualitySettingsSheet: View {
                 }
 
                 Section {
+                    Link(destination: URL(string: "https://youtu.be/XcxfwRMCMzE")!) {
+                        Label("Tutorial (video, in inglese)", systemImage: "play.circle")
+                    }
                     NavigationLink("Informazioni") { AboutView() }
                 }
             }

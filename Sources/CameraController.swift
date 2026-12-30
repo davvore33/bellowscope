@@ -624,7 +624,7 @@ final class CameraController: NSObject, ObservableObject {
             self.sessionMode = newMode
             // Cambiando modo si riprova: il microfono ceduto torna disponibile.
             self.isAudioSuspended = false
-            PerfLog.shared.measure("microfono") { self.updateAudioInput() }
+            // Il microfono lo aggiorna `reapplyVideoFormat`, a formato e uscite già sistemati.
             PerfLog.shared.measure("formato e uscite") { self.reapplyVideoFormat() }
         }
     }
@@ -966,7 +966,7 @@ final class CameraController: NSObject, ObservableObject {
         refreshZoomRange(for: device, position: device.position)
         configureFocusAndWhiteBalance(on: device)
         // Cambiando registratore cambia anche chi ha diritto al microfono (monitor, Live Photo).
-        updateAudioInput()
+        PerfLog.shared.measure("microfono") { self.updateAudioInput() }
     }
 
     func setFocusMode(_ mode: FocusMode) {
