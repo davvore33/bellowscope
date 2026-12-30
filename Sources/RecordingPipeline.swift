@@ -53,6 +53,8 @@ final class RecordingPipeline: NSObject {
     private var lastLevels = 0.0
     private var pendingLevels: [ChannelLevel] = []
     private var disabledChannels: Set<Int> = []
+    /// Il formato con cui è partita la traccia audio.
+    private var audioFormat: AVAudioFormat?
     private var processVideo: ((CMSampleBuffer) -> CMSampleBuffer?)?
 
     private let queue = DispatchQueue(label: "local.rangefinder.Rangefinder.recording")
@@ -99,6 +101,7 @@ final class RecordingPipeline: NSObject {
             report.thermalStart = ProcessInfo.processInfo.thermalState.label
             url = parameters.url
             disabledChannels = parameters.disabledChannels
+            audioFormat = nil
             processVideo = parameters.processVideo
             // Se l'elaborazione non tiene il passo, meglio perdere fotogrammi che accumularli.
             videoOutput.alwaysDiscardsLateVideoFrames = parameters.processVideo != nil
@@ -179,8 +182,9 @@ final class RecordingPipeline: NSObject {
                     report.height = Int(size.height)
                 }
                 state = .writing(writer)
+                audioFormat = pending.first.flatMap(AudioSamples.format(of:))
                 write(sample, to: writer)
-                pending.forEach(writer.appendAudio)
+                pending.compactMap(conformed).forEach(writer.appendAudio)
             } catch {
                 finish(error: error)
             }
@@ -208,10 +212,15 @@ final class RecordingPipeline: NSObject {
             if pending.count > Self.maxPendingAudio { pending.removeFirst() }
             state = .waiting(parameters, gate, pending)
         case .writing(let writer):
-            writer.appendAudio(sample)
+            if audioFormat == nil { audioFormat = AudioSamples.format(of: sample) }
+            if let sample = conformed(sample) { writer.appendAudio(sample) }
         case .idle, .finishing:
             break
         }
+    }
+
+    private func conformed(_ sample: CMSampleBuffer) -> CMSampleBuffer? {
+        audioFormat.flatMap { AudioSamples.conform(sample, to: $0) } ?? (audioFormat == nil ? sample : nil)
     }
 
     private func publishLevels(_ sample: CMSampleBuffer) {

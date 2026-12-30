@@ -113,6 +113,16 @@ final class CameraController: NSObject, ObservableObject {
     @Published var audioMonitor = false
     /// Sorgente, figura e orientamento dell'ultimo ingresso audio usato; si legge in Sperimentale.
     @Published var audioRoute: String?
+    /// Da quale microfono registrare in Video; si cambia con `setAudioInputPreference`.
+    @Published var audioInputPreference = AudioInputPreference.automatic {
+        didSet { UserDefaults.standard.set(audioInputPreference.rawValue, forKey: DefaultsKey.audioInput.rawValue) }
+    }
+    /// Il microfono in uso, `nil` se non è collegato.
+    @Published var audioInputInfo: AudioInputInfo?
+    /// Solo `sessionQueue`.
+    var sessionAudioInputPreference = AudioInputPreference.automatic
+    /// Solo `sessionQueue`: la sessione audio è configurata dall'app e non dalla fotocamera.
+    var isAudioSessionManual = false
     /// Qualità, stereo, vento e canali restano salvati, come i formati.
     @Published var audioQuality: AudioQuality = .standard {
         didSet { UserDefaults.standard.set(audioQuality.rawValue, forKey: DefaultsKey.audioQuality.rawValue) }
@@ -293,7 +303,7 @@ final class CameraController: NSObject, ObservableObject {
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate
         case photoColorSpace, videoColorSpace, videoCodec, newRecorder, videoStabilization
-        case audioQuality, audioStereo, windReduction, disabledAudioChannels, burnLUT, lockLens
+        case audioQuality, audioStereo, windReduction, disabledAudioChannels, burnLUT, lockLens, audioInput
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -443,6 +453,10 @@ final class CameraController: NSObject, ObservableObject {
         usesNewRecorder = d.bool(forKey: DefaultsKey.newRecorder.rawValue)
         burnLUTInVideo = d.bool(forKey: DefaultsKey.burnLUT.rawValue)
         lockLensWhileRecording = d.bool(forKey: DefaultsKey.lockLens.rawValue)
+        if let raw = d.string(forKey: DefaultsKey.audioInput.rawValue), let value = AudioInputPreference(rawValue: raw) {
+            audioInputPreference = value
+            sessionQueue.async { self.sessionAudioInputPreference = value }
+        }
         audioQuality = d.string(forKey: DefaultsKey.audioQuality.rawValue).flatMap(AudioQuality.init(rawValue:)) ?? .standard
         audioStereo = d.bool(forKey: DefaultsKey.audioStereo.rawValue)
         windReduction = d.bool(forKey: DefaultsKey.windReduction.rawValue)

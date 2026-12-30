@@ -1756,6 +1756,36 @@
           }
         }
       }
+    },
+    "Esterno (cuffie, Bluetooth, USB)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "External (headphones, Bluetooth, USB)"
+          }
+        }
+      }
+    },
+    "Ingresso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input"
+          }
+        }
+      }
+    },
+    "Nessun microfono esterno: uso l'iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No external microphone: using the iPhone"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

@@ -217,6 +217,14 @@ struct QualitySettingsSheet: View {
                 get: { camera.audioMonitor },
                 set: { camera.setAudioMonitor($0) }
             ))
+            Picker("Ingresso", selection: Binding(
+                get: { camera.audioInputPreference },
+                set: { camera.setAudioInputPreference($0) }
+            )) {
+                ForEach(AudioInputPreference.allCases, id: \.self) { preference in
+                    Text(preference.label).tag(preference)
+                }
+            }
             Picker("Qualità audio", selection: $camera.audioQuality) {
                 ForEach(AudioQuality.allCases, id: \.self) { quality in
                     Text(quality.label).tag(quality)
@@ -230,7 +238,9 @@ struct QualitySettingsSheet: View {
                     Text("Mono").tag(false)
                     Text("Stereo").tag(true)
                 }
-                if camera.audioStereo {
+                // iOS li applica solo ai microfoni del telefono.
+                .disabled(camera.audioInputInfo?.isExternal == true)
+                if camera.audioStereo, camera.audioInputInfo?.isExternal != true {
                     Toggle("Riduzione vento", isOn: Binding(
                         get: { camera.windReduction },
                         set: { camera.setWindReduction($0) }

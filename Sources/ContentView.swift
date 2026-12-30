@@ -298,10 +298,16 @@ struct ContentView: View {
         }
     }
 
+    private var audioInputNote: String? {
+        guard let info = camera.audioInputInfo else { return nil }
+        if info.isExternal { return info.name }
+        return camera.audioInputPreference == .external ? String(localized: "Nessun microfono esterno: uso l'iPhone") : nil
+    }
+
     @ViewBuilder
     private var audioMeters: some View {
         if camera.mode == .video {
-            AudioMeterView(meter: camera.audioMeter, disabled: camera.disabledAudioChannels, isMonitoring: camera.audioMonitor)
+            AudioMeterView(meter: camera.audioMeter, disabled: camera.disabledAudioChannels, isMonitoring: camera.audioMonitor, inputNote: audioInputNote)
                 // Scorciatoia per lo spettro, che si accende anche dal menu Q.
                 .onTapGesture { camera.setSpectrumEnabled(!camera.isSpectrumEnabled) }
                 .allowsHitTesting(!isDialActive)

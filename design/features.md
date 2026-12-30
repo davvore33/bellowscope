@@ -46,3 +46,5 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Istogramma e spettro ai lati | `testValuesRunBottomToTopAndGrowFromTheirEdge` `testClippingIsReportedAtEitherEnd` `testHistogramScopeDraws` `testSpectrumScopeDrawsOnlyWithATrace` `testTraceRisesAtOnceAndFallsSlowly` | da provare |
 | Salto allo zoom toccando la ghiera | `testTappingARingLabelPicksThatStop` | da provare |
 | Schermata essenziale in ripresa e pannelli in orizzontale | | da provare |
+| Scelta del microfono in ingresso | `testPreferredInputPicksPhoneOrExternal` `testAudioRouteDescriptionSaysChannelsAndOrientation` | da provare |
+| Cambio di microfono durante la ripresa | `testPipelineSurvivesAChangeOfAudioInput` `testConformChangesRateAndChannels` | da provare |

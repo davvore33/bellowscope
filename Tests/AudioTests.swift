@@ -207,6 +207,59 @@ final class SpectrumTests: XCTestCase {
         XCTAssertTrue(trace.values.isEmpty)
     }
 
+    func testPreferredInputPicksPhoneOrExternal() {
+        let ports = ["builtin", "headset"]
+        let isBuiltIn = { (port: String) in port == "builtin" }
+        XCTAssertNil(AudioInputPreference.automatic.choose(from: ports, isBuiltIn: isBuiltIn))
+        XCTAssertEqual(AudioInputPreference.phone.choose(from: ports, isBuiltIn: isBuiltIn), "builtin")
+        XCTAssertEqual(AudioInputPreference.external.choose(from: ports, isBuiltIn: isBuiltIn), "headset")
+        XCTAssertNil(AudioInputPreference.external.choose(from: ["builtin"], isBuiltIn: isBuiltIn))
+    }
+
+    /// Cuffie staccate o collegate a metà ripresa: da stereo si passa a mono e viceversa.
+    func testPipelineSurvivesAChangeOfAudioInput() throws {
+        for (first, second) in [(2, 1), (1, 2)] {
+            let pipeline = RecordingPipeline()
+            let finished = expectation(description: "file chiuso \(first)→\(second)")
+            var result: RecordingPipeline.Result?
+            pipeline.onFinish = { result = $0; finished.fulfill() }
+            var parameters = RecordingPipeline.Parameters.testParameters(expectsAudio: true)
+            parameters.audioSettings = { format in
+                let stream = format.flatMap(CMAudioFormatDescriptionGetStreamBasicDescription)?.pointee
+                return stream.map { AudioQuality.standard.writerSettings(sampleRate: $0.mSampleRate, channels: Int($0.mChannelsPerFrame)) }
+            }
+            pipeline.start(parameters)
+            for frame in 0..<60 {
+                pipeline.deliver(try Samples.audio(at: Double(frame) / 30, channels: frame < 30 ? first : second), isVideo: false)
+                pipeline.deliver(try Samples.video(at: Double(frame) / 30), isVideo: true)
+                Thread.sleep(forTimeInterval: 0.01)
+            }
+            pipeline.stop(drain: false)
+            wait(for: [finished], timeout: 10)
+
+            let done = try XCTUnwrap(result)
+            defer { try? FileManager.default.removeItem(at: done.url) }
+            XCTAssertNil(done.error)
+            let track = try XCTUnwrap(AVURLAsset(url: done.url).tracks(withMediaType: .audio).first)
+            XCTAssertEqual(track.timeRange.duration.seconds, 2, accuracy: 0.1)
+        }
+    }
+
+    func testConformChangesRateAndChannels() throws {
+        let target = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 24000, channels: 2, interleaved: true))
+        let converted = try XCTUnwrap(AudioSamples.conform(try Samples.audio(at: 1), to: target))
+        XCTAssertEqual(AudioSamples.format(of: converted)?.channelCount, 2)
+        XCTAssertEqual(AudioSamples.format(of: converted)?.sampleRate, 24000)
+        XCTAssertEqual(Double(CMSampleBufferGetNumSamples(converted)), 800, accuracy: 40)
+        XCTAssertEqual(CMSampleBufferGetPresentationTimeStamp(converted).seconds, 1, accuracy: 0.001)
+    }
+
+    func testAudioRouteDescriptionSaysChannelsAndOrientation() {
+        let text = CameraController.describeAudioRoute(channels: 2)
+        XCTAssertTrue(text.hasPrefix("2 canali"), text)
+        XCTAssertTrue(text.contains("orientamento"), text)
+    }
+
     func testSpectrumNeedsAFullWindow() throws {
         let analyzer = SpectrumAnalyzer()
         XCTAssertNil(analyzer.add(try Samples.audio(at: 0)))

@@ -14,8 +14,11 @@ extension CameraController {
         let needed = !isAudioSuspended && (sessionMode == .video ? isRecordingRequested || monitoring : wantsLivePhotoAudio && photoOutput.isLivePhotoCaptureEnabled)
         // In registrazione non si tocca la sessione.
         guard !isCapturingMovie else { return }
+        // Ingresso scelto a mano: solo in Video col nuovo registratore, tutto il resto resta com'era.
+        let manual = needed && sessionMode == .video && sessionAudioInputPreference != .automatic
+            && session.outputs.contains(recorder.videoOutput)
         session.beginConfiguration()
-        defer { session.commitConfiguration() }
+        session.automaticallyConfiguresApplicationAudioSession = !manual
         if #available(iOS 18.0, *) {
             session.configuresApplicationAudioSessionToMixWithOthers = sessionMode == .photo
         }
@@ -29,7 +32,53 @@ extension CameraController {
             audioInput = nil
             clearAudioMeter()
         }
+        session.commitConfiguration()
+        applyAudioInputPreference(manual: manual && audioInput != nil)
         if let audioInput { configureMicrophone(audioInput) }
+        publishAudioInputInfo()
+    }
+
+    /// Solo `sessionQueue`.
+    private func applyAudioInputPreference(manual: Bool) {
+        let audio = AVAudioSession.sharedInstance()
+        guard manual else {
+            // La fotocamera riprende in mano la sessione audio; la musica può ripartire.
+            if isAudioSessionManual, audioInput == nil {
+                try? audio.setActive(false, options: .notifyOthersOnDeactivation)
+            }
+            isAudioSessionManual = false
+            return
+        }
+        var options: AVAudioSession.CategoryOptions = [.allowBluetoothHFP]
+        if #available(iOS 26.0, *), sessionAudioInputPreference == .external {
+            options.insert(.bluetoothHighQualityRecording)
+        }
+        do {
+            try audio.setCategory(.playAndRecord, mode: .videoRecording, options: options)
+            try audio.setActive(true)
+            isAudioSessionManual = true
+            let port = sessionAudioInputPreference.choose(from: audio.availableInputs ?? []) { $0.portType == .builtInMic }
+            try audio.setPreferredInput(port)
+        } catch {
+            Task { @MainActor in EventLog.shared.add("Audio", "ingresso non impostato: \(error.localizedDescription)") }
+        }
+    }
+
+    func setAudioInputPreference(_ preference: AudioInputPreference) {
+        Task { @MainActor in self.audioInputPreference = preference }
+        sessionQueue.async {
+            self.sessionAudioInputPreference = preference
+            self.updateAudioInput()
+        }
+    }
+
+    /// Solo `sessionQueue`.
+    private func publishAudioInputInfo() {
+        let attached = audioInput != nil
+        Task { @MainActor in
+            self.audioInputInfo = attached ? AudioInputInfo.current : nil
+            if attached, self.audioChannelCount > 0 { self.audioRoute = Self.describeAudioRoute(channels: self.audioChannelCount) }
+        }
     }
 
     /// Stereo e riduzione del vento (iOS 18, solo microfono interno). In Foto restano i default.
@@ -47,6 +96,7 @@ extension CameraController {
     private func clearAudioMeter() {
         Task { @MainActor in
             self.isMicrophoneAttached = false
+            self.audioInputInfo = nil
             self.audioMeter.update([], now: 0)
             self.audioMeter.updateSpectrum([])
         }
@@ -130,6 +180,20 @@ extension CameraController {
             center.addObserver(forName: .AVCaptureSessionWasInterrupted, object: session, queue: nil) { [weak self] note in
                 let raw = note.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int
                 self?.sessionWasInterrupted(raw.flatMap(AVCaptureSession.InterruptionReason.init(rawValue:)))
+            },
+            // Cuffie o microfoni collegati e scollegati: si riapplica la scelta (non in ripresa, dove
+            // `updateAudioInput` non tocca la sessione) e si aggiorna il nome mostrato.
+            center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: nil) { [weak self] note in
+                guard let self else { return }
+                let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+                let reason = raw.flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
+                self.sessionQueue.async {
+                    if reason == .newDeviceAvailable || reason == .oldDeviceUnavailable {
+                        self.updateAudioInput()
+                    } else {
+                        self.publishAudioInputInfo()
+                    }
+                }
             },
             center.addObserver(forName: .AVCaptureSessionInterruptionEnded, object: session, queue: nil) { [weak self] _ in
                 Task { @MainActor in self?.isSessionInterrupted = false }

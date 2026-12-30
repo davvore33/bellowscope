@@ -111,6 +111,37 @@ enum AudioSamples {
         return sample
     }
 
+    /// Il blocco portato al formato `target`: se l'ingresso cambia in ripresa (cuffie staccate)
+    /// il file non può cambiare frequenza o canali. `nil` se non si riesce a convertire.
+    static func conform(_ sample: CMSampleBuffer, to target: AVAudioFormat) -> CMSampleBuffer? {
+        guard let source = pcm(sample) else { return nil }
+        let format = source.format
+        if format.sampleRate == target.sampleRate, format.channelCount == target.channelCount,
+           format.commonFormat == target.commonFormat, format.isInterleaved == target.isInterleaved {
+            return sample
+        }
+        guard let converter = AVAudioConverter(from: format, to: target) else { return nil }
+        // Con più canali in uscita che in ingresso si ripete l'ultimo, non si lascia muto il resto.
+        converter.channelMap = (0..<Int(target.channelCount)).map { NSNumber(value: min($0, Int(format.channelCount) - 1)) }
+        let ratio = target.sampleRate / format.sampleRate
+        let capacity = AVAudioFrameCount((Double(source.frameLength) * ratio).rounded(.up)) + 64
+        guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return nil }
+        var delivered = false
+        var error: NSError?
+        converter.primeMethod = .none
+        converter.convert(to: output, error: &error) { _, status in
+            guard !delivered else {
+                status.pointee = .endOfStream
+                return nil
+            }
+            delivered = true
+            status.pointee = .haveData
+            return source
+        }
+        guard error == nil, output.frameLength > 0 else { return nil }
+        return self.sample(from: output, at: CMSampleBufferGetPresentationTimeStamp(sample))
+    }
+
     /// I canali da registrare: quelli non esclusi, o tutti se non ne resterebbe nessuno.
     static func selected(count: Int, disabled: Set<Int>) -> [Int] {
         let kept = (0..<count).filter { !disabled.contains($0) }
@@ -213,28 +244,35 @@ struct AudioMeterView: View {
     @ObservedObject var meter: AudioMeter
     let disabled: Set<Int>
     let isMonitoring: Bool
+    /// Il nome dell'ingresso, quando va detto (microfono esterno, o richiesto e assente).
+    var inputNote: String?
 
     private let width: CGFloat = 104
 
     var body: some View {
         if !meter.levels.isEmpty {
-            HStack(spacing: 6) {
-                if isMonitoring {
-                    Text(verbatim: "MON").font(.caption2.weight(.bold)).foregroundStyle(.yellow)
-                }
-                VStack(spacing: 3) {
-                    ForEach(meter.levels.indices, id: \.self) { index in
-                        bar(meter.levels[index], held: index < meter.held.count ? meter.held[index] : ChannelLevel.floor)
-                            .opacity(disabled.contains(index) ? 0.3 : 1)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    if isMonitoring {
+                        Text(verbatim: "MON").font(.caption2.weight(.bold)).foregroundStyle(.yellow)
                     }
+                    VStack(spacing: 3) {
+                        ForEach(meter.levels.indices, id: \.self) { index in
+                            bar(meter.levels[index], held: index < meter.held.count ? meter.held[index] : ChannelLevel.floor)
+                                .opacity(disabled.contains(index) ? 0.3 : 1)
+                        }
+                    }
+                }
+                if let inputNote {
+                    Text(verbatim: inputNote).font(.caption2).foregroundStyle(.yellow).lineLimit(1)
                 }
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(.black.opacity(0.4), in: Capsule())
+            .background(.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 10))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Livello audio")
-            .accessibilityValue("\(Int(meter.levels.map(\.peak).max() ?? ChannelLevel.floor)) dB")
+            .accessibilityValue("\(Int(meter.levels.map(\.peak).max() ?? ChannelLevel.floor)) dB \(inputNote ?? "")")
         }
     }
 

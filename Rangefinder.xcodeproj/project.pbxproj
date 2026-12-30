@@ -60,6 +60,7 @@
 		C8F1D13B07F4C208771A004E /* CameraController+Profiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4014F6E3A8A17E19B87EE16 /* CameraController+Profiles.swift */; };
 		CAEA0AA8DBACFB3B98132C1E /* DialZoomControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */; };
 		CD9427538AD1478092202E1E /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D69ABD3DF63464652D1F1EC4 /* CameraPreviewView.swift */; };
+		D10330863DC1112741757AA0 /* AudioInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 832F24E8D7ADEF49B586B955 /* AudioInput.swift */; };
 		DEB88E1D6160B629094D6C92 /* CameraController+Exposure.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642E796ED562BB5C01F5A159 /* CameraController+Exposure.swift */; };
 		ECFABBB1B91AEF4CA0671AE0 /* ZoomControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */; };
 		EDCA332B5AE45D48DCCED875 /* CameraController+Manual.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C52A8C6ED7DD9E22A0C902B /* CameraController+Manual.swift */; };
@@ -120,6 +121,7 @@
 		6FEF35DF86789C7E389D8E1B /* ManualControlsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualControlsTests.swift; sourceTree = "<group>"; };
 		70EB043E659BD584352636D7 /* LUTLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTLibrary.swift; sourceTree = "<group>"; };
 		7339FCFD7ECCC1B8A304D57D /* RangefinderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = RangefinderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		832F24E8D7ADEF49B586B955 /* AudioInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioInput.swift; sourceTree = "<group>"; };
 		85E740297F575C9FB9EB94FF /* DialZoomController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialZoomController.swift; sourceTree = "<group>"; };
 		8DC7D16AAE57E0585752A599 /* CameraController+Rotation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraController+Rotation.swift"; sourceTree = "<group>"; };
 		8E8D75F3F54733198D507B37 /* RangefinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangefinderApp.swift; sourceTree = "<group>"; };
@@ -158,6 +160,7 @@
 				B37093E4485F79FE09EF80A7 /* ArcRingView.swift */,
 				129C3B4752ABF539854110F8 /* Assets.xcassets */,
 				2034C1095D19C8784247DD0C /* AudioContinuity.swift */,
+				832F24E8D7ADEF49B586B955 /* AudioInput.swift */,
 				3B04EA280A36B8D81B0232C1 /* AudioSupport.swift */,
 				054EDBF454BA1F2EFBE591BC /* CameraController.swift */,
 				1FB7DA6A5BBC8C47414E433F /* CameraController+Audio.swift */,
@@ -347,6 +350,7 @@
 				06264868F9700817DAEBB0F9 /* AboutView.swift in Sources */,
 				FB06E3F8FCA16A082A9BFA79 /* ArcRingView.swift in Sources */,
 				AF577634CE931E231B6BF569 /* AudioContinuity.swift in Sources */,
+				D10330863DC1112741757AA0 /* AudioInput.swift in Sources */,
 				0C17A2C2DA2E06E0233BF508 /* AudioSupport.swift in Sources */,
 				16B2A510E6DE602457721D24 /* CameraController+Audio.swift in Sources */,
 				DEB88E1D6160B629094D6C92 /* CameraController+Exposure.swift in Sources */,
