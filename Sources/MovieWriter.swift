@@ -48,15 +48,14 @@ final class MovieWriter {
         guard writer.canAdd(videoInput) else { throw WriterError.cannotAddInput }
         writer.add(videoInput)
 
-        if let settings = configuration.audioSettings, writer.canApply(outputSettings: settings, forMediaType: .audio) {
+        // Audio atteso ma impostazioni rifiutate: meglio un errore di un filmato muto.
+        if let settings = configuration.audioSettings {
+            guard writer.canApply(outputSettings: settings, forMediaType: .audio) else { throw WriterError.cannotAddInput }
             let input = AVAssetWriterInput(mediaType: .audio, outputSettings: settings)
             input.expectsMediaDataInRealTime = true
-            if writer.canAdd(input) {
-                writer.add(input)
-                audioInput = input
-            } else {
-                audioInput = nil
-            }
+            guard writer.canAdd(input) else { throw WriterError.cannotAddInput }
+            writer.add(input)
+            audioInput = input
         } else {
             audioInput = nil
         }

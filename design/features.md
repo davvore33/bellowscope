@@ -27,12 +27,12 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Video: registrazione di sistema e QuickTake | | ✓ 1.1 |
 | Microfono e musica di altre app | | ✓ 1.1 |
 | Interruzioni (chiamate, background) | | ✓ 1.1 |
-| Nuovo registratore: video e audio | `testPipelineWritesVideoAndAudio` `testGateWaitsForAudioThenGivesUp` `testStopBeforeAnyFrameReportsAnError` | da provare |
+| Nuovo registratore: video e audio | `testPipelineWritesVideoAndAudio` `testGateWaitsForAudioThenGivesUp` `testStopBeforeAnyFrameReportsAnError` `testFramesCapturedBeforeStartAreSkipped` | da provare |
 | Nuovo registratore: 4K, HDR, calore, sincronia | | da provare |
 | Nuovo registratore: ripresa salvata in background o dopo un errore | | da provare |
 | Pausa e ripresa | `testPauseTimelineRemovesThePausedSpan` `testPipelinePauseAndLateFrames` | da provare |
 | Continuità dell'audio | `testAudioContinuityFillsGapsAndTrimsOverlaps` `testAudioGapsDoNotShortenTheTrack` | da provare |
-| Stabilizzazione | `testFramesCapturedBeforeStartAreSkipped` | da provare |
+| Stabilizzazione | | da provare |
 | Spazio libero | `testRemainingMinutes` | da provare |
 | Otturatore a 180° | `testHalfFrameShutter` | da provare |
 | Livelli audio e monitor | `testLevelsPerChannel` `testPeakIsHeldThenReleased` | da provare |

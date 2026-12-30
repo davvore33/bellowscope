@@ -45,6 +45,7 @@ final class RecordingPipeline: NSObject {
     var onLevels: (([ChannelLevel]) -> Void)?
     private static let levelsInterval = 0.066
     private var lastLevels = 0.0
+    private var pendingLevels: [ChannelLevel] = []
     private var disabledChannels: Set<Int> = []
 
     private let queue = DispatchQueue(label: "local.rangefinder.Rangefinder.recording")
@@ -164,7 +165,8 @@ final class RecordingPipeline: NSObject {
     }
 
     /// Solo `queue`.
-    func appendAudio(_ captured: CMSampleBuffer) {
+    func appendAudio(_ delivered: CMSampleBuffer) {
+        let captured = AudioSamples.normalized(delivered)
         publishLevels(captured)
         if let stopTime, CMSampleBufferGetPresentationTimeStamp(captured) >= stopTime { return }
         guard AudioContinuity.end(of: captured) > startClock else { return }
@@ -186,10 +188,12 @@ final class RecordingPipeline: NSObject {
 
     private func publishLevels(_ sample: CMSampleBuffer) {
         guard let onLevels else { return }
+        pendingLevels = ChannelLevel.loudest(pendingLevels, AudioSamples.levels(of: sample))
         let now = CMSampleBufferGetPresentationTimeStamp(sample).seconds
         guard abs(now - lastLevels) >= Self.levelsInterval else { return }
         lastLevels = now
-        onLevels(AudioSamples.levels(of: sample))
+        onLevels(pendingLevels)
+        pendingLevels = []
     }
 
     /// Il campione con l'orario del filmato, al netto delle pause.

@@ -115,11 +115,7 @@ extension CameraController {
     func setUsesNewRecorder(_ enabled: Bool) {
         Task { @MainActor in
             self.usesNewRecorder = enabled
-            self.sessionQueue.async {
-                self.reapplyVideoFormat()
-                // Il monitor vale solo col nuovo registratore.
-                self.updateAudioInput()
-            }
+            self.sessionQueue.async { self.reapplyVideoFormat() }
         }
     }
 
@@ -167,6 +163,11 @@ extension CameraController {
             Task { @MainActor in
                 EventLog.shared.add("Registratore", summary)
                 self.lastRecordingReport = summary
+                // Nulla di scritto e non è solo una ripresa troppo breve: va detto.
+                if let error = result.error, result.report.framesWritten == 0,
+                   (error as? MovieWriter.WriterError) != .noFrames {
+                    self.errorMessage = String(localized: "Impossibile avviare la registrazione.")
+                }
             }
             // Il file è a frammenti: anche dopo un errore quello scritto si può salvare.
             self.movieDidFinish(at: result.url, error: result.error, salvage: result.report.framesWritten > 0)

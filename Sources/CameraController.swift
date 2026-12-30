@@ -584,8 +584,6 @@ final class CameraController: NSObject, ObservableObject {
             self.isAudioSuspended = false
             self.updateAudioInput()
             self.reapplyVideoFormat()
-            // La Live Photo torna disponibile solo ora, con il registratore di sistema.
-            self.updateAudioInput()
         }
     }
 
@@ -909,6 +907,8 @@ final class CameraController: NSObject, ObservableObject {
         applyVideoFormat(resolution: videoResolution, frameRate: videoFrameRate, hdrPreferred: isHDREnabled)
         refreshZoomRange(for: device, position: device.position)
         configureFocusAndWhiteBalance(on: device)
+        // Cambiando registratore cambia anche chi ha diritto al microfono (monitor, Live Photo).
+        updateAudioInput()
     }
 
     func setFocusMode(_ mode: FocusMode) {

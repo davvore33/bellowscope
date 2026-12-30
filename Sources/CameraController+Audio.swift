@@ -34,7 +34,9 @@ extension CameraController {
     /// Stereo e riduzione del vento (iOS 18, solo microfono interno). In Foto restano i default.
     private func configureMicrophone(_ input: AVCaptureDeviceInput) {
         guard #available(iOS 18.0, *) else { return }
-        let stereo = sessionMode == .video && sessionAudioStereo && input.isMultichannelAudioModeSupported(.stereo)
+        // Solo col nuovo registratore: con l'altro l'audio resta come è sempre stato.
+        let stereo = sessionMode == .video && sessionAudioStereo && session.outputs.contains(recorder.videoOutput)
+            && input.isMultichannelAudioModeSupported(.stereo)
         input.multichannelAudioMode = stereo ? .stereo : .none
         if input.isWindNoiseRemovalSupported {
             input.isWindNoiseRemovalEnabled = stereo && sessionWindReduction

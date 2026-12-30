@@ -93,6 +93,72 @@ final class AudioTests: XCTestCase {
         }
     }
 
+    /// 24 bit impacchettati, come da certe interfacce USB: si converte, e la scelta dei canali vale.
+    func testPacked24BitInputIsConvertedAndSelectable() throws {
+        var stream = AudioStreamBasicDescription(
+            mSampleRate: 96000, mFormatID: kAudioFormatLinearPCM,
+            mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
+            mBytesPerPacket: 6, mFramesPerPacket: 1, mBytesPerFrame: 6, mChannelsPerFrame: 2, mBitsPerChannel: 24, mReserved: 0)
+        var format: CMAudioFormatDescription?
+        CMAudioFormatDescriptionCreate(allocator: nil, asbd: &stream, layoutSize: 0, layout: nil, magicCookieSize: 0,
+                                       magicCookie: nil, extensions: nil, formatDescriptionOut: &format)
+        var block: CMBlockBuffer?
+        CMBlockBufferCreateWithMemoryBlock(allocator: nil, memoryBlock: nil, blockLength: 6000, blockAllocator: nil,
+                                           customBlockSource: nil, offsetToData: 0, dataLength: 6000,
+                                           flags: kCMBlockBufferAssureMemoryNowFlag, blockBufferOut: &block)
+        let data = try XCTUnwrap(block)
+        CMBlockBufferFillDataBytes(with: 0x10, blockBuffer: data, offsetIntoDestination: 0, dataLength: 6000)
+        var created: CMSampleBuffer?
+        CMAudioSampleBufferCreateReadyWithPacketDescriptions(
+            allocator: nil, dataBuffer: data, formatDescription: try XCTUnwrap(format), sampleCount: 1000,
+            presentationTimeStamp: .zero, packetDescriptions: nil, sampleBufferOut: &created)
+
+        let converted = AudioSamples.normalized(try XCTUnwrap(created))
+        XCTAssertEqual(AudioSamples.pcm(converted)?.format.commonFormat, .pcmFormatFloat32)
+        XCTAssertEqual(AudioSamples.levels(of: converted).first?.peak ?? 0, -18, accuracy: 1)
+        XCTAssertEqual(AudioSamples.pcm(AudioSamples.keeping([0], of: converted))?.format.channelCount, 1)
+    }
+
+    func testAACStaysWithinWhatTheEncoderAccepts() {
+        XCTAssertEqual(AudioQuality.high.writerSettings(sampleRate: 96000, channels: 2)[AVSampleRateKey] as? Double, 48000)
+        XCTAssertNil(AudioQuality.high.writerSettings(sampleRate: 32000, channels: 1)[AVEncoderBitRateKey])
+        XCTAssertEqual(AudioQuality.pcm.writerSettings(sampleRate: 96000, channels: 2)[AVSampleRateKey] as? Double, 96000)
+    }
+
+    /// Ai campionamenti insoliti il file deve comunque avere l'audio.
+    func testUnusualSampleRatesStillRecordSound() throws {
+        for rate in [32000.0, 96000.0] {
+            for quality in AudioQuality.allCases {
+                let parameters = RecordingPipeline.Parameters.testParameters(expectsAudio: true)
+                let writer = try MovieWriter(configuration: .init(
+                    url: parameters.url, videoSettings: parameters.videoSettings,
+                    audioSettings: quality.writerSettings(sampleRate: rate, channels: 1)), startTime: .zero)
+                defer { try? FileManager.default.removeItem(at: parameters.url) }
+                let format = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: rate, channels: 1, interleaved: true))
+                let frames = AVAudioFrameCount(rate / 10)
+                let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames))
+                buffer.frameLength = frames
+                for index in 0..<10 {
+                    let time = CMTime(value: CMTimeValue(index), timescale: 10)
+                    _ = writer.appendVideo(try Samples.video(at: time.seconds), frameDuration: CMTime(value: 1, timescale: 10))
+                    writer.appendAudio(try XCTUnwrap(AudioSamples.sample(from: buffer, at: time)))
+                    Thread.sleep(forTimeInterval: 0.02)
+                }
+                let finished = expectation(description: "\(rate) \(quality)")
+                writer.finish { XCTAssertNil($0, "\(rate) \(quality)"); finished.fulfill() }
+                wait(for: [finished], timeout: 10)
+                XCTAssertEqual(AVURLAsset(url: parameters.url).tracks(withMediaType: .audio).count, 1)
+            }
+        }
+    }
+
+    func testLoudestKeepsPeaksBetweenUpdates() {
+        let loud = [ChannelLevel(rms: -20, peak: -1)]
+        let quiet = [ChannelLevel(rms: -40, peak: -30)]
+        XCTAssertEqual(ChannelLevel.loudest(loud, quiet), loud)
+        XCTAssertEqual(ChannelLevel.loudest([], quiet), quiet)
+    }
+
     func testProfileSavedWithoutMonitorStillLoads() throws {
         var old = CameraProfile.base
         old.zoom = 2

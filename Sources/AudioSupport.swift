@@ -15,8 +15,11 @@ enum AudioQuality: String, CaseIterable {
 
     /// AAC porta al massimo due canali qui: con più canali si scrive sempre in PCM.
     func writerSettings(sampleRate: Double, channels: Int) -> [String: Any] {
-        var settings: [String: Any] = [AVSampleRateKey: sampleRate, AVNumberOfChannelsKey: channels]
-        if self == .pcm || channels > 2 {
+        let isPCM = self == .pcm || channels > 2
+        // AAC non va oltre 48 kHz: un'interfaccia a 96 kHz si ricampiona.
+        let rate = isPCM ? sampleRate : min(sampleRate, 48000)
+        var settings: [String: Any] = [AVSampleRateKey: rate, AVNumberOfChannelsKey: channels]
+        if isPCM {
             settings[AVFormatIDKey] = kAudioFormatLinearPCM
             settings[AVLinearPCMBitDepthKey] = 16
             settings[AVLinearPCMIsFloatKey] = false
@@ -27,8 +30,9 @@ enum AudioQuality: String, CaseIterable {
             }
         } else {
             settings[AVFormatIDKey] = kAudioFormatMPEG4AAC
-            // Ai campionamenti bassi (auricolari Bluetooth) il bitrate lo sceglie il codificatore.
-            if sampleRate >= 32000 {
+            // Sotto i 44,1 kHz il bitrate lo sceglie il codificatore: un valore troppo alto passa
+            // i controlli e poi fa fallire la scrittura.
+            if rate >= 44100 {
                 settings[AVEncoderBitRateKey] = (self == .high ? 128_000 : 64_000) * channels
             }
         }
@@ -41,6 +45,12 @@ struct ChannelLevel: Equatable {
     static let floor: Float = -60
     var rms: Float
     var peak: Float
+
+    /// Il peggiore dei due insiemi, per non perdere i picchi tra un aggiornamento e l'altro.
+    static func loudest(_ a: [ChannelLevel], _ b: [ChannelLevel]) -> [ChannelLevel] {
+        guard a.count == b.count else { return b }
+        return zip(a, b).map { ChannelLevel(rms: max($0.rms, $1.rms), peak: max($0.peak, $1.peak)) }
+    }
 }
 
 /// Lettura, scelta dei canali e creazione di blocchi audio PCM. Vale per N canali: un'interfaccia
@@ -56,6 +66,25 @@ enum AudioSamples {
         let channels = Int(stream.pointee.mChannelsPerFrame)
         // Oltre due canali `AVAudioFormat` vuole la disposizione.
         return AVAudioFormat(streamDescription: stream, channelLayout: channels > 2 ? discreteLayout(channels: channels) : nil)
+    }
+
+    /// Lo stesso blocco in Float32 o Int16, gli unici formati che il resto sa leggere: un'interfaccia
+    /// può consegnare 24 o 32 bit interi, o big endian.
+    static func normalized(_ sample: CMSampleBuffer) -> CMSampleBuffer {
+        guard let source = pcm(sample) else { return sample }
+        let format = source.format
+        let isBigEndian = format.streamDescription.pointee.mFormatFlags & kAudioFormatFlagIsBigEndian != 0
+        guard isBigEndian || (format.commonFormat != .pcmFormatFloat32 && format.commonFormat != .pcmFormatInt16) else { return sample }
+        let channels = Int(format.channelCount)
+        guard let target = interleavedFormat(.pcmFormatFloat32, sampleRate: format.sampleRate, channels: channels),
+              let converter = AVAudioConverter(from: format, to: target),
+              let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: source.frameLength) else { return sample }
+        do {
+            try converter.convert(to: output, from: source)
+        } catch {
+            return sample
+        }
+        return self.sample(from: output, at: CMSampleBufferGetPresentationTimeStamp(sample)) ?? sample
     }
 
     /// I campioni da `offset` in poi, copiati in un buffer.
@@ -93,7 +122,9 @@ enum AudioSamples {
         guard !disabled.isEmpty, let source = pcm(sample) else { return sample }
         let count = Int(source.format.channelCount)
         let channels = selected(count: count, disabled: disabled)
-        guard channels.count < count, let format = interleaved(like: source.format, channels: channels.count),
+        // Per gli altri formati `AVAudioFormat` solleva un'eccezione: vedi `normalized`.
+        guard channels.count < count, source.format.commonFormat != .otherFormat,
+              let format = interleavedFormat(source.format.commonFormat, sampleRate: source.format.sampleRate, channels: channels.count),
               let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: source.frameLength) else { return sample }
         output.frameLength = source.frameLength
         let frames = Int(source.frameLength)
@@ -111,13 +142,12 @@ enum AudioSamples {
         return self.sample(from: output, at: CMSampleBufferGetPresentationTimeStamp(sample)) ?? sample
     }
 
-    private static func interleaved(like format: AVAudioFormat, channels: Int) -> AVAudioFormat? {
+    private static func interleavedFormat(_ common: AVAudioCommonFormat, sampleRate: Double, channels: Int) -> AVAudioFormat? {
         if channels <= 2 {
-            return AVAudioFormat(commonFormat: format.commonFormat, sampleRate: format.sampleRate,
-                                 channels: AVAudioChannelCount(channels), interleaved: true)
+            return AVAudioFormat(commonFormat: common, sampleRate: sampleRate, channels: AVAudioChannelCount(channels), interleaved: true)
         }
         return discreteLayout(channels: channels).map {
-            AVAudioFormat(commonFormat: format.commonFormat, sampleRate: format.sampleRate, interleaved: true, channelLayout: $0)
+            AVAudioFormat(commonFormat: common, sampleRate: sampleRate, interleaved: true, channelLayout: $0)
         }
     }
 
