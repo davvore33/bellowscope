@@ -319,6 +319,7 @@ final class RecordingPipeline: NSObject {
 extension RecordingPipeline: AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         if output === videoOutput {
+            PerfLog.shared.tick("registratore")
             appendVideo(sampleBuffer)
         } else {
             appendAudio(sampleBuffer)

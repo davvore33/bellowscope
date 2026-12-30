@@ -8,6 +8,7 @@ struct QualitySettingsSheet: View {
     @ObservedObject var location: LocationTagger
     @AppStorage(RingSettings.showZoom) private var showZoomRing = false
     @AppStorage(RingSettings.swapSides) private var swapRingSides = false
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -171,6 +172,21 @@ struct QualitySettingsSheet: View {
                                 ))
                             } footer: {
                                 Text("Segna le zone bruciate. L'analisi dei fotogrammi è ancora lenta e le strisce seguono l'immagine con ritardo.")
+                            }
+                            Section {
+                                Button("Misura le prestazioni") {
+                                    dismiss()
+                                    Task { await camera.runPerformanceMeasure() }
+                                }
+                                .disabled(camera.isRecordingVideo || camera.isMeasuring)
+                                if let report = camera.performanceReport {
+                                    Text(verbatim: report)
+                                        .font(.caption.monospacedDigit())
+                                        .textSelection(.enabled)
+                                    ShareLink(item: report) { Label("Condividi la misura", systemImage: "square.and.arrow.up") }
+                                }
+                            } footer: {
+                                Text("Dura circa un minuto: passa più volte tra Foto e Video e misura il carico. Non toccare il telefono.")
                             }
                             if camera.lastRecordingReport != nil || camera.audioRoute != nil {
                                 Section {

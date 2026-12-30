@@ -48,3 +48,4 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Schermata essenziale in ripresa e pannelli in orizzontale | | da provare |
 | Scelta del microfono in ingresso | `testPreferredInputPicksPhoneOrExternal` `testAudioRouteDescriptionSaysChannelsAndOrientation` | ✓ 2.0 |
 | Cambio di microfono durante la ripresa | `testPipelineSurvivesAChangeOfAudioInput` `testConformerKeepsTheDurationAcrossBlocks` | da provare |
+| Tempi, cicli e istruzioni per funzione (`scripts/perf.py`), e misura sul telefono | `testFrameAnalysis` `testLUT` `testRecorderWhileIdle` `testAudio` `testSpectrum` `testExposureAndZoom` `testPerfLog` | da provare |

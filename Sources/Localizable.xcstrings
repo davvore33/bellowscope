@@ -1776,6 +1776,46 @@
           }
         }
       }
+    },
+    "Misura le prestazioni": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure performance"
+          }
+        }
+      }
+    },
+    "Condividi la misura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share the measurement"
+          }
+        }
+      }
+    },
+    "Dura circa un minuto: passa più volte tra Foto e Video e misura il carico. Non toccare il telefono.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takes about a minute: it switches between Photo and Video several times and measures the load. Do not touch the phone."
+          }
+        }
+      }
+    },
+    "Misura in corso: non toccare": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measuring: do not touch"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

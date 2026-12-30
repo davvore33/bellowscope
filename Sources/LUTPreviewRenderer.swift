@@ -50,6 +50,7 @@ final class LUTPreviewRenderer: NSObject {
 
 extension LUTPreviewRenderer: AVCaptureVideoDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        PerfLog.shared.tick("lut")
         guard isActive, let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         let image = CIImage(cvPixelBuffer: pixelBuffer)
         lock.lock()

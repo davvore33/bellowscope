@@ -37,6 +37,7 @@ final class FrameAnalyzer: NSObject {
 
 extension FrameAnalyzer: AVCaptureVideoDataOutputSampleBufferDelegate {
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        PerfLog.shared.tick("analisi")
         guard isHistogramEnabled || isZebraEnabled else { return }
         frameCounter += 1
         guard frameCounter % (frameSkip + 1) == 0 else { return }
@@ -44,7 +45,8 @@ extension FrameAnalyzer: AVCaptureVideoDataOutputSampleBufferDelegate {
         analyze(pixelBuffer)
     }
 
-    private func analyze(_ pixelBuffer: CVPixelBuffer) {
+    /// Non `private` per i test di prestazioni.
+    func analyze(_ pixelBuffer: CVPixelBuffer) {
         CVPixelBufferLockBaseAddress(pixelBuffer, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, .readOnly) }
         guard let base = CVPixelBufferGetBaseAddress(pixelBuffer) else { return }

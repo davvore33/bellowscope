@@ -97,6 +97,9 @@ final class CameraController: NSObject, ObservableObject {
     @Published var isRecordingVideo = false
     /// Le misure dell'ultima ripresa, mostrate in Sperimentale.
     @Published var lastRecordingReport: String?
+    /// L'ultima misura delle prestazioni, da Sperimentale.
+    @Published var performanceReport: String?
+    @Published var isMeasuring = false
     /// Vero quando in sessione c'è il nuovo registratore, l'unico che sa mettere in pausa.
     @Published var canPauseRecording = false
     @Published var isRecordingPaused = false
@@ -621,8 +624,8 @@ final class CameraController: NSObject, ObservableObject {
             self.sessionMode = newMode
             // Cambiando modo si riprova: il microfono ceduto torna disponibile.
             self.isAudioSuspended = false
-            self.updateAudioInput()
-            self.reapplyVideoFormat()
+            PerfLog.shared.measure("microfono") { self.updateAudioInput() }
+            PerfLog.shared.measure("formato e uscite") { self.reapplyVideoFormat() }
         }
     }
 
@@ -878,7 +881,7 @@ final class CameraController: NSObject, ObservableObject {
         // Cambiare `activeFormat` riporta l'esposizione ai default.
         defer { applyExposure() }
         guard let device = device else { return }
-        updateRecordingOutputs()
+        PerfLog.shared.measure("uscite di registrazione") { updateRecordingOutputs() }
         // La LUT si imprime solo in SDR a 8 bit: si sceglie un formato adatto.
         let burning = burnsLUT
         let hdrPreferred = hdrPreferred && !burning

@@ -153,6 +153,18 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
 
+            if camera.isMeasuring {
+                Text("Misura in corso: non toccare")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.yellow)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.black.opacity(0.75), in: Capsule())
+                    // I tocchi falserebbero la misura.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
+            }
+
             Color.white
                 .opacity(flashOpacity)
                 .ignoresSafeArea()
