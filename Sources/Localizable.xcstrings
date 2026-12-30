@@ -1357,26 +1357,6 @@
         }
       }
     },
-    "Nuovo registratore video": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New video recorder"
-          }
-        }
-      }
-    },
-    "In prova: registra in un modo diverso, per poter aggiungere pausa, canali audio e LUT nel video. Dopo una ripresa qui compaiono le misure. Con ProRes e Apple Log resta il registratore di sistema.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experimental: records in a different way, to make room for pause, audio channels and LUTs in video. Measurements appear here after a take. ProRes and Apple Log keep using the system recorder."
-          }
-        }
-      }
-    },
     "%lld fotogrammi, %lld persi": {
       "localizations": {
         "en": {
@@ -1627,32 +1607,12 @@
         }
       }
     },
-    "Richiede il Nuovo registratore video, in Sperimentale.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Requires the new video recorder, under Experimental."
-          }
-        }
-      }
-    },
     "LUT nel video": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Burn LUT into video"
-          }
-        }
-      }
-    },
-    "Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q. La LUT nel video richiede il Nuovo registratore e registra in SDR.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only options this iPhone supports at the chosen resolution and frame rate are shown. ProRes and Apple Log require a Pro model. HDR 10-bit also depends on HDR in the Q menu. Burning the LUT into video requires the new recorder and records in SDR."
           }
         }
       }
@@ -1783,6 +1743,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "No external microphone: using the iPhone"
+          }
+        }
+      }
+    },
+    "Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q. La LUT nel video registra in SDR e non è disponibile con ProRes e Apple Log.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only options this iPhone supports at the chosen resolution and frame rate are shown. ProRes and Apple Log require a Pro model. HDR 10-bit also depends on HDR in the Q menu. LUT in video records in SDR and is not available with ProRes or Apple Log."
+          }
+        }
+      }
+    },
+    "Disponibile in Video, non con ProRes o Apple Log.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available in Video, not with ProRes or Apple Log."
+          }
+        }
+      }
+    },
+    "Misure dell'ultima ripresa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last take measurements"
           }
         }
       }

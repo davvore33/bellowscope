@@ -9,7 +9,7 @@ extension CameraController {
 
     /// ProRes e Apple Log restano sul registratore di sistema finché non si possono provare.
     private var wantsNewRecorder: Bool {
-        usesNewRecorder && sessionMode == .video && videoCodec != .proRes && videoColorSpace != .appleLog
+        sessionMode == .video && videoCodec != .proRes && videoColorSpace != .appleLog
     }
 
     /// Solo `sessionQueue`: il prossimo video avrà la LUT dentro.
@@ -127,13 +127,6 @@ extension CameraController {
         }
         let codecs = recorder.videoOutput.availableVideoCodecTypesForAssetWriter(writingTo: .mov)
         return codecs + systemMovieCodecs.filter { $0 == .proRes422 && !codecs.contains($0) }
-    }
-
-    func setUsesNewRecorder(_ enabled: Bool) {
-        Task { @MainActor in
-            self.usesNewRecorder = enabled
-            self.sessionQueue.async { self.reapplyVideoFormat() }
-        }
     }
 
     /// Solo `sessionQueue`, con le uscite nuove in sessione e il microfono già collegato.

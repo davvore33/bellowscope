@@ -2,7 +2,7 @@
 
 Cosa fa l'app, quale test automatico lo controlla e se è stato provato sull'iPhone. `scripts/coverage.py` controlla che i test citati esistano e conta le funzioni scoperte.
 
-Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bug corretto aggiunge il suo test. Nella colonna "Telefono": `✓ 1.1` = provata nella build 11, `✓ 2.0` = provata nella build 12, `da provare` altrimenti.
+Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bug corretto aggiunge il suo test. Nella colonna "Telefono": `✓ 1.1` = provata nella build 11, `✓ 2.0` = provata nella build 12 o successive, `da provare` altrimenti.
 
 | Funzione | Test automatici | Telefono |
 |---|---|---|
@@ -27,7 +27,7 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Video: registrazione di sistema e QuickTake | | ✓ 1.1 |
 | Microfono e musica di altre app | | ✓ 1.1 |
 | Interruzioni (chiamate, background) | | ✓ 1.1 |
-| Nuovo registratore: video e audio | `testPipelineWritesVideoAndAudio` `testGateWaitsForAudioThenGivesUp` `testStopBeforeAnyFrameReportsAnError` `testFramesCapturedBeforeStartAreSkipped` | da provare |
+| Nuovo registratore: video e audio | `testPipelineWritesVideoAndAudio` `testGateWaitsForAudioThenGivesUp` `testStopBeforeAnyFrameReportsAnError` `testFramesCapturedBeforeStartAreSkipped` | ✓ 2.0 |
 | Nuovo registratore: 4K, HDR, calore, sincronia | | da provare |
 | Nuovo registratore: ripresa salvata in background o dopo un errore | | da provare |
 | Pausa e ripresa | `testPauseTimelineRemovesThePausedSpan` `testPipelinePauseAndLateFrames` | da provare |
@@ -46,5 +46,5 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Istogramma e spettro ai lati | `testValuesRunBottomToTopAndGrowFromTheirEdge` `testClippingIsReportedAtEitherEnd` `testHistogramScopeDraws` `testSpectrumScopeDrawsOnlyWithATrace` `testTraceRisesAtOnceAndFallsSlowly` | da provare |
 | Salto allo zoom toccando la ghiera | `testTappingARingLabelPicksThatStop` | da provare |
 | Schermata essenziale in ripresa e pannelli in orizzontale | | da provare |
-| Scelta del microfono in ingresso | `testPreferredInputPicksPhoneOrExternal` `testAudioRouteDescriptionSaysChannelsAndOrientation` | da provare |
+| Scelta del microfono in ingresso | `testPreferredInputPicksPhoneOrExternal` `testAudioRouteDescriptionSaysChannelsAndOrientation` | ✓ 2.0 |
 | Cambio di microfono durante la ripresa | `testPipelineSurvivesAChangeOfAudioInput` `testConformerKeepsTheDurationAcrossBlocks` | da provare |

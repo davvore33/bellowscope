@@ -110,7 +110,7 @@ struct QualitySettingsSheet: View {
                     } header: {
                         Text("Video")
                     } footer: {
-                        Text("Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q. La LUT nel video richiede il Nuovo registratore e registra in SDR.")
+                        Text("Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q. La LUT nel video registra in SDR e non è disponibile con ProRes e Apple Log.")
                     }
                 }
 
@@ -172,24 +172,21 @@ struct QualitySettingsSheet: View {
                             } footer: {
                                 Text("Segna le zone bruciate. L'analisi dei fotogrammi è ancora lenta e le strisce seguono l'immagine con ritardo.")
                             }
-                            Section {
-                                Toggle("Nuovo registratore video", isOn: Binding(
-                                    get: { camera.usesNewRecorder },
-                                    set: { camera.setUsesNewRecorder($0) }
-                                ))
-                                .disabled(camera.isRecordingVideo)
-                                if let report = camera.lastRecordingReport {
-                                    Text(verbatim: report)
-                                        .font(.footnote.monospacedDigit())
-                                        .textSelection(.enabled)
+                            if camera.lastRecordingReport != nil || camera.audioRoute != nil {
+                                Section {
+                                    if let report = camera.lastRecordingReport {
+                                        Text(verbatim: report)
+                                            .font(.footnote.monospacedDigit())
+                                            .textSelection(.enabled)
+                                    }
+                                    if let route = camera.audioRoute {
+                                        Text("Ultimo ingresso audio: \(route)")
+                                            .font(.footnote)
+                                            .textSelection(.enabled)
+                                    }
+                                } header: {
+                                    Text("Misure dell'ultima ripresa")
                                 }
-                                if let route = camera.audioRoute {
-                                    Text("Ultimo ingresso audio: \(route)")
-                                        .font(.footnote)
-                                        .textSelection(.enabled)
-                                }
-                            } footer: {
-                                Text("In prova: registra in un modo diverso, per poter aggiungere pausa, canali audio e LUT nel video. Dopo una ripresa qui compaiono le misure. Con ProRes e Apple Log resta il registratore di sistema.")
                             }
                         }
                         .navigationTitle("Sperimentale")
@@ -267,7 +264,7 @@ struct QualitySettingsSheet: View {
             if camera.canPauseRecording {
                 Text("Col monitor acceso la musica di altre app si ferma. I canali compaiono quando il microfono è collegato.")
             } else {
-                Text("Richiede il Nuovo registratore video, in Sperimentale.")
+                Text("Disponibile in Video, non con ProRes o Apple Log.")
             }
         }
         .disabled(!camera.canPauseRecording || camera.isRecordingVideo)

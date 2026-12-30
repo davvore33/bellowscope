@@ -95,10 +95,7 @@ final class CameraController: NSObject, ObservableObject {
     @Published var timerSeconds = 0
     @Published var countdownRemaining: Int?
     @Published var isRecordingVideo = false
-    /// Sperimentale: registra con il nuovo registratore (`RecordingPipeline`).
-    @Published var usesNewRecorder = false {
-        didSet { UserDefaults.standard.set(usesNewRecorder, forKey: DefaultsKey.newRecorder.rawValue) }
-    }
+    /// Le misure dell'ultima ripresa, mostrate in Sperimentale.
     @Published var lastRecordingReport: String?
     /// Vero quando in sessione c'è il nuovo registratore, l'unico che sa mettere in pausa.
     @Published var canPauseRecording = false
@@ -302,7 +299,7 @@ final class CameraController: NSObject, ObservableObject {
 
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate
-        case photoColorSpace, videoColorSpace, videoCodec, newRecorder, videoStabilization
+        case photoColorSpace, videoColorSpace, videoCodec, videoStabilization
         case audioQuality, audioStereo, windReduction, disabledAudioChannels, burnLUT, lockLens, audioInput
     }
 
@@ -450,7 +447,6 @@ final class CameraController: NSObject, ObservableObject {
     /// `configureSession` già dà ai valori di default `= .p1080` ecc. qui sopra.
     private func loadPersistedSettings() {
         let d = UserDefaults.standard
-        usesNewRecorder = d.bool(forKey: DefaultsKey.newRecorder.rawValue)
         burnLUTInVideo = d.bool(forKey: DefaultsKey.burnLUT.rawValue)
         lockLensWhileRecording = d.bool(forKey: DefaultsKey.lockLens.rawValue)
         if let raw = d.string(forKey: DefaultsKey.audioInput.rawValue), let value = AudioInputPreference(rawValue: raw) {
