@@ -1,49 +1,253 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bellowscope — Pro camera for iPhone with real LUTs</title>
-<meta name="description" content="Manual controls, live .cube LUTs and set tools for iPhone. Free, no ads, no tracking.">
-<meta property="og:title" content="Bellowscope">
-<meta property="og:description" content="Manual controls, live .cube LUTs and set tools for iPhone.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellowscope — Free iPhone camera with live .cube LUTs</title>
+<meta name="description" content="Free iPhone camera that shows your own .cube LUTs live, with histogram, zebras and level. No ads, no account. Coming soon to the App Store. Anche in italiano.">
+<meta name="theme-color" content="#0e0e10">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://davvore33.github.io/bellowscope/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://davvore33.github.io/bellowscope/">
+<meta property="og:title" content="Bellowscope — see your look before you shoot">
+<meta property="og:description" content="A free iPhone camera with your own .cube LUTs live in the viewfinder. Coming soon to the App Store.">
 <meta property="og:image" content="https://davvore33.github.io/bellowscope/img/icon.png">
 <link rel="icon" href="img/icon.png">
-<script>document.documentElement.dataset.lang=(navigator.language||"en").startsWith("it")?"it":"en"</script>
 <style>
-:root{--bg:#121214;--panel:#1b1b1e;--line:#2a2a2e;--yellow:#ffcc00;--text:#e8e8ea;--muted:#9a9a9e}
+:root{--bg:#0e0e10;--panel:#19191c;--line:#303036;--y:#ffcc00;--text:#f3f2ee;--muted:#b4b3ae;--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-html[data-lang="it"] [lang="en"],html[data-lang="en"] [lang="it"]{display:none}
-a{color:var(--yellow)}
-.switch{position:absolute;top:14px;right:16px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 14px;font:inherit;font-size:.85rem;cursor:pointer}
-.hero,.feature,main>section,footer{max-width:960px;margin:0 auto;padding:40px 24px}
-.hero,.feature{display:flex;align-items:center;gap:48px}
-.hero>div,.feature>div{flex:1}
-figure{margin:0;width:280px;flex:none}
-figure img{width:100%;height:auto;display:block;border-radius:36px;border:6px solid var(--line)}
-.icon{border-radius:22px;display:block}
-h1{color:var(--yellow);font-size:2.8rem;margin:16px 0 4px;line-height:1.1}
-h2{font-size:1.6rem;line-height:1.25;margin:0 0 12px}
-h3{color:var(--yellow);font-size:1.05rem;margin:0 0 6px}
-h3 small{color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:.7rem;vertical-align:middle}
-.tagline{font-size:1.35rem;line-height:1.35}
-.soon{color:var(--yellow);font-weight:600}
-.btn{display:inline-block;background:var(--yellow);color:var(--bg);text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;margin:4px 4px 4px 0;border:1px solid var(--yellow)}
-.btn.ghost{background:none;color:var(--yellow)}
-.feature:nth-of-type(even){flex-direction:row-reverse}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--panel);border-radius:16px;padding:18px}
-.card p{margin:0;color:var(--muted);font-size:.95rem}
-.box{text-align:center}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:var(--y)}
+a:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+img{max-width:100%;height:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
+#l-en:checked~.page [lang=it],#l-it:checked~.page [lang=en]{display:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none}
+.brand img{border-radius:9px}
+.langs{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.langs label{cursor:pointer;padding:4px 14px;border-radius:999px;font-size:.85rem;font-weight:600;color:var(--muted)}
+#l-en:checked~.page label[for=l-en],#l-it:checked~.page label[for=l-it]{background:var(--text);color:#111}
+#l-en:focus-visible~.page label[for=l-en],#l-it:focus-visible~.page label[for=l-it]{outline:2px solid var(--y)}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+h1{font-size:clamp(2.5rem,6.4vw,4.4rem);line-height:1.04;margin:14px 0 20px}
+h2{font-size:clamp(1.85rem,4vw,2.7rem);line-height:1.12;margin:0 0 16px}
+h3{font-size:1.02rem;margin:0 0 6px}
+.eyebrow{color:var(--y);text-transform:uppercase;letter-spacing:.14em;font-size:.76rem;font-weight:700;margin:0}
+.lead{font-size:clamp(1.08rem,2vw,1.28rem);color:var(--muted);margin:0 0 24px;max-width:34em}
+.muted{color:var(--muted)}
 .note{color:var(--muted);font-size:.85rem}
-code{font-size:.9em}
-footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.85rem}
-@media (max-width:720px){.hero,.feature,.feature:nth-of-type(even){flex-direction:column;gap:24px}.hero,.hero>div{text-align:center}.icon{margin:0 auto}}
-</style>
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:56px;padding-bottom:72px}
+.hero-wrap{background:radial-gradient(60% 55% at 78% 38%,rgba(255,170,0,.17),transparent 70%)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 22px}
+.btn{display:inline-block;border-radius:999px;padding:12px 22px;font-weight:700;border:1px solid var(--y);color:var(--y);text-decoration:none}
+.btn:hover{background:rgba(255,204,0,.12)}
+.btn.solid{background:var(--y);color:#141414}
+.btn.solid:hover{background:#ffdb4d}
+.soon{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 16px}
+.soon::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--y);box-shadow:0 0 0 4px rgba(255,204,0,.2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;padding:0;margin:0;font-size:.9rem;color:var(--muted)}
+.chips li::before{content:"✓ ";color:var(--y)}
+.phone{margin:0;border:7px solid #2b2b30;border-radius:44px;overflow:hidden;background:#000;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.phone img{display:block;width:100%}
+.duo{position:relative;display:flex;justify-content:center;align-items:flex-start;margin:0 auto;width:100%;max-width:470px}
+.duo .phone{width:58%;flex:none}
+.duo .phone+.phone{width:50%;margin:56px 0 0 -10%;position:relative}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
+.stage{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--panel);aspect-ratio:760/632}
+.stage figure{margin:0;display:none}
+.stage img{display:block;width:100%}
+.looks{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.looks label{cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.88rem;font-weight:600}
+.steps{padding:0;list-style:none;counter-reset:s;margin:24px 0}
+.steps li{counter-increment:s;position:relative;padding-left:44px;margin-bottom:14px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;border:1px solid var(--y);color:var(--y);display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.histo{display:block;width:100%;max-width:396px;border-radius:14px;margin-top:22px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;list-style:none;padding:0;margin:0}
+.cards.three{grid-template-columns:repeat(3,1fr);margin-top:28px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card p{margin:0;color:var(--muted);font-size:.93rem}
+.next{background:linear-gradient(180deg,#17150c,var(--bg));border-top-color:#5c4c0c}
+.badge{display:inline-block;border:1px dashed var(--y);color:var(--y);border-radius:8px;padding:4px 10px;font-weight:700;font-size:.8rem;margin-bottom:14px;text-transform:uppercase;letter-spacing:.08em}
+.next ul.ticks{padding-left:20px}
+.next li{margin-bottom:8px}
+.next li::marker{color:var(--y)}
+.teaser{margin:20px 0 0;font-size:.92rem}
+.audio{margin-top:56px}
+.big{font-family:var(--serif);font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:0 0 10px}
+.next h3:not(.big){margin-bottom:8px}
+.center{text-align:center;max-width:720px;margin:0 auto}
+.center .cta,.center .chips{justify-content:center}
+.faq{max-width:720px;margin:0 auto}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;text-align:center;color:var(--muted);font-size:.88rem}
+@media(max-width:860px){
+.hero,.split{grid-template-columns:minmax(0,1fr);gap:40px}
+.hero{padding-top:36px;text-align:center}
+.hero .lead{margin-left:auto;margin-right:auto}
+.hero .cta,.hero .chips,.soon{justify-content:center}
+.cards.three{grid-template-columns:repeat(2,1fr)}
+section{padding:56px 0}
+}
+@media(max-width:520px){.cards,.cards.three{grid-template-columns:minmax(0,1fr)}.wrap{padding-left:18px;padding-right:18px}.cta>*{width:100%;text-align:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:no-preference){.stage figure{animation:fade .35s ease}@keyframes fade{from{opacity:.3}}}
+#k-original:checked~.stage .f-original{display:block}#k-original:checked~.looks label[for=k-original]{background:var(--y);color:#141414;border-color:var(--y)}#k-original:focus-visible~.looks label[for=k-original]{outline:2px solid #fff;outline-offset:2px}#k-teal:checked~.stage .f-teal{display:block}#k-teal:checked~.looks label[for=k-teal]{background:var(--y);color:#141414;border-color:var(--y)}#k-teal:focus-visible~.looks label[for=k-teal]{outline:2px solid #fff;outline-offset:2px}#k-warm:checked~.stage .f-warm{display:block}#k-warm:checked~.looks label[for=k-warm]{background:var(--y);color:#141414;border-color:var(--y)}#k-warm:focus-visible~.looks label[for=k-warm]{outline:2px solid #fff;outline-offset:2px}#k-cool:checked~.stage .f-cool{display:block}#k-cool:checked~.looks label[for=k-cool]{background:var(--y);color:#141414;border-color:var(--y)}#k-cool:focus-visible~.looks label[for=k-cool]{outline:2px solid #fff;outline-offset:2px}#k-mono:checked~.stage .f-mono{display:block}#k-mono:checked~.looks label[for=k-mono]{background:var(--y);color:#141414;border-color:var(--y)}#k-mono:focus-visible~.looks label[for=k-mono]{outline:2px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
-<button class="switch" type="button" onclick="var r=document.documentElement;r.dataset.lang=r.dataset.lang==='it'?'en':'it'"><span lang="it">English</span><span lang="en">Italiano</span></button>
-<header class="hero"><div><img class="icon" src="img/icon.png" width="96" height="96" alt=""><h1>Bellowscope</h1><p class="tagline" lang="it">La fotocamera per iPhone che si usa come una fotocamera.</p><p class="tagline" lang="en">The iPhone camera that handles like a camera.</p><p lang="it">Controlli manuali, le tue LUT in tempo reale e gli strumenti da set. Gratis, senza pubblicità, senza account.</p><p lang="en">Manual controls, your own LUTs live, and real set tools. Free, no ads, no account.</p><p class="soon"><span lang="it">In arrivo su App Store</span><span lang="en">Coming soon to the App Store</span></p><p><a class="btn" href="https://buymeacoffee.com/davvore33">☕ <span lang="it">Offrimi un caffè</span><span lang="en">Buy me a coffee</span></a> <a class="btn ghost" href="https://github.com/davvore33/bellowscope">GitHub</a></p></div><figure><img lang="it" src="img/main-it.jpg" width="603" height="1311" alt="Schermata di scatto con LUT attiva"><img lang="en" src="img/main-en.jpg" width="603" height="1311" alt="Shooting screen with a LUT applied"></figure></header><main><section class="feature"><figure><img lang="it" src="img/m-it.jpg" width="603" height="1311" alt="Pannello di esposizione manuale"><img lang="en" src="img/m-en.jpg" width="603" height="1311" alt="Manual exposure panel"></figure><div><h2><span lang="it">Decidi tu l’esposizione</span><span lang="en">You decide the exposure</span></h2><p lang="it">Fuoco, esposizione e bilanciamento del bianco stanno sopra lo scatto, a portata di pollice, con il valore sempre scritto.</p><p lang="en">Focus, exposure and white balance sit above the shutter, under your thumb, always showing their value.</p><ul><li><span lang="it">P, S (ISO automatici) e M</span><span lang="en">P, S (auto ISO) and M</span></li><li><span lang="it">Esposimetro in M</span><span lang="en">Meter readout in M</span></li><li><span lang="it">Tempi lunghi con anteprima reattiva</span><span lang="en">Long shutter speeds with a responsive preview</span></li></ul><p class="note" lang="it">Dalla versione 1.1.</p><p class="note" lang="en">From version 1.1.</p></div></section><section class="feature"><figure><img lang="it" src="img/q-it.jpg" width="603" height="1311" alt="Menu rapido Q"><img lang="en" src="img/q-en.jpg" width="603" height="1311" alt="Q quick menu"></figure><div><h2><span lang="it">Tutto il resto in un tocco</span><span lang="en">Everything else, one tap away</span></h2><p lang="it">Il menu <b>Q</b>, come sulle fotocamere: riquadri a posizione fissa con nome e stato. Il mirino resta libero.</p><p lang="en">The <b>Q</b> menu, as on real cameras: tiles that never move, each with its name and state. The viewfinder stays clear.</p><ul><li><span lang="it">Area AF, misurazione, autoscatto</span><span lang="en">AF area, metering, self-timer</span></li><li><span lang="it">Formato, HDR, Live Photo</span><span lang="en">Format, HDR, Live Photo</span></li><li><span lang="it">LUT, griglia, livella, istogramma</span><span lang="en">LUT, grid, level, histogram</span></li></ul><p class="note" lang="it">Dalla versione 1.1.</p><p class="note" lang="en">From version 1.1.</p></div></section><section><h2><span lang="it">Cosa c’è dentro</span><span lang="en">What is inside</span></h2><div class="grid"><div class="card"><h3><span lang="it">LUT vere</span><span lang="en">Real LUTs</span></h3><p lang="it">Importa i tuoi file <code>.cube</code>, gli stessi di DaVinci Resolve. Li vedi sul mirino e restano incorporati nelle foto; i video si salvano a colori nativi.</p><p lang="en">Import your own <code>.cube</code> files, the same ones DaVinci Resolve uses. See them live and bake them into photos; video is saved with native color.</p></div><div class="card"><h3><span lang="it">Esposizione manuale</span><span lang="en">Manual exposure</span> <small>1.1</small></h3><p lang="it">Modi P, S e M con tempo, ISO ed esposimetro. Compensazione EV e blocco AE.</p><p lang="en">P, S and M modes with shutter, ISO and a meter. EV compensation and AE lock.</p></div><div class="card"><h3><span lang="it">Fuoco come vuoi</span><span lang="en">Focus your way</span> <small>1.1</small></h3><p lang="it">AF-C, AF-S e fuoco manuale con ghiera. Area ampia o zona trascinabile.</p><p lang="en">AF-C, AF-S and manual focus with a dial. Wide area or a draggable zone.</p></div><div class="card"><h3><span lang="it">Misurazione a zona</span><span lang="en">Zone metering</span> <small>1.1</small></h3><p lang="it">Esponi su tutta la scena o solo dove sposti il riquadro.</p><p lang="en">Meter the whole scene, or only where you drag the box.</p></div><div class="card"><h3><span lang="it">Strumenti da set</span><span lang="en">Set tools</span></h3><p lang="it">Istogramma RGB, livella, griglia dei terzi. Zebrature sperimentali.</p><p lang="en">RGB histogram, level, rule-of-thirds grid. Experimental zebras.</p></div><div class="card"><h3><span lang="it">Foto e video</span><span lang="en">Photo and video</span></h3><p lang="it">JPEG, HEIF e RAW (se il dispositivo lo supporta). Video fino a 4K, 24/25/30/60 fps. Zoom continuo da 0,5×.</p><p lang="en">JPEG, HEIF and RAW (where the device supports it). Video up to 4K, 24/25/30/60 fps. Continuous zoom from 0.5×.</p></div><div class="card"><h3><span lang="it">GPS, se lo vuoi</span><span lang="en">GPS, if you want it</span> <small>1.1</small></h3><p lang="it">La posizione in foto e video è spenta finché non la accendi.</p><p lang="en">Location in photos and video stays off until you turn it on.</p></div><div class="card"><h3><span lang="it">Accessorio esterno</span><span lang="en">External accessory</span></h3><p lang="it">Opzionale: ghiera Bluetooth per lo zoom e tasto di scatto.</p><p lang="en">Optional: a Bluetooth zoom dial and shutter button.</p></div></div></section><section class="box"><h2><span lang="it">I tuoi scatti restano tuoi</span><span lang="en">Your shots stay yours</span></h2><p lang="it">Nessun server, nessun tracciamento, nessuna analisi di terze parti. L’app funziona offline. Il codice è open source con licenza MIT.</p><p lang="en">No server, no tracking, no third-party analytics. The app works offline. The code is open source under the MIT license.</p><p><a href="privacy.html">Privacy</a> · <a href="support.html"><span lang="it">Supporto</span><span lang="en">Support</span></a> · <a href="https://github.com/davvore33/bellowscope"><span lang="it">Codice sorgente</span><span lang="en">Source code</span></a></p></section><section class="box"><h2><span lang="it">Ti piace?</span><span lang="en">Enjoying it?</span></h2><p lang="it">Bellowscope è gratuita e senza acquisti in-app. Se vuoi sostenere lo sviluppo, puoi offrirmi un caffè.</p><p lang="en">Bellowscope is free with no in-app purchases. If you want to support development, you can buy me a coffee.</p><p><a class="btn" href="https://buymeacoffee.com/davvore33">☕ Buy me a coffee</a></p></section></main><footer><span lang="it">Sviluppata da</span><span lang="en">Made by</span> <a href="https://mtriggiani.me">Matteo Triggiani</a> · <span lang="it">Schermate dal simulatore con una scena dimostrativa.</span><span lang="en">Screenshots from the simulator with a demo scene.</span></footer>
+<input class="sr" type="radio" name="lang" id="l-en" checked aria-label="English">
+<input class="sr" type="radio" name="lang" id="l-it" aria-label="Italiano">
+<div class="page">
+<div class="hero-wrap">
+<header class="wrap bar"><a class="brand" href="#top"><img src="img/icon.png" width="36" height="36" alt="">Bellowscope</a><div class="langs"><label for="l-en">EN</label><label for="l-it">IT</label></div></header>
+<div class="wrap hero" id="top">
+<div>
+<p class="eyebrow" lang="en">A free camera for iPhone</p><p class="eyebrow" lang="it">Una fotocamera gratuita per iPhone</p>
+<h1 lang="en">See your look before you shoot.</h1><h1 lang="it">Il tuo colore, già nel mirino.</h1>
+<p class="lead" lang="en">Load your own .cube LUTs and watch them live in the viewfinder. The look is saved into your photos, with a histogram, zebras and a level to help you nail the frame.</p><p class="lead" lang="it">Carica le tue LUT .cube e guardale dal vivo mentre inquadri. Il look finisce direttamente nella foto, con istogramma, zebrature e livella per non sbagliare lo scatto.</p>
+<p class="soon"><span lang="en">Coming soon to the App Store</span><span lang="it">Presto su App Store</span></p>
+<div class="cta"><a class="btn solid" href="#luts"><span lang="en">See what it does</span><span lang="it">Scopri cosa fa</span></a><a class="btn" href="https://github.com/davvore33/bellowscope"><span lang="en">Follow on GitHub</span><span lang="it">Seguila su GitHub</span></a></div>
+<ul class="chips"><li lang="en">Free</li><li lang="it">Gratis</li><li lang="en">No ads</li><li lang="it">Niente pubblicità</li><li lang="en">No account</li><li lang="it">Niente account</li><li lang="en">Works offline</li><li lang="it">Funziona offline</li></ul>
+<p class="teaser"><a href="#v2"><span lang="en">Next, in 2.0: manual controls and audio tools for video →</span><span lang="it">Poi, con la 2.0: controlli manuali e strumenti audio per il video →</span></a></p>
+</div>
+<div class="duo">
+<div class="phone"><img lang="en" src="img/shot-video.webp" width="590" height="1279" alt="Bellowscope recording video, with the RGB histogram and zoom buttons on screen"><img lang="it" src="img/shot-video.webp" width="590" height="1279" alt="Bellowscope mentre registra un video, con istogramma RGB e pulsanti di zoom"></div>
+<div class="phone"><img lang="en" src="img/shot-luts.webp" width="590" height="1279" alt="List of imported LUTs with Teal and Orange selected"><img lang="it" src="img/shot-luts.webp" width="590" height="1279" alt="Elenco delle LUT importate, con Teal and Orange selezionata"></div>
+</div>
+</div>
+</div>
+<main>
+<section aria-labelledby="luts"><div class="wrap split">
+<div>
+<p class="eyebrow" lang="en">Your LUTs, live</p><p class="eyebrow" lang="it">Le tue LUT, dal vivo</p>
+<h2 id="luts"><span lang="en">Stop guessing how the grade will look.</span><span lang="it">Smetti di immaginare come verrà in post.</span></h2>
+<p class="lead" lang="en">Bring the color you already love and compose with it in front of your eyes. Not a preset pack chosen by someone else: your files, your taste.</p><p class="lead" lang="it">Porta con te il colore che ami e componi avendolo davanti agli occhi. Non i filtri scelti da qualcun altro: i tuoi file, il tuo gusto.</p>
+<ol class="steps">
+<li lang="en">Import any 3D LUT in .cube format.</li><li lang="it">Importa una LUT 3D in formato .cube.</li>
+<li lang="en">Pick it and see it live on the viewfinder.</li><li lang="it">Selezionala e guardala dal vivo nel mirino.</li>
+<li lang="en">Shoot: it is baked into your JPEG or HEIF photo.</li><li lang="it">Scatta: resta impressa nella foto JPEG o HEIF.</li>
+</ol>
+<p class="note" lang="en">Video and RAW files are saved ungraded, ready for your own post-production. LUTs are not included: bring yours.</p><p class="note" lang="it">Video e file RAW si salvano senza LUT, pronti per la tua post-produzione. Le LUT non sono incluse: usi le tue.</p>
+</div>
+<div role="group" aria-label="LUT demo">
+<input class="sr look" type="radio" name="look" id="k-original" checked><input class="sr look" type="radio" name="look" id="k-teal"><input class="sr look" type="radio" name="look" id="k-warm"><input class="sr look" type="radio" name="look" id="k-cool"><input class="sr look" type="radio" name="look" id="k-mono">
+<div class="stage"><figure class="f-original"><img src="img/lut-original.webp" width="760" height="632" loading="lazy" alt=""><figcaption class="sr"><span lang="en">Stone floor, look: Original</span><span lang="it">Pavimento in pietra, look: Originale</span></figcaption></figure><figure class="f-teal"><img src="img/lut-teal.webp" width="760" height="632" loading="lazy" alt=""><figcaption class="sr"><span lang="en">Stone floor, look: Teal &amp; Orange</span><span lang="it">Pavimento in pietra, look: Teal &amp; Orange</span></figcaption></figure><figure class="f-warm"><img src="img/lut-warm.webp" width="760" height="632" loading="lazy" alt=""><figcaption class="sr"><span lang="en">Stone floor, look: Warm Film</span><span lang="it">Pavimento in pietra, look: Warm Film</span></figcaption></figure><figure class="f-cool"><img src="img/lut-cool.webp" width="760" height="632" loading="lazy" alt=""><figcaption class="sr"><span lang="en">Stone floor, look: Cool Fade</span><span lang="it">Pavimento in pietra, look: Cool Fade</span></figcaption></figure><figure class="f-mono"><img src="img/lut-mono.webp" width="760" height="632" loading="lazy" alt=""><figcaption class="sr"><span lang="en">Stone floor, look: Mono Contrast</span><span lang="it">Pavimento in pietra, look: Mono Contrast</span></figcaption></figure></div>
+<div class="looks"><label for="k-original"><span lang="en">Original</span><span lang="it">Originale</span></label><label for="k-teal"><span lang="en">Teal &amp; Orange</span><span lang="it">Teal &amp; Orange</span></label><label for="k-warm"><span lang="en">Warm Film</span><span lang="it">Warm Film</span></label><label for="k-cool"><span lang="en">Cool Fade</span><span lang="it">Cool Fade</span></label><label for="k-mono"><span lang="en">Mono Contrast</span><span lang="it">Mono Contrast</span></label></div>
+<p class="note" lang="en">Tap a look. Illustration made for this page: one frame from the app’s viewfinder, with sample .cube files applied to it.</p><p class="note" lang="it">Tocca un look. Esempio preparato per questa pagina: un fotogramma preso dal mirino dell’app, a cui abbiamo applicato alcune LUT .cube di prova.</p>
+</div>
+</div></section>
+
+<section aria-labelledby="tools"><div class="wrap split">
+<div>
+<p class="eyebrow" lang="en">Set tools</p><p class="eyebrow" lang="it">Strumenti da set</p>
+<h2 id="tools"><span lang="en">Check the shot while you can still fix it.</span><span lang="it">Controlla lo scatto finché puoi ancora correggerlo.</span></h2>
+<p class="lead" lang="en">Blown sky, crooked horizon, crushed shadows: better to find out now than at home.</p><p class="lead" lang="it">Cielo bruciato, orizzonte storto, ombre chiuse: meglio accorgersene adesso che a casa.</p>
+<img class="histo" src="img/shot-histogram.webp" width="396" height="180" loading="lazy" alt="RGB histogram">
+</div>
+<ul class="cards">
+<li class="card"><h3 lang="en">RGB histogram</h3><h3 lang="it">Istogramma RGB</h3><p lang="en">Three color channels, updated live.</p><p lang="it">I tre canali colore, aggiornati in tempo reale.</p></li>
+<li class="card"><h3 lang="en">Zebras</h3><h3 lang="it">Zebrature</h3><p lang="en">Stripes over the burnt highlights. Still experimental: they can lag behind the image.</p><p lang="it">Strisce sulle alte luci bruciate. Ancora sperimentali: possono seguire l’immagine con un po’ di ritardo.</p></li>
+<li class="card"><h3 lang="en">Level</h3><h3 lang="it">Livella</h3><p lang="en">Keeps your horizon where it belongs.</p><p lang="it">L’orizzonte resta dritto.</p></li>
+<li class="card"><h3 lang="en">Grid</h3><h3 lang="it">Griglia</h3><p lang="en">Rule of thirds, one tap away.</p><p lang="it">La regola dei terzi, a un tocco.</p></li>
+</ul>
+</div></section>
+
+<section aria-labelledby="all"><div class="wrap">
+<div class="center">
+<p class="eyebrow" lang="en">Version 1.0</p><p class="eyebrow" lang="it">Versione 1.0</p>
+<h2 id="all"><span lang="en">Quick when the moment is.</span><span lang="it">Pronta quando lo è il momento.</span></h2>
+<p class="lead" lang="en">The controls you reach for, right on the shooting screen.</p><p class="lead" lang="it">I comandi che ti servono, direttamente sulla schermata di scatto.</p>
+</div>
+<ul class="cards three">
+<li class="card"><h3 lang="en">Smooth zoom</h3><h3 lang="it">Zoom fluido</h3><p lang="en">Glides between lenses, from 0.5× to 10× on the rear camera (range depends on your iPhone), up to 2× on the front.</p><p lang="it">Passa da un obiettivo all’altro senza salti: da 0,5× a 10× dietro (dipende dal tuo iPhone), fino a 2× davanti.</p></li>
+<li class="card"><h3 lang="en">JPEG, HEIF, RAW</h3><h3 lang="it">JPEG, HEIF, RAW</h3><p lang="en">RAW and ProRAW where your iPhone and the camera in use support them.</p><p lang="it">RAW e ProRAW dove il tuo iPhone e la fotocamera in uso li supportano.</p></li>
+<li class="card"><h3 lang="en">Video up to 4K</h3><h3 lang="it">Video fino a 4K</h3><p lang="en">24, 25, 30 or 60 fps, depending on the device. HDR where available.</p><p lang="it">24, 25, 30 o 60 fps, secondo il dispositivo. HDR dove disponibile.</p></li>
+<li class="card"><h3 lang="en">Hold to film</h3><h3 lang="it">Tieni premuto e filma</h3><p lang="en">In Photo mode, hold the shutter to record a clip without switching.</p><p lang="it">In modalità Foto, tieni premuto lo scatto per registrare senza cambiare modo.</p></li>
+<li class="card"><h3 lang="en">The essentials</h3><h3 lang="it">L’essenziale c’è</h3><p lang="en">Flash, HDR, Live Photo, 3 or 10 second timer, tap to focus and expose, volume-button shutter.</p><p lang="it">Flash, HDR, Live Photo, autoscatto da 3 o 10 secondi, tocco per fuoco ed esposizione, scatto dai tasti volume.</p></li>
+<li class="card"><h3 lang="en">Optional accessory</h3><h3 lang="it">Accessorio, se vuoi</h3><p lang="en">A compatible Bluetooth dial and button for zoom and shutter. Needs AssistiveTouch for the dial; not required to use the app.</p><p lang="it">Ghiera e tasto Bluetooth compatibili per zoom e scatto. La ghiera richiede AssistiveTouch; per usare l’app non serve.</p></li>
+</ul>
+</div></section>
+
+<section class="next" aria-labelledby="v2"><div class="wrap split">
+<div>
+<span class="badge"><span lang="en">Coming in 2.0 · not in 1.0</span><span lang="it">In arrivo con la 2.0 · non nella 1.0</span></span>
+<h2 id="v2"><span lang="en">2.0: full control, for video too.</span><span lang="it">2.0: controllo totale, anche nel video.</span></h2>
+<p class="lead" lang="en">The next release brings manual shooting and puts sound on screen next to the picture. Free, like the first.</p><p class="lead" lang="it">La prossima versione porta lo scatto manuale e mette l’audio sullo schermo accanto all’immagine. Gratis, come la prima.</p>
+<h3><span lang="en">Already built</span><span lang="it">Già realizzato</span></h3>
+<ul class="ticks">
+<li lang="en"><b>P, S and M</b> exposure, EV compensation and AE lock</li><li lang="it">Esposizione <b>P, S e M</b>, compensazione EV e blocco AE</li>
+<li lang="en"><b>AF-C, AF-S and manual focus</b> with an on-screen ring</li><li lang="it"><b>AF-C, AF-S e fuoco manuale</b> con ghiera a schermo</li>
+<li lang="en">White balance presets, Kelvin, tint and gray card</li><li lang="it">Bilanciamento del bianco: preset, Kelvin, tinta e cartoncino grigio</li>
+<li lang="en">Zone focus and zone metering</li><li lang="it">Area di fuoco e misurazione a zona</li>
+<li lang="en">A <b>Q</b> quick menu and C1–C3 profiles for your setups</li><li lang="it">Menu rapido <b>Q</b> e profili C1–C3 per le tue configurazioni</li>
+<li lang="en">Landscape orientation</li><li lang="it">Scatto anche in orizzontale</li>
+<li lang="en">Color space and codec options, ProRes and Apple Log on supported models</li><li lang="it">Scelta di spazio colore e codec, ProRes e Apple Log sui modelli che li supportano</li>
+<li lang="en">Your music keeps playing: the mic connects only while you record</li><li lang="it">La tua musica continua: il microfono si collega solo mentre registri</li>
+<li lang="en">More faithful LUT rendering</li><li lang="it">Resa delle LUT più fedele</li>
+<li lang="en">Optional GPS tagging, off by default</li><li lang="it">Posizione GPS opzionale, spenta di default</li>
+</ul>
+<p class="note" lang="en">Preview screens come from the iOS Simulator with a demo scene. The audio tools are not shown yet.</p><p class="note" lang="it">Le schermate di anteprima vengono dal Simulatore iOS, con una scena dimostrativa. Gli strumenti audio non si vedono ancora.</p>
+</div>
+<div class="duo">
+<div class="phone"><img lang="en" src="img/m-en.jpg" width="603" height="1311" loading="lazy" alt="2.0 preview: manual exposure panel with shutter and ISO sliders"><img lang="it" src="img/m-it.jpg" width="603" height="1311" loading="lazy" alt="Anteprima 2.0: pannello di esposizione manuale con cursori per tempo e ISO"></div>
+<div class="phone"><img lang="en" src="img/q-en.jpg" width="603" height="1311" loading="lazy" alt="2.0 preview: the Q quick menu"><img lang="it" src="img/q-it.jpg" width="603" height="1311" loading="lazy" alt="Anteprima 2.0: il menu rapido Q"></div>
+</div>
+</div><div class="wrap audio">
+<span class="badge"><span lang="en">In development · not available yet</span><span lang="it">In sviluppo · non ancora disponibile</span></span>
+<h3 class="big"><span lang="en">Good video is also good sound.</span><span lang="it">Un bel video si sente, non solo si vede.</span></h3>
+<p class="muted" lang="en">These are the audio tools planned for 2.0. They are not built yet, and details may change after testing on real devices.</p><p class="muted" lang="it">Sono gli strumenti audio previsti per la 2.0. Non sono ancora pronti e qualcosa può cambiare dopo le prove sui dispositivi veri.</p>
+<ul class="cards three">
+<li class="card"><h3 lang="en">Level meters</h3><h3 lang="it">Livelli con picco</h3><p lang="en">One bar per channel, with peak indication, so you can spot clipping before it ruins a take.</p><p lang="it">Una barra per canale con indicazione del picco, per accorgerti della distorsione prima di buttare la ripresa.</p></li>
+<li class="card"><h3 lang="en">Audio monitor</h3><h3 lang="it">Monitor audio</h3><p lang="en">See the levels before you hit record. Off by default: while it is on, music from other apps stops.</p><p lang="it">Controlli i livelli prima di registrare. Spento di default: quando è acceso, la musica delle altre app si ferma.</p></li>
+<li class="card"><h3 lang="en">Channel selection</h3><h3 lang="it">Scelta dei canali</h3><p lang="en">Decide which microphone channels to record, each with its own level.</p><p lang="it">Decidi quali canali del microfono registrare, ognuno con il suo livello.</p></li>
+<li class="card"><h3 lang="en">Mono or stereo</h3><h3 lang="it">Mono o stereo</h3><p lang="en">Stereo from the built-in mic on supported iPhones with iOS 18 or later.</p><p lang="it">Stereo dal microfono interno sugli iPhone compatibili, da iOS 18.</p></li>
+<li class="card"><h3 lang="en">Audio quality</h3><h3 lang="it">Qualità audio</h3><p lang="en">Standard or high quality AAC.</p><p lang="it">AAC standard o ad alta qualità.</p></li>
+<li class="card"><h3 lang="en">Less wind</h3><h3 lang="it">Meno vento</h3><p lang="en">Wind noise reduction for stereo recording, iOS 18 or later.</p><p lang="it">Riduzione del rumore del vento nella ripresa stereo, da iOS 18.</p></li>
+</ul>
+<p class="note" lang="en">Also being evaluated, pending tests on device: a frequency spectrum and uncompressed PCM recording.</p><p class="note" lang="it">Allo studio, in attesa delle prove sul dispositivo: spettro delle frequenze e registrazione PCM non compressa.</p>
+</div>
+</section>
+
+<section aria-labelledby="priv"><div class="wrap center">
+<p class="eyebrow" lang="en">Privacy</p><p class="eyebrow" lang="it">Privacy</p>
+<h2 id="priv"><span lang="en">What you shoot stays with you.</span><span lang="it">Quello che scatti resta con te.</span></h2>
+<p class="lead" lang="en">No server, no account, no ads, no analytics, no tracking. Bellowscope collects no personal data and works entirely offline. And you do not have to take our word for it: the code is open source, MIT licensed.</p><p class="lead" lang="it">Niente server, account, pubblicità, statistiche o tracciamento. Bellowscope non raccoglie dati personali e funziona del tutto offline. E non devi fidarti sulla parola: il codice è open source, con licenza MIT.</p>
+<p><a href="privacy.html"><span lang="en">Privacy policy</span><span lang="it">Informativa sulla privacy</span></a> · <a href="https://github.com/davvore33/bellowscope"><span lang="en">Read the source</span><span lang="it">Leggi il codice</span></a></p>
+</div></section>
+
+<section aria-labelledby="faq"><div class="wrap faq">
+<h2 id="faq"><span lang="en">Questions, answered</span><span lang="it">Domande frequenti</span></h2>
+<details><summary><span lang="en">When can I download it?</span><span lang="it">Quando posso scaricarla?</span></summary><p lang="en">Version 1.0 has been submitted to Apple and is awaiting review. It is not on the App Store yet.</p><p lang="it">La versione 1.0 è stata inviata ad Apple ed è in attesa di revisione. Non è ancora su App Store.</p></details>
+<details><summary><span lang="en">Is it really free?</span><span lang="it">È davvero gratis?</span></summary><p lang="en">Yes. No price, no in-app purchases, no ads.</p><p lang="it">Sì. Nessun prezzo, nessun acquisto in-app, nessuna pubblicità.</p></details>
+<details><summary><span lang="en">What do I need?</span><span lang="it">Cosa serve?</span></summary><p lang="en">An iPhone with iOS 17.2 or later. The app is in English and Italian.</p><p lang="it">Un iPhone con iOS 17.2 o successivo. L’app è in italiano e in inglese.</p></details>
+<details><summary><span lang="en">Are LUTs included?</span><span lang="it">Ci sono LUT incluse?</span></summary><p lang="en">No. Import your own 3D .cube files from the app settings.</p><p lang="it">No. Importi i tuoi file .cube 3D dalle impostazioni dell’app.</p></details>
+<details><summary><span lang="en">Can I use it for video?</span><span lang="it">Va bene per i video?</span></summary><p lang="en">Today you can record up to 4K with your LUT in the preview. Manual controls arrive with 2.0, and audio tools for it are in development.</p><p lang="it">Oggi registri fino al 4K con la LUT in anteprima. I controlli manuali arrivano con la 2.0, e per la stessa versione sono in sviluppo gli strumenti audio.</p></details>
+<details><summary><span lang="en">Does the LUT apply to video?</span><span lang="it">La LUT vale anche per i video?</span></summary><p lang="en">You see it in the preview, but the video file is saved with native color. It is baked only into JPEG and HEIF photos.</p><p lang="it">La vedi nell’anteprima, ma il file video si salva a colori nativi. Resta impressa solo nelle foto JPEG e HEIF.</p></details>
+</div></section>
+
+<section aria-labelledby="sup"><div class="wrap center">
+<h2 id="sup"><span lang="en">Made by one person. Free for everyone.</span><span lang="it">Fatta da una persona sola. Gratis per tutti.</span></h2>
+<p class="lead" lang="en">If Bellowscope earns a place on your Home Screen, a coffee helps keep it growing. Entirely optional.</p><p class="lead" lang="it">Se Bellowscope si guadagna un posto sulla tua Home, un caffè aiuta a farla crescere. Del tutto facoltativo.</p>
+<div class="cta"><a class="btn" href="https://buymeacoffee.com/davvore33">☕ <span lang="en">Buy me a coffee</span><span lang="it">Offrimi un caffè</span></a><a class="btn" href="support.html"><span lang="en">Help and support</span><span lang="it">Assistenza</span></a></div>
+<p class="eyebrow"><span lang="en">Coming soon to the App Store</span><span lang="it">Presto su App Store</span></p>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p><span lang="en">Made by</span><span lang="it">Sviluppata da</span> <a href="https://mtriggiani.me">Matteo Triggiani</a> · <a href="https://github.com/davvore33">GitHub</a></p>
+<p><a href="https://github.com/davvore33/bellowscope"><span lang="en">Source code</span><span lang="it">Codice sorgente</span></a> · <a href="privacy.html">Privacy</a> · <a href="support.html"><span lang="en">Support</span><span lang="it">Supporto</span></a></p>
+<p><span lang="en">1.0 screenshots were taken on an iPhone.</span><span lang="it">Le schermate della 1.0 sono state fatte su un iPhone.</span></p>
+</div></footer>
+</div>
+<script>(function(){var q=(location.search.match(/[?&]lang=(en|it)/)||[])[1],s;try{s=localStorage.getItem("lang")}catch(e){}
+var l=q||s||(/^it/i.test(navigator.language||"")?"it":"en");
+var T={en:"Bellowscope — Free iPhone camera with live .cube LUTs",it:"Bellowscope — Fotocamera gratis per iPhone con LUT .cube dal vivo"};
+function set(v){document.getElementById("l-"+v).checked=true;document.documentElement.lang=v;document.title=T[v]}
+set(l);["en","it"].forEach(function(v){document.getElementById("l-"+v).addEventListener("change",function(){set(v);try{localStorage.setItem("lang",v)}catch(e){}})})})();</script>
 </body>
 </html>
