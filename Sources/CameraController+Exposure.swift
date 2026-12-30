@@ -31,7 +31,7 @@ extension CameraController {
 
     /// Cambio di modo, come la ghiera PSM. Passando in S o M si parte da tempo e ISO attuali,
     /// per non avere salti di luminosità.
-    func setExposureProgram(_ program: ExposureProgram) {
+    func setExposureProgram(_ program: ExposureProgram, shutter: Double? = nil) {
         sessionQueue.async {
             let current = self.device.map { (CMTimeGetSeconds($0.exposureDuration), $0.iso) }
             let wasAutomatic = self.sessionExposureProgram == .program
@@ -46,9 +46,16 @@ extension CameraController {
                         self.manualISO = ExposureMath.nearest(iso, in: ExposureMath.isoStops)
                     }
                 }
+                if let shutter { self.shutterSeconds = shutter }
                 self.exposureProgram = program
             }
         }
+    }
+
+    /// Otturatore a 180°: tempo pari a metà del fotogramma. Da P si passa in S.
+    func apply180DegreeShutter() {
+        let shutter = ExposureMath.halfFrameShutter(fps: videoFrameRate, stops: availableShutterStops)
+        setExposureProgram(exposureProgram == .program ? .shutter : exposureProgram, shutter: shutter)
     }
 
     /// Solo `sessionQueue`: l'esposimetro si è mosso. In S insegue il valore corretto con gli ISO.
@@ -244,6 +251,10 @@ enum ExposureMath {
     static func shutterLabel(_ seconds: Double) -> String {
         if seconds < 0.29 { return "1/\(Int((1 / seconds).rounded()))" }
         return String(format: "%g s", (seconds * 10).rounded() / 10)
+    }
+
+    static func halfFrameShutter(fps: Int, stops: [Double]) -> Double {
+        nearest(1.0 / Double(2 * max(fps, 1)), in: stops)
     }
 
     /// Il tempo più lungo usato per l'anteprima.

@@ -57,6 +57,65 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(asset.duration.seconds, 1, accuracy: 0.1)
     }
 
+    func testPauseTimelineRemovesThePausedSpan() {
+        var timeline = PauseTimeline()
+        let time = { (seconds: Double) in CMTime(seconds: seconds, preferredTimescale: 600) }
+        timeline.pause(at: time(2))
+        XCTAssertEqual(timeline.adjusted(time(1.9)), time(1.9))
+        XCTAssertNil(timeline.adjusted(time(3)))
+        timeline.resume(at: time(5))
+        XCTAssertNil(timeline.adjusted(time(4)))
+        XCTAssertEqual(timeline.adjusted(time(6)), time(3))
+        timeline.pause(at: time(7))
+        timeline.resume(at: time(8))
+        XCTAssertEqual(timeline.adjusted(time(9)), time(5))
+        XCTAssertEqual(timeline.adjusted(time(1)), time(1))
+    }
+
+    func testRemainingMinutes() {
+        XCTAssertEqual(RecordingSpace.minutes(freeBytes: 100, bitsPerSecond: 8_000_000), 0)
+        XCTAssertEqual(RecordingSpace.minutes(freeBytes: RecordingSpace.reserve + 600_000_000, bitsPerSecond: 8_000_000), 10)
+    }
+
+    func testHalfFrameShutter() {
+        XCTAssertEqual(ExposureMath.halfFrameShutter(fps: 30, stops: ExposureMath.shutterStops), 1.0 / 60)
+        XCTAssertEqual(ExposureMath.halfFrameShutter(fps: 24, stops: ExposureMath.shutterStops), 1.0 / 50)
+    }
+
+    /// Un secondo, un secondo di pausa, un altro secondo: il filmato ne dura due, e lo stop scrive
+    /// anche ciò che arriva dopo il tasto ma è stato catturato prima.
+    func testPipelinePauseAndLateFrames() throws {
+        let pipeline = RecordingPipeline()
+        let finished = expectation(description: "file chiuso")
+        var result: RecordingPipeline.Result?
+        pipeline.onFinish = { result = $0; finished.fulfill() }
+        var now = 0.0
+        var parameters = RecordingPipeline.Parameters.testParameters(expectsAudio: true)
+        parameters.clock = { CMTime(seconds: now, preferredTimescale: 600) }
+        pipeline.start(parameters)
+        func deliver(_ frames: Range<Int>) throws {
+            for frame in frames {
+                pipeline.deliver(try Samples.audio(at: Double(frame) / 30), isVideo: false)
+                pipeline.deliver(try Samples.video(at: Double(frame) / 30), isVideo: true)
+                Thread.sleep(forTimeInterval: 0.01)
+            }
+        }
+        try deliver(0..<30)
+        now = 1; pipeline.pause()
+        try deliver(30..<60)
+        now = 2; pipeline.resume()
+        try deliver(60..<75)
+        now = 3; pipeline.stop()
+        try deliver(75..<91)
+        wait(for: [finished], timeout: 10)
+
+        let done = try XCTUnwrap(result)
+        defer { try? FileManager.default.removeItem(at: done.url) }
+        XCTAssertNil(done.error)
+        XCTAssertEqual(done.report.framesWritten + done.report.framesDropped, 60)
+        XCTAssertEqual(AVURLAsset(url: done.url).duration.seconds, 2, accuracy: 0.1)
+    }
+
     func testStopBeforeAnyFrameReportsAnError() {
         let pipeline = RecordingPipeline()
         let finished = expectation(description: "chiuso")

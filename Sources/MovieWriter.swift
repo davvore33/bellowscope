@@ -76,6 +76,8 @@ final class MovieWriter {
 
     func appendAudio(_ sample: CMSampleBuffer) {
         let time = CMSampleBufferGetPresentationTimeStamp(sample)
+        // Dopo una pausa il primo blocco può sovrapporsi all'ultimo scritto: si salta.
+        if let audioEnd, (audioEnd - time).seconds > 0.005 { return }
         guard time >= startTime, writer.status == .writing,
               let audioInput, audioInput.isReadyForMoreMediaData, audioInput.append(sample) else { return }
         let duration = CMSampleBufferGetDuration(sample)

@@ -23,6 +23,8 @@ extension CameraController {
         defer {
             configureLivePhoto()
             session.commitConfiguration()
+            let canPause = session.outputs.contains(recorder.videoOutput)
+            Task { @MainActor in self.canPauseRecording = canPause }
         }
         if wanted {
             session.removeOutput(movieOutput)
@@ -38,6 +40,57 @@ extension CameraController {
         if session.canAddOutput(movieOutput), !session.outputs.contains(movieOutput) {
             session.addOutput(movieOutput)
         }
+    }
+
+    func togglePauseRecording() {
+        sessionQueue.async {
+            guard self.recorder.isActive else { return }
+            Task { @MainActor in
+                let paused = !self.isRecordingPaused
+                self.setRecordingPaused(paused)
+                paused ? self.recorder.pause() : self.recorder.resume()
+            }
+        }
+    }
+
+    func setVideoStabilization(_ value: VideoStabilization) {
+        Task { @MainActor in
+            self.videoStabilization = value
+            self.sessionQueue.async { self.reapplyVideoFormat() }
+        }
+    }
+
+    /// Solo `sessionQueue`, dopo un cambio di formato. In Foto resta spenta.
+    func applyStabilization(on format: AVCaptureDevice.Format) {
+        let available = VideoStabilization.allCases.filter { $0 == .off || format.isVideoStabilizationModeSupported($0.captureMode) }
+        let wanted = sessionMode == .video && available.contains(videoStabilization) ? videoStabilization : .off
+        let output: AVCaptureOutput = session.outputs.contains(recorder.videoOutput) ? recorder.videoOutput : movieOutput
+        if let connection = output.connection(with: .video), connection.isVideoStabilizationSupported {
+            connection.preferredVideoStabilizationMode = wanted.captureMode
+        }
+        Task { @MainActor in self.availableStabilizations = available }
+    }
+
+    /// Solo `sessionQueue`.
+    func updateRemainingMinutes() {
+        var minutes: Int?
+        if sessionMode == .video,
+           let free = try? FileManager.default.temporaryDirectory
+               .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage {
+            minutes = RecordingSpace.minutes(freeBytes: free, bitsPerSecond: videoBitsPerSecond)
+        }
+        Task { @MainActor in self.remainingMinutes = minutes }
+    }
+
+    /// Solo `sessionQueue`, ogni secondo di ripresa: chiude il file prima che il disco sia pieno.
+    func checkRemainingSpace() {
+        updateRemainingMinutes()
+        guard recorder.isActive,
+              let free = try? FileManager.default.temporaryDirectory
+                  .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage,
+              free < RecordingSpace.reserve / 2 else { return }
+        Task { @MainActor in EventLog.shared.add("Registratore", "spazio esaurito: chiudo la ripresa") }
+        recorder.stop()
     }
 
     /// Solo `sessionQueue`. Con il nuovo registratore la Live Photo (solo modalità Foto) resta spenta.
@@ -89,7 +142,8 @@ extension CameraController {
             expectsAudio: audioInput != nil,
             transform: CGAffineTransform(rotationAngle: captureAngle * .pi / 180),
             metadata: movieLocation.map { [Geotag.movieMetadata(for: $0)] } ?? [],
-            fps: videoFrameRate
+            fps: videoFrameRate,
+            clock: { [session] in session.synchronizationClock.map(CMClockGetTime) ?? CMClockGetTime(CMClockGetHostTimeClock()) }
         ))
     }
 

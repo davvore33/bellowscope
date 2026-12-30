@@ -103,6 +103,14 @@ struct ManualControlsPanel: View {
             }
         }
 
+        if camera.mode == .video, camera.isManualExposureSupported {
+            chip(String(localized: "Otturatore 180°"), icon: "timer", selected: camera.exposureProgram != .program
+                 && camera.shutterSeconds == ExposureMath.halfFrameShutter(fps: camera.videoFrameRate, stops: camera.availableShutterStops)) {
+                camera.apply180DegreeShutter()
+            }
+            .disabled(camera.isExposureProgramLocked)
+        }
+
         if camera.exposureProgram != .program {
             stopSlider(
                 title: String(localized: "Tempo"), stops: camera.availableShutterStops,

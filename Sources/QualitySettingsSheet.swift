@@ -85,6 +85,15 @@ struct QualitySettingsSheet: View {
                                 Text(camera.unavailableVideoCodecs.contains(codec) ? String(localized: "\(codec.label) (non disponibile)") : codec.label).tag(codec)
                             }
                         }
+                        Picker("Stabilizzazione", selection: Binding(
+                            get: { camera.availableStabilizations.contains(camera.videoStabilization) ? camera.videoStabilization : .off },
+                            set: { camera.setVideoStabilization($0) }
+                        )) {
+                            ForEach(camera.availableStabilizations, id: \.self) { mode in
+                                Text(mode.label).tag(mode)
+                            }
+                        }
+                        .disabled(camera.isRecordingVideo)
                         HStack {
                             Text("HDR 10-bit")
                             Spacer()

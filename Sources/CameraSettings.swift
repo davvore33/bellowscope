@@ -184,3 +184,24 @@ enum VideoCodec: String, CaseIterable {
         return tenBit ? .hevc : .h264
     }
 }
+
+/// Stabilizzazione del video. Quali compaiono dipende dal formato scelto.
+enum VideoStabilization: String, CaseIterable {
+    case off, standard, cinematic
+
+    var label: String {
+        switch self {
+        case .off: return String(localized: "Spenta")
+        case .standard: return String(localized: "Standard")
+        case .cinematic: return String(localized: "Cinematica")
+        }
+    }
+
+    var captureMode: AVCaptureVideoStabilizationMode {
+        switch self {
+        case .off: return .off
+        case .standard: return .standard
+        case .cinematic: return .cinematic
+        }
+    }
+}

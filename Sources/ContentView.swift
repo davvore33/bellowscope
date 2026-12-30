@@ -229,7 +229,7 @@ struct ContentView: View {
                 Spacer()
                 shutterButton
                 Spacer()
-                flipButton.padding(.trailing)
+                flipOrPauseButton.padding(.trailing)
             }
             .padding(.bottom, 24)
             .allowsHitTesting(!isDialActive)
@@ -260,7 +260,7 @@ struct ContentView: View {
             }
 
             VStack {
-                flipButton
+                flipOrPauseButton
                 Spacer()
                 shutterButton
                 Spacer()
@@ -287,6 +287,15 @@ struct ContentView: View {
     private var statusMessages: some View {
         if camera.isRecordingVideo {
             recordingBadge
+        }
+
+        if camera.mode == .video, let minutes = camera.remainingMinutes {
+            Text("\(minutes) min liberi")
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(minutes < 5 ? .yellow : .white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+                .background(.black.opacity(0.4), in: Capsule())
         }
 
         if camera.isExposing {
@@ -415,6 +424,25 @@ struct ContentView: View {
         )
         .accessibilityLabel("Galleria")
         .accessibilityHint("Apre l'app Foto")
+    }
+
+    /// In ripresa la fotocamera non si cambia: al suo posto la pausa, col nuovo registratore.
+    @ViewBuilder
+    private var flipOrPauseButton: some View {
+        if camera.isRecordingVideo, camera.canPauseRecording {
+            Button {
+                camera.togglePauseRecording()
+            } label: {
+                Image(systemName: camera.isRecordingPaused ? "record.circle" : "pause.fill")
+                    .font(.title2)
+                    .foregroundStyle(camera.isRecordingPaused ? .red : .white)
+                    .frame(width: 44, height: 44)
+                    .background(.black.opacity(0.4), in: Circle())
+            }
+            .accessibilityLabel(camera.isRecordingPaused ? String(localized: "Riprendi") : String(localized: "Pausa"))
+        } else {
+            flipButton
+        }
     }
 
     private var flipButton: some View {
@@ -615,9 +643,9 @@ struct ContentView: View {
     private var recordingBadge: some View {
         let minutes = Int(camera.recordingDuration) / 60
         let seconds = Int(camera.recordingDuration) % 60
-        return Text(String(format: "● %02d:%02d", minutes, seconds))
+        return Text(String(format: "%@ %02d:%02d", camera.isRecordingPaused ? "❚❚" : "●", minutes, seconds))
             .font(.footnote.monospacedDigit().weight(.semibold))
-            .foregroundStyle(.red)
+            .foregroundStyle(camera.isRecordingPaused ? .yellow : .red)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(.black.opacity(0.4), in: Capsule())

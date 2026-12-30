@@ -98,6 +98,15 @@ final class CameraController: NSObject, ObservableObject {
         didSet { UserDefaults.standard.set(usesNewRecorder, forKey: DefaultsKey.newRecorder.rawValue) }
     }
     @Published var lastRecordingReport: String?
+    /// Vero quando in sessione c'è il nuovo registratore, l'unico che sa mettere in pausa.
+    @Published var canPauseRecording = false
+    @Published var isRecordingPaused = false
+    /// Minuti di video che ci stanno ancora, stimati; `nil` in Foto.
+    @Published var remainingMinutes: Int?
+    @Published var videoStabilization: VideoStabilization = .off {
+        didSet { UserDefaults.standard.set(videoStabilization.rawValue, forKey: DefaultsKey.videoStabilization.rawValue) }
+    }
+    @Published var availableStabilizations: [VideoStabilization] = [.off]
     @Published var recordingDuration: TimeInterval = 0
     @Published var focusPoint: CGPoint?
     /// Specchia `ProcessInfo.processInfo.thermalState`: in `.critical` interrompiamo da soli la
@@ -242,7 +251,7 @@ final class CameraController: NSObject, ObservableObject {
 
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate
-        case photoColorSpace, videoColorSpace, videoCodec, newRecorder
+        case photoColorSpace, videoColorSpace, videoCodec, newRecorder, videoStabilization
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -256,6 +265,10 @@ final class CameraController: NSObject, ObservableObject {
     /// Posizione dello scatto e del filmato in corso, per la libreria foto. Solo `sessionQueue`.
     private var photoLocation: CLLocation?
     var movieLocation: CLLocation?
+    /// Solo `sessionQueue`: bitrate stimato del video con le impostazioni attuali.
+    var videoBitsPerSecond: Double = 0
+    /// Solo main thread.
+    private var pauseStart: Date?
     /// Solo `sessionQueue`: i codec del registratore di sistema, visti l'ultima volta che era in sessione.
     var systemMovieCodecs: [AVVideoCodecType] = []
     /// Solo main thread.
@@ -379,6 +392,9 @@ final class CameraController: NSObject, ObservableObject {
     private func loadPersistedSettings() {
         let d = UserDefaults.standard
         usesNewRecorder = d.bool(forKey: DefaultsKey.newRecorder.rawValue)
+        if let raw = d.string(forKey: DefaultsKey.videoStabilization.rawValue), let value = VideoStabilization(rawValue: raw) {
+            videoStabilization = value
+        }
         if let raw = d.string(forKey: DefaultsKey.photoFormat.rawValue), let format = PhotoFormat(rawValue: raw) {
             photoFormat = format
         }
@@ -824,6 +840,12 @@ final class CameraController: NSObject, ObservableObject {
             movieOutput.setOutputSettings([AVVideoCodecKey: codec], for: connection)
         }
 
+        applyStabilization(on: chosen)
+        videoBitsPerSecond = RecordingSpace.estimatedBitsPerSecond(
+            width: Int(dims.width), height: Int(dims.height), fps: frameRate, codec: codec, tenBit: tenBit
+        )
+        updateRemainingMinutes()
+
         // La scelta salvata resta in elenco anche quando non è disponibile (la UI la marca),
         // altrimenti il picker resterebbe senza selezione.
         let colorSpaces = VideoColorSpace.allCases.filter { option in
@@ -1183,13 +1205,28 @@ final class CameraController: NSObject, ObservableObject {
     private func startRecordingTimer() {
         recordingDuration = 0
         recordingTimerTask?.cancel()
-        guard let start = recordingStart else { return }
+        pauseStart = nil
         recordingTimerTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 guard !Task.isCancelled, let self else { return }
-                self.recordingDuration = Date().timeIntervalSince(start)
+                if let start = self.recordingStart, !self.isRecordingPaused {
+                    self.recordingDuration = Date().timeIntervalSince(start)
+                }
+                self.sessionQueue.async { self.checkRemainingSpace() }
             }
+        }
+    }
+
+    /// Il tempo mostrato non conta le pause.
+    @MainActor
+    func setRecordingPaused(_ paused: Bool) {
+        guard isRecordingVideo, paused != isRecordingPaused else { return }
+        isRecordingPaused = paused
+        if paused {
+            pauseStart = Date()
+        } else if let pauseStart, let start = recordingStart {
+            recordingStart = start.addingTimeInterval(Date().timeIntervalSince(pauseStart))
         }
     }
 
@@ -1199,6 +1236,8 @@ final class CameraController: NSObject, ObservableObject {
         recordingTimerTask = nil
         recordingDuration = 0
         isRecordingVideo = false
+        isRecordingPaused = false
+        pauseStart = nil
     }
 }
 

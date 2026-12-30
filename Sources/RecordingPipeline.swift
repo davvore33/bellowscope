@@ -12,6 +12,8 @@ final class RecordingPipeline: NSObject {
         var transform: CGAffineTransform = .identity
         var metadata: [AVMetadataItem] = []
         var fps: Int
+        /// L'orologio con cui sono datati i campioni, per sapere quando è stato premuto un tasto.
+        var clock: () -> CMTime = { CMClockGetTime(CMClockGetHostTimeClock()) }
     }
 
     struct Result {
@@ -21,6 +23,8 @@ final class RecordingPipeline: NSObject {
     }
 
     private static let maxPendingAudio = 64
+    /// Quanto si aspettano, dopo lo stop, i fotogrammi ancora in viaggio.
+    private static let drainTimeout: TimeInterval = 3
 
     private enum State {
         case idle
@@ -42,6 +46,10 @@ final class RecordingPipeline: NSObject {
     private var report = RecordingReport()
     private var url: URL?
     private var frameDuration = CMTime(value: 1, timescale: 30)
+    private var timeline = PauseTimeline()
+    private var clock: () -> CMTime = { .zero }
+    private var stopTime: CMTime?
+    private var take = 0
 
     var isActive: Bool {
         queue.sync {
@@ -69,17 +77,46 @@ final class RecordingPipeline: NSObject {
             report.fps = parameters.fps
             report.thermalStart = ProcessInfo.processInfo.thermalState.label
             url = parameters.url
+            timeline = PauseTimeline()
+            clock = parameters.clock
+            stopTime = nil
+            take += 1
             frameDuration = CMTime(value: 1, timescale: CMTimeScale(max(parameters.fps, 1)))
             state = .waiting(parameters, WriterStartGate(expectsAudio: parameters.expectsAudio), [])
         }
     }
 
+    /// Chiude il file dopo aver scritto tutto ciò che è stato catturato fin qui.
     func stop() {
-        queue.async { self.finish(error: nil) }
+        queue.async {
+            guard case .writing = self.state else {
+                self.finish(error: nil)
+                return
+            }
+            guard self.stopTime == nil else { return }
+            self.stopTime = self.clock()
+            let take = self.take
+            self.queue.asyncAfter(deadline: .now() + Self.drainTimeout) {
+                if take == self.take { self.finish(error: nil) }
+            }
+        }
+    }
+
+    func pause() {
+        queue.async { self.timeline.pause(at: self.clock()) }
+    }
+
+    func resume() {
+        queue.async { self.timeline.resume(at: self.clock()) }
     }
 
     /// Solo `queue`.
-    func appendVideo(_ sample: CMSampleBuffer) {
+    func appendVideo(_ captured: CMSampleBuffer) {
+        if let stopTime, CMSampleBufferGetPresentationTimeStamp(captured) >= stopTime {
+            finish(error: nil)
+            return
+        }
+        guard let sample = retimed(captured) else { return }
         switch state {
         case .waiting(let parameters, var gate, let pending):
             let time = CMSampleBufferGetPresentationTimeStamp(sample)
@@ -112,7 +149,9 @@ final class RecordingPipeline: NSObject {
     }
 
     /// Solo `queue`.
-    func appendAudio(_ sample: CMSampleBuffer) {
+    func appendAudio(_ captured: CMSampleBuffer) {
+        if let stopTime, CMSampleBufferGetPresentationTimeStamp(captured) >= stopTime { return }
+        guard let sample = retimed(captured) else { return }
         switch state {
         case .waiting(let parameters, var gate, var pending):
             gate.audioArrived()
@@ -124,6 +163,28 @@ final class RecordingPipeline: NSObject {
         case .idle, .finishing:
             break
         }
+    }
+
+    /// Il campione con l'orario del filmato, al netto delle pause.
+    private func retimed(_ sample: CMSampleBuffer) -> CMSampleBuffer? {
+        let time = CMSampleBufferGetPresentationTimeStamp(sample)
+        guard let adjusted = timeline.adjusted(time) else { return nil }
+        let offset = time - adjusted
+        guard offset != .zero else { return sample }
+        var count = 0
+        CMSampleBufferGetSampleTimingInfoArray(sample, entryCount: 0, arrayToFill: nil, entriesNeededOut: &count)
+        var timing = [CMSampleTimingInfo](repeating: CMSampleTimingInfo(), count: count)
+        CMSampleBufferGetSampleTimingInfoArray(sample, entryCount: count, arrayToFill: &timing, entriesNeededOut: &count)
+        for index in timing.indices {
+            timing[index].presentationTimeStamp = timing[index].presentationTimeStamp - offset
+            if timing[index].decodeTimeStamp.isValid {
+                timing[index].decodeTimeStamp = timing[index].decodeTimeStamp - offset
+            }
+        }
+        var copy: CMSampleBuffer?
+        CMSampleBufferCreateCopyWithNewTiming(allocator: nil, sampleBuffer: sample, sampleTimingEntryCount: count,
+                                              sampleTimingArray: &timing, sampleBufferOut: &copy)
+        return copy
     }
 
     private func write(_ sample: CMSampleBuffer, to writer: MovieWriter) {
@@ -180,7 +241,7 @@ extension RecordingPipeline: AVCaptureVideoDataOutputSampleBufferDelegate, AVCap
     }
 
     func captureOutput(_ output: AVCaptureOutput, didDrop sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard output === videoOutput, case .writing = state else { return }
+        guard output === videoOutput, case .writing = state, !timeline.isPaused else { return }
         report.framesDropped += 1
     }
 }
