@@ -82,12 +82,32 @@ La 1.1 non viene pubblicata: il suo contenuto (completo e provato sull'iPhone, b
 - Qualità e canali persistiti come i formati, fuori dai profili
 - A tendere: supporto ai microfoni USB (e scelta tra frontale, posteriore, in basso, esterno)
 
+### Da fare: video
+
+- Spazio libero e minuti residui
+- Stabilizzazione: spenta, standard, cinematica
+- Pausa e ripresa in un solo file
+- LUT impressa nel video (opzionale), da provare in 4K per prestazioni e calore
+- Otturatore a 180° (tempo legato agli fps)
+- Guide di formato (2.39, 9:16, 1:1), rimandabili se serve
+- Blocco dell'obiettivo in registrazione, rimandabile se serve
+
+## Versione 3.0 — Analisi dei fotogrammi
+
+- Analisi dei fotogrammi riscritta in codice nativo (Metal o C/C++, da decidere)
+- Zebra più veloce, poi fuori da "Sperimentale"
+- Focus peaking per il fuoco manuale
+- Forma d'onda e falsi colori
+
 ## Versione successiva
 
-- Stabilizzazione video (oggi non attivata)
+- Rallentatore a 120 e 240 fps
+- Passaggio di fuoco programmato tra due punti e zoom a velocità costante
+- Registrazione su SSD esterno e uscita pulita su monitor
+- Timecode e anteprima anamorfica
+- Ripresa frontale e posteriore insieme
+- Modalità Cinema con sfocatura (da verificare cosa permette Apple)
 - Foto alla risoluzione massima del sensore (48 MP dove disponibile)
-- Zebra: analisi dei fotogrammi più veloce, poi fuori da "Sperimentale"
-- Focus peaking per il fuoco manuale
 - Bracketing di esposizione
 - Formati 4:3, 3:2, 16:9, 1:1
 - Raffica e intervallometro
