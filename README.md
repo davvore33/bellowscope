@@ -34,3 +34,11 @@ Supporto opzionale per un accessorio Bluetooth esterno compatibile: un dial per 
 ## Stato
 
 Prototipo funzionante, già compilato e testato su iPhone reale. Nato come costola di un progetto di ricerca precedente, ora sviluppato come app a sé stante.
+
+## Test e copertura
+
+```sh
+scripts/coverage.py
+```
+
+Esegue i test e fallisce se la copertura cala rispetto a `design/coverage-baseline.json` o se la matrice in [design/features.md](design/features.md) cita test che non esistono. Dopo aver aggiunto codice e test, `--update` alza la soglia.

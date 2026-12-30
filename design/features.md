@@ -1,0 +1,37 @@
+# Matrice delle funzioni
+
+Cosa fa l'app, quale test automatico lo controlla e se è stato provato sull'iPhone. `scripts/coverage.py` controlla che i test citati esistano e conta le funzioni scoperte.
+
+Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bug corretto aggiunge il suo test. Nella colonna "Telefono": `✓ 1.1` = provata nella build 11, `da provare` altrimenti.
+
+| Funzione | Test automatici | Telefono |
+|---|---|---|
+| Scatto foto JPEG/HEIF/RAW | | ✓ 1.1 |
+| Spazio colore foto | `testPhotoConversionEmbedsProfileAndKeepsMetadata` `testNothingToDoReturnsOriginalData` | ✓ 1.1 |
+| Live Photo | | ✓ 1.1 |
+| Flash, timer, HDR | | ✓ 1.1 |
+| Zoom e cambio obiettivo | `testZoomStopsFullRangeWithUltraWide` `testLensSelectionOnDualWide` `testLensSelectionOnTriple` | ✓ 1.1 |
+| Zoom: comandi a schermo | `testLabelFormatting` `testIsActiveToleratesSmallDrift` | ✓ 1.1 |
+| Fuoco AF-C, AF-S, MF | `testContinuousFocusStaysContinuousAfterTap` `testSingleFocusMovesOnlyOnTap` `testManualFocusIgnoresTap` | ✓ 1.1 |
+| Area fuoco e misurazione a zona | `testFitGrowsToMinimumKeepingCenter` `testFitStaysInsideFrameAtTheEdges` | ✓ 1.1 |
+| Esposizione P, S, M e compensazione | `testShotISOKeepsPreviewBrightness` `testAutoISOLowersWhenTooBright` `testSnapUsesThirdsAndClamps` | ✓ 1.1 |
+| Bilanciamento del bianco | | ✓ 1.1 |
+| LUT: importazione e libreria | `testValidCubeWithCommentsAndTitleIsParsed` `test1DLUTIsRejected` `testLUTPathIsRelativeToTheLibrary` | ✓ 1.1 |
+| LUT: anteprima e foto | `testSavedPhotoAppliesLUTOnGammaEncodedValues` | ✓ 1.1 |
+| Profili C1-C3 e avvio pulito | `testSavedProfileRoundTripsAndStaysInItsSlot` `testViewSettingsAreOffAfterReset` `testZoomAndUnusedValuesDoNotMarkAProfileAsModified` | ✓ 1.1 |
+| Posizione GPS in foto e video | `testExifUsesHemisphereReferences` `testISO6709PadsDegrees` `testStaleOrInvalidFixIsIgnored` | ✓ 1.1 |
+| Livella | `testLevelIsMeasuredFromNearestUprightOrientation` | ✓ 1.1 |
+| Istogramma, zebra, griglia | | ✓ 1.1 |
+| Accessorio esterno | `testLargerAxisWins` `testHalfPressBurstDebouncedToOneFire` | ✓ 1.1 |
+| Video: risoluzione, fps, codec, colore | `testVideoColorSpaceFallsBackWhenUnsupported` `testCodecNeverRecordsTenBitAsH264` | ✓ 1.1 |
+| Video: registrazione di sistema e QuickTake | | ✓ 1.1 |
+| Microfono e musica di altre app | | ✓ 1.1 |
+| Interruzioni (chiamate, background) | | ✓ 1.1 |
+| Nuovo registratore: video e audio | `testPipelineWritesVideoAndAudio` `testGateWaitsForAudioThenGivesUp` `testStopBeforeAnyFrameReportsAnError` | da provare |
+| Nuovo registratore: 4K, HDR, calore, sincronia | | da provare |
+| Nuovo registratore: ripresa salvata in background o dopo un errore | | da provare |
+| Pausa e ripresa | `testPauseTimelineRemovesThePausedSpan` `testPipelinePauseAndLateFrames` | da provare |
+| Continuità dell'audio | `testAudioContinuityFillsGapsAndTrimsOverlaps` `testAudioGapsDoNotShortenTheTrack` | da provare |
+| Stabilizzazione | `testFramesCapturedBeforeStartAreSkipped` | da provare |
+| Spazio libero | `testRemainingMinutes` | da provare |
+| Otturatore a 180° | `testHalfFrameShutter` | da provare |
