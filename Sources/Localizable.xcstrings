@@ -877,16 +877,6 @@
         }
       }
     },
-    "Ghiera fuoco": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Focus dial"
-          }
-        }
-      }
-    },
     "Inverti i lati": {
       "localizations": {
         "en": {
@@ -1127,16 +1117,6 @@
         }
       }
     },
-    "La ghiera fuoco compare solo in MF. Se la spegni, il fuoco manuale non è disponibile.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The focus dial appears only in MF. If you turn it off, manual focus is not available."
-          }
-        }
-      }
-    },
     "Ferma la registrazione per cambiare modo di esposizione": {
       "localizations": {
         "en": {
@@ -1273,6 +1253,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        }
+      }
+    },
+    "La ghiera fuoco compare da sola in MF. La ghiera zoom parte spenta a ogni avvio: per tenerla, salvala in un profilo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The focus dial appears on its own in MF. The zoom dial is off at every launch: save it in a profile to keep it."
+          }
+        }
+      }
+    },
+    "%@ è vuoto: tieni premuto per salvare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is empty: long press to save."
+          }
+        }
+      }
+    },
+    "Salvato in %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to %@."
+          }
+        }
+      }
+    },
+    "Salva le impostazioni attuali": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save current settings"
+          }
+        }
+      }
+    },
+    "La LUT %@ non c'è più.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The LUT %@ is no longer there."
+          }
+        }
+      }
+    },
+    "Tocca per caricare, tieni premuto per salvare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to load, long press to save."
+          }
+        }
+      }
+    },
+    "Sovrascrivi %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overwrite %@?"
+          }
+        }
+      }
+    },
+    "Sovrascrivi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overwrite"
+          }
+        }
+      }
+    },
+    "Annulla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "vuoto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "empty"
+          }
+        }
+      }
+    },
+    "modificato": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modified"
+          }
+        }
+      }
+    },
+    "%@, modificato": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, modified"
+          }
+        }
+      }
+    },
+    "Fotocamera in pausa: tocca per riprendere": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera paused: tap to resume"
           }
         }
       }

@@ -28,7 +28,7 @@ struct ContentView: View {
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @AppStorage(RingSettings.showZoom) private var showZoomRing = true
+    @AppStorage(RingSettings.showZoom) private var showZoomRing = false
     /// Su iPhone l'altezza "compatta" significa telefono in orizzontale.
     private var isLandscape: Bool { verticalSizeClass == .compact }
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
@@ -298,6 +298,19 @@ struct ContentView: View {
                 .background(.black.opacity(0.6), in: Capsule())
         }
 
+        if camera.isSessionInterrupted {
+            Button {
+                camera.restartSession()
+            } label: {
+                Label("Fotocamera in pausa: tocca per riprendere", systemImage: "arrow.clockwise")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.yellow)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(.black.opacity(0.7), in: Capsule())
+            }
+        }
+
         if camera.mode == .video, !camera.isMicrophoneAuthorized {
             Text("Audio disattivato: permesso microfono negato")
                 .font(.caption2)
@@ -370,8 +383,8 @@ struct ContentView: View {
 
     private var zoomButtons: some View {
         VStack(spacing: 6) {
-            // Senza la ghiera zoom il valore esatto va comunque mostrato.
-            if !showZoomRing {
+            // Senza la ghiera zoom il valore esatto va mostrato, se non è già una delle tacche.
+            if !showZoomRing, !camera.zoomStops.contains(where: { abs($0 - camera.zoomFactor) < 0.05 }) {
                 Text(String(format: "%.1f×", camera.zoomFactor))
                     .font(.footnote.monospacedDigit().weight(.semibold))
                     .foregroundStyle(.yellow)
@@ -438,12 +451,14 @@ struct ContentView: View {
             Button {
                 openPanel = openPanel == .quick ? nil : .quick
             } label: {
-                Text(verbatim: "Q")
+                // A menu chiuso si deve sapere su quale profilo si sta scattando.
+                Text(verbatim: camera.activeProfile.map { "Q \($0.label)\(camera.isProfileModified ? "•" : "")" } ?? "Q")
                     .fontWeight(.bold)
                     .foregroundStyle(openPanel == .quick ? .yellow : .white)
                     .topBarTarget()
             }
             .accessibilityLabel("Menu rapido")
+            .accessibilityValue(camera.activeProfile.map { camera.isProfileModified ? String(localized: "\($0.label), modificato") : $0.label } ?? "")
             .accessibilityAddTraits(openPanel == .quick ? .isSelected : [])
             .background(.black.opacity(0.35), in: Capsule())
         }

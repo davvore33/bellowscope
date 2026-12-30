@@ -74,7 +74,18 @@ final class CameraController: NSObject, ObservableObject {
 
     @Published var mode: CaptureMode = .photo
     @Published var flashMode: AVCaptureDevice.FlashMode = .auto
-    @Published var isLivePhotoEnabled = false
+    @Published var isLivePhotoEnabled = false {
+        didSet {
+            let enabled = isLivePhotoEnabled
+            sessionQueue.async {
+                self.wantsLivePhotoAudio = enabled
+                if enabled { self.resumeAudio() }
+                self.updateAudioInput()
+            }
+        }
+    }
+    /// Sessione ferma per una chiamata o un'altra app che usa la fotocamera.
+    @Published var isSessionInterrupted = false
     @Published var isLivePhotoSupported = false
     @Published var isHDREnabled = true
     @Published var isHDRSupported = false
@@ -112,50 +123,41 @@ final class CameraController: NSObject, ObservableObject {
     @Published var focusMode: FocusMode = .continuous
     @Published var isAutoFocusSupported = false
     var isManualFocus: Bool { focusMode == .manual }
-    /// Persistito: dove tap, mezza pressione e il refresh dopo un cambio lente puntano il fuoco.
-    @Published var focusAreaMode: FocusAreaMode = .wide {
-        didSet { UserDefaults.standard.set(focusAreaMode.rawValue, forKey: DefaultsKey.focusAreaMode.rawValue) }
-    }
-    /// Punto normalizzato (0...1) del riquadro "Zona", persistito tra un lancio e l'altro.
+    /// Dove tap, mezza pressione e il refresh dopo un cambio lente puntano il fuoco.
+    @Published var focusAreaMode: FocusAreaMode = .wide
+    /// Punto normalizzato (0...1) del riquadro "Zona".
     @Published var focusZonePoint = CGPoint(x: 0.5, y: 0.5) {
         didSet {
-            UserDefaults.standard.set(Double(focusZonePoint.x), forKey: DefaultsKey.focusZoneX.rawValue)
-            UserDefaults.standard.set(Double(focusZonePoint.y), forKey: DefaultsKey.focusZoneY.rawValue)
             if meteringMode == .zone { applyExposure() }
         }
     }
     /// Misurazione dell'esposizione; in Zona usa il riquadro di `focusZonePoint`.
     @Published var meteringMode: FocusAreaMode = .wide {
         didSet {
-            UserDefaults.standard.set(meteringMode.rawValue, forKey: DefaultsKey.meteringMode.rawValue)
             applyExposure()
         }
     }
     /// Il riquadro persistente serve se almeno uno tra fuoco ed esposizione è in Zona.
     var showsZoneBox: Bool { focusAreaMode == .zone || meteringMode == .zone }
-    /// Compensazione EV in stop, persistita come la ghiera di una fotocamera.
+    /// Compensazione EV in stop.
     @Published var exposureBias: Float = 0 {
         didSet {
-            UserDefaults.standard.set(exposureBias, forKey: DefaultsKey.exposureBias.rawValue)
             applyExposure()
         }
     }
-    /// Ghiera PSM. Modo, tempo e ISO persistiti, come su una fotocamera.
+    /// Ghiera PSM.
     @Published var exposureProgram: ExposureProgram = .program {
         didSet {
-            UserDefaults.standard.set(exposureProgram.rawValue, forKey: DefaultsKey.exposureProgram.rawValue)
             applyExposure()
         }
     }
     @Published var shutterSeconds: Double = 1.0 / 125 {
         didSet {
-            UserDefaults.standard.set(shutterSeconds, forKey: DefaultsKey.shutterSeconds.rawValue)
             if exposureProgram != .program { applyExposure() }
         }
     }
     @Published var manualISO: Float = 200 {
         didSet {
-            UserDefaults.standard.set(manualISO, forKey: DefaultsKey.manualISO.rawValue)
             if exposureProgram == .manual { applyExposure() }
         }
     }
@@ -170,7 +172,7 @@ final class CameraController: NSObject, ObservableObject {
     @Published var isManualExposureSupported = false
     @Published var exposureNeedsLensSwap = false
     var isExposureProgramLocked: Bool { isRecordingVideo && exposureNeedsLensSwap }
-    /// Blocco AE: non persistito, si rilascia quando cambia il device.
+    /// Blocco AE: si rilascia quando cambia il device.
     @Published var isExposureLocked = false {
         didSet { applyExposure() }
     }
@@ -211,13 +213,9 @@ final class CameraController: NSObject, ObservableObject {
     var previewAngle: CGFloat = 90
     var captureAngle: CGFloat = 90
 
-    @Published var isHistogramEnabled = false {
-        didSet { UserDefaults.standard.set(isHistogramEnabled, forKey: DefaultsKey.histogram.rawValue) }
-    }
+    @Published var isHistogramEnabled = false
     @Published var histogram = ChannelHistogram(red: [], green: [], blue: [])
-    @Published var isZebraEnabled = false {
-        didSet { UserDefaults.standard.set(isZebraEnabled, forKey: DefaultsKey.zebra.rawValue) }
-    }
+    @Published var isZebraEnabled = false
     @Published var zebraCells: [Bool] = []
     @Published var zebraCols = 0
     @Published var zebraRows = 0
@@ -230,21 +228,15 @@ final class CameraController: NSObject, ObservableObject {
     /// Incrementato ad ogni cambiamento della libreria LUT su disco (import, pulizia): la UI
     /// ricostruisce l'albero delle cartelle da `LUTLibrary.buildTree()` quando cambia.
     @Published var lutLibraryVersion = 0
-    /// Persistita come path assoluto: `Documents/` è stabile tra un lancio e l'altro sullo
-    /// stesso dispositivo. Se il file non esiste più (LUT cancellata), `loadPersistedSettings`
-    /// semplicemente non la riattiva, invece di puntare a un URL morto.
-    @Published var activeLUTURL: URL? {
-        didSet { UserDefaults.standard.set(activeLUTURL?.path, forKey: DefaultsKey.activeLUTPath.rawValue) }
-    }
+    @Published var activeLUTURL: URL?
     @Published var lutError: String?
 
+    /// L'ultimo profilo caricato o salvato; `nil` = Base.
+    @Published var activeProfile: ProfileSlot?
+
     private enum DefaultsKey: String {
-        case photoFormat, videoResolution, videoFrameRate, activeLUTPath
-        case photoColorSpace, videoColorSpace, videoCodec, focusMode
-        case focusAreaMode, focusZoneX, focusZoneY
-        case meteringMode, exposureBias
-        case exposureProgram, shutterSeconds, manualISO
-        case histogram, zebra
+        case photoFormat, videoResolution, videoFrameRate
+        case photoColorSpace, videoColorSpace, videoCodec
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -253,7 +245,7 @@ final class CameraController: NSObject, ObservableObject {
     ]
 
     let sessionQueue = DispatchQueue(label: "local.rangefinder.Rangefinder.session")
-    private let photoOutput = AVCapturePhotoOutput()
+    let photoOutput = AVCapturePhotoOutput()
     let location = LocationTagger()
     /// Posizione dello scatto e del filmato in corso, per la libreria foto. Solo `sessionQueue`.
     private var photoLocation: CLLocation?
@@ -292,9 +284,15 @@ final class CameraController: NSObject, ObservableObject {
     var sessionExposureSettings: ExposureSettings?
     var isExposingLong = false
     private var meterObservation: NSKeyValueObservation?
-    private var sessionMode: CaptureMode = .photo
+    var sessionMode: CaptureMode = .photo
+    /// Solo `sessionQueue`: copia di `isLivePhotoEnabled`, e microfono ceduto a un'altra app.
+    var wantsLivePhotoAudio = false
+    var isAudioSuspended = false
+    /// Solo `sessionQueue`: in Video il microfono resta collegato finché si registra.
+    var isRecordingRequested = false
+    var sessionObserverTokens: [NSObjectProtocol] = []
     private var currentInput: AVCaptureDeviceInput?
-    private var audioInput: AVCaptureDeviceInput?
+    var audioInput: AVCaptureDeviceInput?
     /// Min/max in spazio "display" (quello che vede l'utente: .5-10× dietro, 1-2× davanti).
     /// Aggiornati in `configureSession`/`refreshZoomRange`.
     private var minZoom: CGFloat = 1.0
@@ -327,6 +325,8 @@ final class CameraController: NSObject, ObservableObject {
 
     override init() {
         super.init()
+        ViewSettings.reset()
+        observeSessionInterruptions()
         loadPersistedSettings()
         frameAnalyzer.onHistogram = { [weak self] histogram in
             Task { @MainActor in self?.histogram = histogram }
@@ -355,6 +355,7 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     deinit {
+        sessionObserverTokens.forEach(NotificationCenter.default.removeObserver)
         if let thermalObserverToken {
             NotificationCenter.default.removeObserver(thermalObserverToken)
         }
@@ -383,39 +384,6 @@ final class CameraController: NSObject, ObservableObject {
         }
         if let raw = d.string(forKey: DefaultsKey.videoCodec.rawValue), let value = VideoCodec(rawValue: raw) {
             videoCodec = value
-        }
-        if d.bool(forKey: DefaultsKey.histogram.rawValue) { setHistogramEnabled(true) }
-        if d.bool(forKey: DefaultsKey.zebra.rawValue) { setZebraEnabled(true) }
-        loadWhiteBalance()
-        if let raw = d.string(forKey: DefaultsKey.focusMode.rawValue), let value = FocusMode(rawValue: raw), value != .manual {
-            autoFocusMode = value
-            focusMode = value
-        }
-        if let raw = d.string(forKey: DefaultsKey.focusAreaMode.rawValue), let value = FocusAreaMode(rawValue: raw) {
-            focusAreaMode = value
-        }
-        if d.object(forKey: DefaultsKey.focusZoneX.rawValue) != nil, d.object(forKey: DefaultsKey.focusZoneY.rawValue) != nil {
-            focusZonePoint = CGPoint(x: d.double(forKey: DefaultsKey.focusZoneX.rawValue), y: d.double(forKey: DefaultsKey.focusZoneY.rawValue))
-        }
-        if let raw = d.string(forKey: DefaultsKey.meteringMode.rawValue), let value = FocusAreaMode(rawValue: raw) {
-            meteringMode = value
-        }
-        exposureBias = d.float(forKey: DefaultsKey.exposureBias.rawValue)
-        if d.object(forKey: DefaultsKey.shutterSeconds.rawValue) != nil {
-            shutterSeconds = d.double(forKey: DefaultsKey.shutterSeconds.rawValue)
-        }
-        if d.object(forKey: DefaultsKey.manualISO.rawValue) != nil {
-            manualISO = d.float(forKey: DefaultsKey.manualISO.rawValue)
-        }
-        if let raw = d.string(forKey: DefaultsKey.exposureProgram.rawValue), let value = ExposureProgram(rawValue: raw) {
-            exposureProgram = value
-            sessionExposureProgram = value
-        }
-        if let path = d.string(forKey: DefaultsKey.activeLUTPath.rawValue) {
-            let url = URL(fileURLWithPath: path)
-            if FileManager.default.fileExists(atPath: url.path) {
-                setActiveLUT(url)
-            }
         }
     }
 
@@ -512,7 +480,10 @@ final class CameraController: NSObject, ObservableObject {
             break
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .audio) { [weak self] granted in
-                guard !granted else { return }
+                guard !granted else {
+                    self?.sessionQueue.async { self?.updateAudioInput() }
+                    return
+                }
                 Task { @MainActor in self?.isMicrophoneAuthorized = false }
             }
         default:
@@ -547,6 +518,9 @@ final class CameraController: NSObject, ObservableObject {
         Task { @MainActor in self.mode = newMode }
         sessionQueue.async {
             self.sessionMode = newMode
+            // Cambiando modo si riprova: il microfono ceduto torna disponibile.
+            self.isAudioSuspended = false
+            self.updateAudioInput()
             self.reapplyVideoFormat()
         }
     }
@@ -642,10 +616,6 @@ final class CameraController: NSObject, ObservableObject {
         session.addInput(input)
         currentInput = input
 
-        if audioInput == nil, let mic = AVCaptureDevice.default(for: .audio), let micInput = try? AVCaptureDeviceInput(device: mic), session.canAddInput(micInput) {
-            session.addInput(micInput)
-            audioInput = micInput
-        }
         for output in [photoOutput, movieOutput, frameAnalyzer.output, lutRenderer.output] as [AVCaptureOutput] {
             if session.canAddOutput(output), !session.outputs.contains(output) {
                 session.addOutput(output)
@@ -703,6 +673,7 @@ final class CameraController: NSObject, ObservableObject {
         // lunga della pipeline): solo dopo compargono i formati ProRAW in availableRawPhotoPixelFormatTypes.
         let livePhotoSupported = photoOutput.isLivePhotoCaptureSupported
         photoOutput.isLivePhotoCaptureEnabled = livePhotoSupported
+        updateAudioInput()
         let proRawSupported = photoOutput.isAppleProRAWSupported
         if proRawSupported {
             photoOutput.isAppleProRAWEnabled = true
@@ -873,7 +844,6 @@ final class CameraController: NSObject, ObservableObject {
             } else {
                 self.autoFocusMode = mode
                 self.manualLensPosition = nil
-                UserDefaults.standard.set(mode.rawValue, forKey: DefaultsKey.focusMode.rawValue)
             }
             self.applyManualSettings()
         }
@@ -962,6 +932,23 @@ final class CameraController: NSObject, ObservableObject {
         applyZoom(min(max(requestedZoom, minZoom), maxZoom), on: device)
         let stops = ZoomMath.zoomStops(minZoom: minZoom, maxZoom: maxZoom)
         Task { @MainActor in self.zoomStops = stops }
+    }
+
+    /// Solo `sessionQueue`: rimette in pari il device dopo il caricamento di un profilo, cambiando
+    /// obiettivo se le impostazioni lo richiedono.
+    func reapplySession(zoom: CGFloat) {
+        guard let current = device else { return }
+        requestedZoom = min(max(zoom, minZoom), maxZoom)
+        guard let target = deviceForZoom(requestedZoom) else { return }
+        if target != current, !movieOutput.isRecording {
+            install(target, position: current.position, zoom: requestedZoom)
+        } else {
+            reapplyVideoFormat()
+            applyHDRPreference(on: current, enabled: isHDREnabled)
+            publishManualState(for: current)
+            if focusAreaMode == .zone { focus(at: focusZonePoint) }
+            applyExposure()
+        }
     }
 
     /// Delta di zoom relativo (in spazio "display"), pensato per essere chiamato ad ogni evento di
@@ -1129,6 +1116,10 @@ final class CameraController: NSObject, ObservableObject {
     func startVideoRecording() {
         sessionQueue.async {
             guard !self.movieOutput.isRecording else { return }
+            self.isRecordingRequested = true
+            self.isAudioSuspended = false
+            // Prima di `startRecording`: a registrazione avviata la sessione non si tocca.
+            self.updateAudioInput()
             if let device = self.device, device.hasTorch, self.flashMode != .off {
                 try? device.lockForConfiguration()
                 device.torchMode = .on
@@ -1261,6 +1252,11 @@ extension ProcessInfo.ThermalState {
 
 extension CameraController: AVCaptureFileOutputRecordingDelegate {
     func fileOutput(_ output: AVCaptureFileOutput, didFinishRecordingTo outputFileURL: URL, from connections: [AVCaptureConnection], error: Error?) {
+        // Fine registrazione (anche per errore): si scollega il microfono.
+        sessionQueue.async {
+            self.isRecordingRequested = false
+            self.updateAudioInput()
+        }
         Task { @MainActor in self.stopRecordingTimer() }
         guard error == nil else {
             Task { @MainActor in EventLog.shared.add("Camera", "errore video: \(error!.localizedDescription)") }

@@ -59,6 +59,22 @@ Ritratto, Panorama, Notte, raffica, supporto iPad, widget, telecomando da Apple 
 - ProRAW sui dispositivi che lo supportano
 - Zebra spostata tra le funzioni sperimentali
 
+## Problemi noti nella 1.0
+
+- Il microfono viene collegato già all'avvio: aprendo l'app la musica di altre app si ferma, e se la si fa ripartire l'anteprima resta congelata (per sbloccarla va chiusa e riaperta l'app). Ricavato dal codice e segnalato sull'iPhone il 2026-12-30; corretto nella 1.1 (in Video il microfono si collega solo durante la registrazione).
+
+## Versione 1.2 — Audio
+
+- Interruttore "Monitor audio" in Video, spento di default e salvabile in C1-C3: collega il microfono già in anteprima. Con un avviso visibile: "col monitor acceso la musica si ferma"
+- Livelli (VU) con picco, una barra per canale
+- Spettro delle frequenze (verificare sul telefono che conviva con la registrazione)
+- Selettore dei canali del microfono: quali canali registrare, con i livelli di ciascuno; va disegnato per N canali, perché in seguito arriveranno i microfoni e le interfacce USB
+- Mono/Stereo sul microfono interno (stereo da iOS 18, dove supportato)
+- Qualità: AAC standard o alto, e PCM non compresso (da verificare sul dispositivo)
+- Riduzione del rumore del vento (iOS 18, con lo stereo)
+- Qualità e canali persistiti come i formati, fuori dai profili
+- A tendere: supporto ai microfoni USB (e scelta tra frontale, posteriore, in basso, esterno)
+
 ## Versione successiva
 
 - Stabilizzazione video (oggi non attivata)

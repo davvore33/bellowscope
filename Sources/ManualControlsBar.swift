@@ -67,7 +67,6 @@ struct ManualControlsButtons: View {
 struct ManualControlsPanel: View {
     @ObservedObject var camera: CameraController
     @Binding var openPanel: ManualPanel?
-    @AppStorage(RingSettings.showFocus) private var showFocusRing = true
 
     private let kelvinRange: ClosedRange<Float> = 2500...10000
 
@@ -197,9 +196,9 @@ struct ManualControlsPanel: View {
         }
     }
 
-    /// MF si comanda solo dalla ghiera: senza ghiera (o senza lente regolabile) non si offre.
+    /// MF si comanda dalla ghiera fuoco: senza lente regolabile non si offre.
     private var availableFocusModes: [FocusMode] {
-        FocusMode.allCases.filter { $0 != .manual || (showFocusRing && camera.isManualFocusSupported) }
+        FocusMode.allCases.filter { $0 != .manual || camera.isManualFocusSupported }
     }
 
     @ViewBuilder

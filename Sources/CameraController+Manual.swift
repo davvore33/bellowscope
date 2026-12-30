@@ -31,7 +31,6 @@ extension CameraController {
             } else if let kelvin {
                 self.wbKelvin = kelvin
             }
-            self.persistWhiteBalance()
             self.applyManualSettings()
         }
     }
@@ -40,7 +39,6 @@ extension CameraController {
         sessionQueue.async {
             self.wbPreset = .kelvin
             self.wbTint = tint
-            self.persistWhiteBalance()
             self.applyManualSettings()
         }
     }
@@ -54,7 +52,6 @@ extension CameraController {
             self.wbPreset = .kelvin
             self.wbKelvin = min(max(values.temperature, 2500), 10000)
             self.wbTint = min(max(values.tint, -50), 50)
-            self.persistWhiteBalance()
             self.applyManualSettings()
         }
     }
@@ -165,20 +162,5 @@ extension CameraController {
             self.focusNeedsLensSwap = focusNeedsSwap
             self.whiteBalanceNeedsLensSwap = wbNeedsSwap
         }
-    }
-
-    private func persistWhiteBalance() {
-        let d = UserDefaults.standard
-        d.set(wbPreset.rawValue, forKey: "whiteBalancePreset")
-        d.set(wbKelvin, forKey: "whiteBalanceKelvin")
-        d.set(wbTint, forKey: "whiteBalanceTint")
-    }
-
-    func loadWhiteBalance() {
-        let d = UserDefaults.standard
-        guard let raw = d.string(forKey: "whiteBalancePreset"), let preset = WhiteBalancePreset(rawValue: raw) else { return }
-        wbPreset = preset
-        wbKelvin = d.float(forKey: "whiteBalanceKelvin")
-        wbTint = d.float(forKey: "whiteBalanceTint")
     }
 }

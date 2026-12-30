@@ -140,6 +140,18 @@ enum LUTLibrary {
         return destination
     }
 
+    static func relativePath(of url: URL) -> String? {
+        let parts = url.pathComponents
+        guard let index = parts.lastIndex(of: directory.lastPathComponent), index + 1 < parts.count else { return nil }
+        return parts[(index + 1)...].joined(separator: "/")
+    }
+
+    /// `nil` se nel frattempo il file è stato cancellato.
+    static func url(forRelativePath path: String) -> URL? {
+        let url = directory.appendingPathComponent(path)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
     static func title(for url: URL) -> String {
         url.deletingPathExtension().lastPathComponent
     }

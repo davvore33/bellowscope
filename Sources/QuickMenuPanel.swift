@@ -10,7 +10,111 @@ struct QuickMenuPanel: View {
     let openSettings: () -> Void
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    /// Riscontro sotto la riga dei profili dopo un salvataggio o un tocco su uno slot vuoto.
+    @State private var profileNote: String?
+    /// Slot pieno in attesa di conferma prima di essere sovrascritto.
+    @State private var overwriteSlot: ProfileSlot?
+    @State private var pressedChip: String?
+
     var body: some View {
+        VStack(spacing: 6) {
+            profileRow
+            grid
+        }
+        .padding(8)
+        .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, 10)
+    }
+
+    private var profileRow: some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 6) {
+                profileChip("Base", slot: nil, isEmpty: false)
+                ForEach(ProfileSlot.allCases, id: \.self) { slot in
+                    profileChip(slot.label, slot: slot, isEmpty: slot.load() == nil)
+                }
+            }
+            Text(verbatim: profileNote ?? String(localized: "Tocca per caricare, tieni premuto per salvare."))
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.7))
+        }
+        .disabled(camera.isRecordingVideo)
+        .opacity(camera.isRecordingVideo ? 0.35 : 1)
+        // Il riscontro lascia di nuovo il posto all'istruzione.
+        .task(id: profileNote) {
+            guard profileNote != nil, (try? await Task.sleep(for: .seconds(3))) != nil else { return }
+            profileNote = nil
+        }
+        .confirmationDialog(
+            String(localized: "Sovrascrivi \(overwriteSlot?.label ?? "")?"),
+            isPresented: Binding(get: { overwriteSlot != nil }, set: { if !$0 { overwriteSlot = nil } }),
+            titleVisibility: .visible, presenting: overwriteSlot
+        ) { slot in
+            Button("Sovrascrivi", role: .destructive) { save(slot) }
+            Button("Annulla", role: .cancel) {}
+        }
+    }
+
+    private func profileChip(_ title: String, slot: ProfileSlot?, isEmpty: Bool) -> some View {
+        let isActive = camera.activeProfile == slot
+        let isModified = isActive && camera.isProfileModified
+        let shape = RoundedRectangle(cornerRadius: 8)
+        return Text(verbatim: isEmpty ? "\(title) +" : isModified ? "\(title) •" : title)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(isActive ? .black : .white)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(isActive ? AnyShapeStyle(.yellow) : AnyShapeStyle(.white.opacity(isEmpty ? 0 : 0.12)), in: shape)
+            .overlay {
+                if isEmpty, !isActive {
+                    shape.strokeBorder(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                }
+            }
+            .contentShape(Rectangle())
+            .scaleEffect(pressedChip == title ? 0.93 : 1)
+            .animation(.easeOut(duration: 0.15), value: pressedChip)
+            .onTapGesture {
+                if let slot, isEmpty {
+                    show(String(localized: "\(slot.label) è vuoto: tieni premuto per salvare."))
+                } else {
+                    let missingLUT = camera.applyProfile(slot)
+                    profileNote = nil
+                    if let missingLUT { show(String(localized: "La LUT \(missingLUT) non c'è più.")) }
+                }
+            }
+            .onLongPressGesture {
+                if let slot { requestSave(slot, isEmpty: isEmpty) }
+            } onPressingChanged: { pressing in
+                pressedChip = pressing ? title : nil
+            }
+            .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
+            .accessibilityValue(isEmpty ? String(localized: "vuoto") : isModified ? String(localized: "modificato") : "")
+            .accessibilityActions {
+                if let slot {
+                    Button("Salva le impostazioni attuali") { requestSave(slot, isEmpty: isEmpty) }
+                }
+            }
+    }
+
+    private func requestSave(_ slot: ProfileSlot, isEmpty: Bool) {
+        if isEmpty {
+            save(slot)
+        } else {
+            overwriteSlot = slot
+        }
+    }
+
+    private func save(_ slot: ProfileSlot) {
+        camera.saveProfile(slot)
+        show(String(localized: "Salvato in \(slot.label)."))
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    private func show(_ note: String) {
+        profileNote = note
+        AccessibilityNotification.Announcement(note).post()
+    }
+
+    private var grid: some View {
         // 11 riquadri: 3 colonne in verticale, 6 in orizzontale.
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: verticalSizeClass == .compact ? 6 : 3), spacing: 6) {
             tile(String(localized: "Area AF"), camera.focusAreaMode.label) {
@@ -56,9 +160,6 @@ struct QuickMenuPanel: View {
             }
             tile(String(localized: "Impostazioni"), String(localized: "Tutte"), action: openSettings)
         }
-        .padding(8)
-        .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 14))
-        .padding(.horizontal, 10)
     }
 
     /// Il formato davvero usato: un RAW salvato non vale dove il RAW non è offerto.

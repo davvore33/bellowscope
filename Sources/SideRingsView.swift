@@ -3,7 +3,6 @@ import SwiftUI
 /// Chiavi delle preferenze sulle ghiere, condivise tra mirino e impostazioni.
 enum RingSettings {
     static let showZoom = "showZoomRing"
-    static let showFocus = "showFocusRing"
     static let swapSides = "swapRingSides"
 }
 
@@ -12,11 +11,10 @@ enum RingSettings {
 struct SideRingsView: View {
     @ObservedObject var camera: CameraController
     let ringHeight: CGFloat
-    @AppStorage(RingSettings.showZoom) private var showZoom = true
-    @AppStorage(RingSettings.showFocus) private var showFocus = true
+    @AppStorage(RingSettings.showZoom) private var showZoom = false
     @AppStorage(RingSettings.swapSides) private var swapSides = false
 
-    private var showsFocusRing: Bool { showFocus && camera.isManualFocus }
+    private var showsFocusRing: Bool { camera.isManualFocus }
 
     var body: some View {
         HStack(alignment: .top) {
