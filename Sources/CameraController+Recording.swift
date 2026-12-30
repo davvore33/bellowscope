@@ -115,7 +115,11 @@ extension CameraController {
     func setUsesNewRecorder(_ enabled: Bool) {
         Task { @MainActor in
             self.usesNewRecorder = enabled
-            self.sessionQueue.async { self.reapplyVideoFormat() }
+            self.sessionQueue.async {
+                self.reapplyVideoFormat()
+                // Il monitor vale solo col nuovo registratore.
+                self.updateAudioInput()
+            }
         }
     }
 
@@ -137,11 +141,18 @@ extension CameraController {
         }
         beginRecordingBackgroundTask(for: url)
         let audioOutput = recorder.audioOutput
+        let quality = audioQuality
         recorder.start(.init(
             url: url,
             videoSettings: videoSettings,
-            audioSettings: { audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) },
+            audioSettings: { format in
+                guard let stream = format.flatMap(CMAudioFormatDescriptionGetStreamBasicDescription)?.pointee else {
+                    return audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov)
+                }
+                return quality.writerSettings(sampleRate: stream.mSampleRate, channels: Int(stream.mChannelsPerFrame))
+            },
             expectsAudio: audioInput != nil,
+            disabledChannels: disabledAudioChannels,
             transform: CGAffineTransform(rotationAngle: captureAngle * .pi / 180),
             metadata: movieLocation.map { [Geotag.movieMetadata(for: $0)] } ?? [],
             fps: videoFrameRate,

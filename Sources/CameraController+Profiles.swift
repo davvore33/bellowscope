@@ -29,6 +29,8 @@ struct CameraProfile: Codable, Equatable {
     var grid = false
     var level = false
     var zoomRing = false
+    /// Opzionale: i profili salvati prima non ce l'hanno.
+    var monitor: Bool?
 
     /// Lo stato di partenza a ogni avvio: tutto spento o automatico.
     static let base = CameraProfile()
@@ -103,7 +105,8 @@ extension CameraController {
             lut: activeLUTURL.flatMap(LUTLibrary.relativePath(of:)),
             histogram: isHistogramEnabled, zebra: isZebraEnabled,
             grid: defaults.bool(forKey: ViewSettings.grid), level: defaults.bool(forKey: ViewSettings.level),
-            zoomRing: defaults.bool(forKey: RingSettings.showZoom)
+            zoomRing: defaults.bool(forKey: RingSettings.showZoom),
+            monitor: audioMonitor ? true : nil
         )
     }
 
@@ -141,6 +144,7 @@ extension CameraController {
         exposureProgram = program
         setHistogramEnabled(profile.histogram)
         setZebraEnabled(profile.zebra)
+        setAudioMonitor(profile.monitor ?? false)
         let lutURL = profile.lut.flatMap(LUTLibrary.url(forRelativePath:))
         setActiveLUT(lutURL)
 

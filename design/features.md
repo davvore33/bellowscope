@@ -35,3 +35,7 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Stabilizzazione | `testFramesCapturedBeforeStartAreSkipped` | da provare |
 | Spazio libero | `testRemainingMinutes` | da provare |
 | Otturatore a 180° | `testHalfFrameShutter` | da provare |
+| Livelli audio e monitor | `testLevelsPerChannel` `testPeakIsHeldThenReleased` | da provare |
+| Scelta dei canali | `testChannelSelectionNeverLeavesNone` `testKeepingDropsTheDisabledChannel` `testPipelineRecordsOnlySelectedChannelsInEachQuality` | da provare |
+| Qualità audio (AAC, PCM) | `testMoreThanTwoChannelsAreWrittenAsPCM` `testPipelineRecordsOnlySelectedChannelsInEachQuality` | da provare |
+| Stereo e riduzione del vento | | da provare |

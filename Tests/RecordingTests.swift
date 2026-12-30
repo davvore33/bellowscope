@@ -131,7 +131,7 @@ final class RecordingTests: XCTestCase {
     func testAudioGapsDoNotShortenTheTrack() throws {
         let parameters = RecordingPipeline.Parameters.testParameters(expectsAudio: true)
         let writer = try MovieWriter(configuration: .init(url: parameters.url, videoSettings: parameters.videoSettings,
-                                                          audioSettings: parameters.audioSettings()), startTime: .zero)
+                                                          audioSettings: parameters.audioSettings(nil)), startTime: .zero)
         defer { try? FileManager.default.removeItem(at: parameters.url) }
         for frame in 0..<60 {
             _ = writer.appendVideo(try Samples.video(at: Double(frame) / 30), frameDuration: CMTime(value: 1, timescale: 30))
@@ -183,7 +183,7 @@ extension RecordingPipeline.Parameters {
         .init(
             url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mov"),
             videoSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 240],
-            audioSettings: { [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 1] },
+            audioSettings: { _ in [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 1] },
             expectsAudio: expectsAudio,
             fps: 30,
             clock: { .zero }

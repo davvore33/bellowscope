@@ -107,6 +107,10 @@ struct QualitySettingsSheet: View {
                     }
                 }
 
+                if camera.mode == .video {
+                    audioSection
+                }
+
                 Section {
                     Picker("Area fuoco", selection: Binding(
                         get: { camera.focusAreaMode },
@@ -193,6 +197,58 @@ struct QualitySettingsSheet: View {
             .navigationTitle("Impostazioni")
             .navigationBarTitleDisplayMode(.inline)
         }
+    }
+
+    private var audioSection: some View {
+        Section {
+            Toggle("Monitor audio", isOn: Binding(
+                get: { camera.audioMonitor },
+                set: { camera.setAudioMonitor($0) }
+            ))
+            Picker("Qualità audio", selection: $camera.audioQuality) {
+                ForEach(AudioQuality.allCases, id: \.self) { quality in
+                    Text(quality.label).tag(quality)
+                }
+            }
+            if #available(iOS 18.0, *) {
+                Picker("Microfono", selection: Binding(
+                    get: { camera.audioStereo },
+                    set: { camera.setAudioStereo($0) }
+                )) {
+                    Text("Mono").tag(false)
+                    Text("Stereo").tag(true)
+                }
+                if camera.audioStereo {
+                    Toggle("Riduzione vento", isOn: Binding(
+                        get: { camera.windReduction },
+                        set: { camera.setWindReduction($0) }
+                    ))
+                }
+            }
+            if camera.audioChannelCount > 1 {
+                ForEach(0..<camera.audioChannelCount, id: \.self) { channel in
+                    Toggle("Canale \(channel + 1)", isOn: Binding(
+                        get: { !camera.disabledAudioChannels.contains(channel) },
+                        set: { isOn in
+                            if isOn {
+                                camera.disabledAudioChannels.remove(channel)
+                            } else {
+                                camera.disabledAudioChannels.insert(channel)
+                            }
+                        }
+                    ))
+                }
+            }
+        } header: {
+            Text("Audio")
+        } footer: {
+            if camera.canPauseRecording {
+                Text("Col monitor acceso la musica di altre app si ferma. I canali compaiono quando il microfono è collegato.")
+            } else {
+                Text("Richiede il Nuovo registratore video, in Sperimentale.")
+            }
+        }
+        .disabled(!camera.canPauseRecording || camera.isRecordingVideo)
     }
 
     private func label(for format: PhotoFormat) -> String {

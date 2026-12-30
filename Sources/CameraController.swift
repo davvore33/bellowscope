@@ -107,6 +107,24 @@ final class CameraController: NSObject, ObservableObject {
         didSet { UserDefaults.standard.set(videoStabilization.rawValue, forKey: DefaultsKey.videoStabilization.rawValue) }
     }
     @Published var availableStabilizations: [VideoStabilization] = [.off]
+    /// Microfono collegato anche in anteprima, per vedere i livelli. Spento a ogni avvio.
+    @Published var audioMonitor = false
+    /// Qualità, stereo, vento e canali restano salvati, come i formati.
+    @Published var audioQuality: AudioQuality = .standard {
+        didSet { UserDefaults.standard.set(audioQuality.rawValue, forKey: DefaultsKey.audioQuality.rawValue) }
+    }
+    @Published var audioStereo = false {
+        didSet { UserDefaults.standard.set(audioStereo, forKey: DefaultsKey.audioStereo.rawValue) }
+    }
+    @Published var windReduction = false {
+        didSet { UserDefaults.standard.set(windReduction, forKey: DefaultsKey.windReduction.rawValue) }
+    }
+    @Published var disabledAudioChannels: Set<Int> = [] {
+        didSet { UserDefaults.standard.set(disabledAudioChannels.sorted(), forKey: DefaultsKey.disabledAudioChannels.rawValue) }
+    }
+    /// Quanti canali porta il microfono collegato; 0 finché non è arrivato audio.
+    @Published var audioChannelCount = 0
+    let audioMeter = AudioMeter()
     @Published var recordingDuration: TimeInterval = 0
     @Published var focusPoint: CGPoint?
     /// Specchia `ProcessInfo.processInfo.thermalState`: in `.critical` interrompiamo da soli la
@@ -252,6 +270,7 @@ final class CameraController: NSObject, ObservableObject {
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate
         case photoColorSpace, videoColorSpace, videoCodec, newRecorder, videoStabilization
+        case audioQuality, audioStereo, windReduction, disabledAudioChannels
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -314,6 +333,10 @@ final class CameraController: NSObject, ObservableObject {
     var isAudioSuspended = false
     /// Solo `sessionQueue`: in Video il microfono resta collegato finché si registra.
     var isRecordingRequested = false
+    /// Solo `sessionQueue`: copie delle scelte audio.
+    var wantsAudioMonitor = false
+    var sessionAudioStereo = false
+    var sessionWindReduction = false
     var sessionObserverTokens: [NSObjectProtocol] = []
     private var currentInput: AVCaptureDeviceInput?
     var audioInput: AVCaptureDeviceInput?
@@ -352,6 +375,7 @@ final class CameraController: NSObject, ObservableObject {
         ViewSettings.reset()
         observeSessionInterruptions()
         observeRecorder()
+        observeAudioLevels()
         loadPersistedSettings()
         frameAnalyzer.onHistogram = { [weak self] histogram in
             Task { @MainActor in self?.histogram = histogram }
@@ -392,6 +416,12 @@ final class CameraController: NSObject, ObservableObject {
     private func loadPersistedSettings() {
         let d = UserDefaults.standard
         usesNewRecorder = d.bool(forKey: DefaultsKey.newRecorder.rawValue)
+        audioQuality = d.string(forKey: DefaultsKey.audioQuality.rawValue).flatMap(AudioQuality.init(rawValue:)) ?? .standard
+        audioStereo = d.bool(forKey: DefaultsKey.audioStereo.rawValue)
+        windReduction = d.bool(forKey: DefaultsKey.windReduction.rawValue)
+        sessionAudioStereo = audioStereo
+        sessionWindReduction = windReduction
+        disabledAudioChannels = Set(d.array(forKey: DefaultsKey.disabledAudioChannels.rawValue) as? [Int] ?? [])
         if let raw = d.string(forKey: DefaultsKey.videoStabilization.rawValue), let value = VideoStabilization(rawValue: raw) {
             videoStabilization = value
         }

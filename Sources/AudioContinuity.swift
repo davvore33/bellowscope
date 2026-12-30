@@ -38,25 +38,17 @@ enum AudioContinuity {
     /// Un blocco PCM di `frames` campioni: silenzio, oppure quelli di `source` da `offset` in poi.
     private static func block(frames: Int, at time: CMTime, format: CMFormatDescription,
                               copying source: CMSampleBuffer? = nil, from offset: Int = 0) -> CMSampleBuffer? {
-        let audioFormat = AVAudioFormat(cmAudioFormatDescription: format)
-        guard frames > 0, let buffer = AVAudioPCMBuffer(pcmFormat: audioFormat, frameCapacity: AVAudioFrameCount(frames)) else { return nil }
-        buffer.frameLength = AVAudioFrameCount(frames)
         if let source {
-            guard CMSampleBufferCopyPCMDataIntoAudioBufferList(source, at: Int32(offset), frameCount: Int32(frames),
-                                                               into: buffer.mutableAudioBufferList) == noErr else { return nil }
-        } else {
-            for plane in UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList) {
-                if let data = plane.mData { memset(data, 0, Int(plane.mDataByteSize)) }
-            }
+            return AudioSamples.pcm(source, from: offset).flatMap { AudioSamples.sample(from: $0, at: time) }
         }
-        var timing = CMSampleTimingInfo(duration: CMTime(value: 1, timescale: CMTimeScale(audioFormat.sampleRate)),
-                                        presentationTimeStamp: time, decodeTimeStamp: .invalid)
-        var sample: CMSampleBuffer?
-        CMSampleBufferCreate(allocator: nil, dataBuffer: nil, dataReady: false, makeDataReadyCallback: nil, refcon: nil,
-                             formatDescription: format, sampleCount: frames, sampleTimingEntryCount: 1,
-                             sampleTimingArray: &timing, sampleSizeEntryCount: 0, sampleSizeArray: nil, sampleBufferOut: &sample)
-        guard let sample, CMSampleBufferSetDataBufferFromAudioBufferList(sample, blockBufferAllocator: nil, blockBufferMemoryAllocator: nil,
-                                                                         flags: 0, bufferList: buffer.audioBufferList) == noErr else { return nil }
-        return sample
+        guard frames > 0, let stream = CMAudioFormatDescriptionGetStreamBasicDescription(format) else { return nil }
+        let channels = Int(stream.pointee.mChannelsPerFrame)
+        guard let audioFormat = AVAudioFormat(streamDescription: stream, channelLayout: channels > 2 ? AudioSamples.discreteLayout(channels: channels) : nil),
+              let buffer = AVAudioPCMBuffer(pcmFormat: audioFormat, frameCapacity: AVAudioFrameCount(frames)) else { return nil }
+        buffer.frameLength = AVAudioFrameCount(frames)
+        for plane in UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList) {
+            if let data = plane.mData { memset(data, 0, Int(plane.mDataByteSize)) }
+        }
+        return AudioSamples.sample(from: buffer, at: time)
     }
 }

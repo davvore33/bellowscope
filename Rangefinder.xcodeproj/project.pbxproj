@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		02AC2AB23311BB27CA24BA29 /* RecordingSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D22313F41F50B9C473937B /* RecordingSupport.swift */; };
 		06264868F9700817DAEBB0F9 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE88F8A18B611656390AA74B /* AboutView.swift */; };
+		0C17A2C2DA2E06E0233BF508 /* AudioSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B04EA280A36B8D81B0232C1 /* AudioSupport.swift */; };
 		0D978257E8B18F63B2361F8B /* CameraController+Rotation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC7D16AAE57E0585752A599 /* CameraController+Rotation.swift */; };
 		0ED7EFB4D699BD1F68952BE1 /* LUTLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70EB043E659BD584352636D7 /* LUTLibrary.swift */; };
 		0F5C13E5A9946398D5881152 /* HistogramView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBFFD9D8DCFEB219E7BC158 /* HistogramView.swift */; };
@@ -35,6 +36,7 @@
 		6DAA6713D373A8D8DF633A66 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1847BCA62891D8CB31CD1B01 /* OnboardingView.swift */; };
 		71DE62C6029FABA17FB40A9D /* LUTFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACEED50BADB483EA06F5A1C /* LUTFilterTests.swift */; };
 		7665D184A40031DED83AA614 /* ExposureMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C163098F4D4F710E28C730 /* ExposureMathTests.swift */; };
+		77A4F6560AD7098954426B29 /* AudioTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B79632029ACDDC2FA11F61D2 /* AudioTests.swift */; };
 		7D85A427791AC2F28BE03F4C /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 054EDBF454BA1F2EFBE591BC /* CameraController.swift */; };
 		879C9934106EC7FE62904F15 /* GridOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA511B768C44BC596C91BC6C /* GridOverlayView.swift */; };
 		8B43712B9682E6825AC60FC6 /* GeotagTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB22152FA0083CE11B80C7F /* GeotagTests.swift */; };
@@ -94,6 +96,7 @@
 		299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialZoomControllerTests.swift; sourceTree = "<group>"; };
 		35FD6BB25B35F30391B76B96 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		3ABDAE2923BDD1CE808CF2C9 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		3B04EA280A36B8D81B0232C1 /* AudioSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSupport.swift; sourceTree = "<group>"; };
 		412B3F5488ADD4340775BF5E /* Rangefinder.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Rangefinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		42FB2F1A3AF7FD7D52C6C163 /* LevelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelTests.swift; sourceTree = "<group>"; };
 		4528631B1E441AC4BC5B8A49 /* CaptureEventCatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureEventCatcher.swift; sourceTree = "<group>"; };
@@ -120,6 +123,7 @@
 		A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTPreviewRenderer.swift; sourceTree = "<group>"; };
 		B37093E4485F79FE09EF80A7 /* ArcRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcRingView.swift; sourceTree = "<group>"; };
 		B6382F048F75028089F2B703 /* RingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingControlView.swift; sourceTree = "<group>"; };
+		B79632029ACDDC2FA11F61D2 /* AudioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTests.swift; sourceTree = "<group>"; };
 		BA511B768C44BC596C91BC6C /* GridOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridOverlayView.swift; sourceTree = "<group>"; };
 		BD5EC824DFC19164B42B7574 /* MovieWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieWriter.swift; sourceTree = "<group>"; };
 		C1737FC857C9B8D341FCCDD5 /* LUTParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTParserTests.swift; sourceTree = "<group>"; };
@@ -146,6 +150,7 @@
 				B37093E4485F79FE09EF80A7 /* ArcRingView.swift */,
 				129C3B4752ABF539854110F8 /* Assets.xcassets */,
 				2034C1095D19C8784247DD0C /* AudioContinuity.swift */,
+				3B04EA280A36B8D81B0232C1 /* AudioSupport.swift */,
 				054EDBF454BA1F2EFBE591BC /* CameraController.swift */,
 				1FB7DA6A5BBC8C47414E433F /* CameraController+Audio.swift */,
 				642E796ED562BB5C01F5A159 /* CameraController+Exposure.swift */,
@@ -195,6 +200,7 @@
 		5BD48B4433A92FD27798330B /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				B79632029ACDDC2FA11F61D2 /* AudioTests.swift */,
 				299A50D3ACABD4764DD5FAFD /* DialZoomControllerTests.swift */,
 				C1C163098F4D4F710E28C730 /* ExposureMathTests.swift */,
 				0DB22152FA0083CE11B80C7F /* GeotagTests.swift */,
@@ -329,6 +335,7 @@
 				06264868F9700817DAEBB0F9 /* AboutView.swift in Sources */,
 				FB06E3F8FCA16A082A9BFA79 /* ArcRingView.swift in Sources */,
 				AF577634CE931E231B6BF569 /* AudioContinuity.swift in Sources */,
+				0C17A2C2DA2E06E0233BF508 /* AudioSupport.swift in Sources */,
 				16B2A510E6DE602457721D24 /* CameraController+Audio.swift in Sources */,
 				DEB88E1D6160B629094D6C92 /* CameraController+Exposure.swift in Sources */,
 				EDCA332B5AE45D48DCCED875 /* CameraController+Manual.swift in Sources */,
@@ -375,6 +382,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				77A4F6560AD7098954426B29 /* AudioTests.swift in Sources */,
 				CAEA0AA8DBACFB3B98132C1E /* DialZoomControllerTests.swift in Sources */,
 				7665D184A40031DED83AA614 /* ExposureMathTests.swift in Sources */,
 				8B43712B9682E6825AC60FC6 /* GeotagTests.swift in Sources */,

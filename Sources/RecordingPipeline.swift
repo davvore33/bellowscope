@@ -6,9 +6,11 @@ final class RecordingPipeline: NSObject {
     struct Parameters {
         var url: URL
         var videoSettings: [String: Any]?
-        /// Letta quando parte la scrittura, con il microfono ormai collegato.
-        var audioSettings: () -> [String: Any]?
+        /// Letta quando parte la scrittura, col formato del primo blocco audio (se è arrivato).
+        var audioSettings: (CMFormatDescription?) -> [String: Any]?
         var expectsAudio: Bool
+        /// I canali del microfono da non registrare.
+        var disabledChannels: Set<Int> = []
         var transform: CGAffineTransform = .identity
         var metadata: [AVMetadataItem] = []
         var fps: Int
@@ -39,6 +41,11 @@ final class RecordingPipeline: NSObject {
     let audioOutput = AVCaptureAudioDataOutput()
     /// Chiamata una volta per ogni `start`, su una coda qualsiasi.
     var onFinish: ((Result) -> Void)?
+    /// I livelli dei canali in arrivo, anche senza registrare (monitor). Circa 15 volte al secondo.
+    var onLevels: (([ChannelLevel]) -> Void)?
+    private static let levelsInterval = 0.066
+    private var lastLevels = 0.0
+    private var disabledChannels: Set<Int> = []
 
     private let queue = DispatchQueue(label: "local.rangefinder.Rangefinder.recording")
     /// Solo `queue`.
@@ -78,6 +85,7 @@ final class RecordingPipeline: NSObject {
             report.fps = parameters.fps
             report.thermalStart = ProcessInfo.processInfo.thermalState.label
             url = parameters.url
+            disabledChannels = parameters.disabledChannels
             timeline = PauseTimeline()
             clock = parameters.clock
             startClock = parameters.clock()
@@ -134,7 +142,7 @@ final class RecordingPipeline: NSObject {
             do {
                 let writer = try MovieWriter(configuration: .init(
                     url: parameters.url, videoSettings: parameters.videoSettings,
-                    audioSettings: parameters.expectsAudio ? parameters.audioSettings() : nil,
+                    audioSettings: parameters.expectsAudio ? parameters.audioSettings(pending.first.flatMap(CMSampleBufferGetFormatDescription)) : nil,
                     transform: parameters.transform, metadata: parameters.metadata
                 ), startTime: time)
                 if let format = CMSampleBufferGetFormatDescription(sample) {
@@ -157,9 +165,12 @@ final class RecordingPipeline: NSObject {
 
     /// Solo `queue`.
     func appendAudio(_ captured: CMSampleBuffer) {
+        publishLevels(captured)
         if let stopTime, CMSampleBufferGetPresentationTimeStamp(captured) >= stopTime { return }
         guard AudioContinuity.end(of: captured) > startClock else { return }
-        guard let sample = retimed(captured) else { return }
+        if case .idle = state { return }
+        guard let timed = retimed(captured) else { return }
+        let sample = AudioSamples.keeping(disabledChannels, of: timed)
         switch state {
         case .waiting(let parameters, var gate, var pending):
             gate.audioArrived()
@@ -171,6 +182,14 @@ final class RecordingPipeline: NSObject {
         case .idle, .finishing:
             break
         }
+    }
+
+    private func publishLevels(_ sample: CMSampleBuffer) {
+        guard let onLevels else { return }
+        let now = CMSampleBufferGetPresentationTimeStamp(sample).seconds
+        guard abs(now - lastLevels) >= Self.levelsInterval else { return }
+        lastLevels = now
+        onLevels(AudioSamples.levels(of: sample))
     }
 
     /// Il campione con l'orario del filmato, al netto delle pause.

@@ -289,6 +289,10 @@ struct ContentView: View {
             recordingBadge
         }
 
+        if camera.mode == .video {
+            AudioMeterView(meter: camera.audioMeter, disabled: camera.disabledAudioChannels, isMonitoring: camera.audioMonitor)
+        }
+
         if camera.mode == .video, let minutes = camera.remainingMinutes {
             Text("\(minutes) min liberi")
                 .font(.caption2.monospacedDigit())

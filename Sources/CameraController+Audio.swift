@@ -9,7 +9,9 @@ import AVFoundation
 extension CameraController {
     /// Solo `sessionQueue`.
     func updateAudioInput() {
-        let needed = !isAudioSuspended && (sessionMode == .video ? isRecordingRequested : wantsLivePhotoAudio && photoOutput.isLivePhotoCaptureEnabled)
+        // Il monitor tiene il microfono collegato anche in anteprima, col nuovo registratore.
+        let monitoring = wantsAudioMonitor && session.outputs.contains(recorder.videoOutput)
+        let needed = !isAudioSuspended && (sessionMode == .video ? isRecordingRequested || monitoring : wantsLivePhotoAudio && photoOutput.isLivePhotoCaptureEnabled)
         // In registrazione non si tocca la sessione.
         guard !isCapturingMovie else { return }
         session.beginConfiguration()
@@ -24,6 +26,53 @@ extension CameraController {
         } else if !needed, let input = audioInput {
             session.removeInput(input)
             audioInput = nil
+            Task { @MainActor in self.audioMeter.update([], now: 0) }
+        }
+        if let audioInput { configureMicrophone(audioInput) }
+    }
+
+    /// Stereo e riduzione del vento (iOS 18, solo microfono interno). In Foto restano i default.
+    private func configureMicrophone(_ input: AVCaptureDeviceInput) {
+        guard #available(iOS 18.0, *) else { return }
+        let stereo = sessionMode == .video && sessionAudioStereo && input.isMultichannelAudioModeSupported(.stereo)
+        input.multichannelAudioMode = stereo ? .stereo : .none
+        if input.isWindNoiseRemovalSupported {
+            input.isWindNoiseRemovalEnabled = stereo && sessionWindReduction
+        }
+    }
+
+    func setAudioMonitor(_ enabled: Bool) {
+        Task { @MainActor in self.audioMonitor = enabled }
+        sessionQueue.async {
+            self.wantsAudioMonitor = enabled
+            if enabled { self.isAudioSuspended = false }
+            self.updateAudioInput()
+        }
+    }
+
+    func setAudioStereo(_ stereo: Bool) {
+        Task { @MainActor in self.audioStereo = stereo }
+        sessionQueue.async {
+            self.sessionAudioStereo = stereo
+            self.updateAudioInput()
+        }
+    }
+
+    func setWindReduction(_ enabled: Bool) {
+        Task { @MainActor in self.windReduction = enabled }
+        sessionQueue.async {
+            self.sessionWindReduction = enabled
+            self.updateAudioInput()
+        }
+    }
+
+    func observeAudioLevels() {
+        recorder.onLevels = { [weak self] levels in
+            Task { @MainActor in
+                guard let self else { return }
+                self.audioMeter.update(levels, now: ProcessInfo.processInfo.systemUptime)
+                if self.audioChannelCount != levels.count { self.audioChannelCount = levels.count }
+            }
         }
     }
 
@@ -64,6 +113,12 @@ extension CameraController {
         }
         sessionQueue.async {
             self.isAudioSuspended = true
+            // Il monitor si spegne: per riaverlo lo si riaccende.
+            self.wantsAudioMonitor = false
+            Task { @MainActor in
+                self.audioMonitor = false
+                self.audioMeter.update([], now: 0)
+            }
             // La registrazione in corso la chiude il sistema: il microfono si stacca comunque.
             if self.movieOutput.isRecording { self.movieOutput.stopRecording() }
             self.recorder.stop(drain: false)
