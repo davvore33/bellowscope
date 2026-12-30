@@ -197,6 +197,8 @@ final class SpectrumTests: XCTestCase {
         let vertical = try XCTUnwrap(FormatGuide.vertical.rect(in: CGSize(width: 844, height: 390)))
         XCTAssertEqual(vertical.width / vertical.height, 9.0 / 16, accuracy: 0.001)
         XCTAssertEqual(vertical.midX, 422, accuracy: 0.01)
+        let turned = try XCTUnwrap(FormatGuide.scope.rect(in: portrait, rotated: true))
+        XCTAssertEqual(turned.height / turned.width, 2.39, accuracy: 0.001)
         XCTAssertNil(FormatGuide.off.rect(in: portrait))
         XCTAssertEqual(FormatGuide.square.next, .off)
     }

@@ -24,7 +24,10 @@ extension CameraController {
             },
             coordinator.observe(\.videoRotationAngleForHorizonLevelCapture, options: [.initial, .new]) { [weak self] coordinator, _ in
                 let angle = coordinator.videoRotationAngleForHorizonLevelCapture
-                self?.sessionQueue.async { self?.captureAngle = angle }
+                self?.sessionQueue.async {
+                    self?.captureAngle = angle
+                    self?.publishCaptureRotation()
+                }
             },
         ]
     }
@@ -37,8 +40,16 @@ extension CameraController {
         interfaceRotation = Double(isFront ? 90 - angle : angle - 90)
         sessionQueue.async {
             self.previewAngle = angle
+            self.publishCaptureRotation()
             self.applyDataOutputRotation()
         }
+    }
+
+    /// Solo su `sessionQueue`: con il blocco rotazione il file può risultare girato di 90° rispetto
+    /// all'interfaccia.
+    func publishCaptureRotation() {
+        let rotated = Int(abs(captureAngle - previewAngle).rounded()) % 180 != 0
+        Task { @MainActor in self.isCaptureRotated = rotated }
     }
 
     /// Solo su `sessionQueue`.

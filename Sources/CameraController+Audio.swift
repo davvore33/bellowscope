@@ -23,6 +23,7 @@ extension CameraController {
            let mic = AVCaptureDevice.default(for: .audio), let input = try? AVCaptureDeviceInput(device: mic), session.canAddInput(input) {
             session.addInput(input)
             audioInput = input
+            Task { @MainActor in self.isMicrophoneAttached = true }
         } else if !needed, let input = audioInput {
             session.removeInput(input)
             audioInput = nil
@@ -45,6 +46,7 @@ extension CameraController {
 
     private func clearAudioMeter() {
         Task { @MainActor in
+            self.isMicrophoneAttached = false
             self.audioMeter.update([], now: 0)
             self.audioMeter.spectrum = []
         }
@@ -86,13 +88,13 @@ extension CameraController {
     func observeAudioLevels() {
         recorder.onSpectrum = { [weak self] bands in
             Task { @MainActor in
-                guard let self, self.isSpectrumEnabled else { return }
+                guard let self, self.isSpectrumEnabled, self.isMicrophoneAttached else { return }
                 self.audioMeter.spectrum = bands
             }
         }
         recorder.onLevels = { [weak self] levels in
             Task { @MainActor in
-                guard let self else { return }
+                guard let self, self.isMicrophoneAttached else { return }
                 self.audioMeter.update(levels, now: ProcessInfo.processInfo.systemUptime)
                 if self.audioChannelCount != levels.count { self.audioChannelCount = levels.count }
             }

@@ -287,6 +287,10 @@ extension CameraController {
               (try? device.lockForConfiguration()) != nil else { return }
         device.setPrimaryConstituentDeviceSwitchingBehavior(locked ? .locked : .auto, restrictedSwitchingBehaviorConditions: [])
         device.unlockForConfiguration()
+        // Il registratore di sistema, in ripresa, altrimenti applica il proprio comportamento.
+        if session.outputs.contains(movieOutput) {
+            movieOutput.isPrimaryConstituentDeviceSwitchingBehaviorForRecordingEnabled = !locked
+        }
     }
 
     /// Solo `sessionQueue`.

@@ -67,6 +67,8 @@ final class RecordingPipeline: NSObject {
     private var clock: () -> CMTime = { .zero }
     private let clockLock = NSLock()
     private var stopTime: CMTime?
+    /// L'ultimo fotogramma scritto: un orario non successivo farebbe fallire il writer.
+    private var lastVideoTime = CMTime.negativeInfinity
     private var startClock = CMTime.zero
     private var take = 0
 
@@ -104,6 +106,7 @@ final class RecordingPipeline: NSObject {
             clockLock.withLock { clock = parameters.clock }
             startClock = parameters.clock()
             stopTime = nil
+            lastVideoTime = .negativeInfinity
             take += 1
             frameDuration = CMTime(value: 1, timescale: CMTimeScale(max(parameters.fps, 1)))
             state = .waiting(parameters, WriterStartGate(expectsAudio: parameters.expectsAudio), [])
@@ -244,6 +247,12 @@ final class RecordingPipeline: NSObject {
     }
 
     private func write(_ sample: CMSampleBuffer, to writer: MovieWriter) {
+        let time = CMSampleBufferGetPresentationTimeStamp(sample)
+        guard time > lastVideoTime else {
+            report.framesDropped += 1
+            return
+        }
+        lastVideoTime = time
         var frame = sample
         if let processVideo {
             // Inutile elaborare un fotogramma che il writer non può prendere.

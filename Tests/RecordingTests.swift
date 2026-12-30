@@ -261,6 +261,26 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(AVURLAsset(url: done.url).duration.seconds, 1, accuracy: 0.1)
     }
 
+    /// Un fotogramma con orario già passato si scarta invece di far fallire il file.
+    func testOutOfOrderFrameDoesNotEndTheTake() throws {
+        let pipeline = RecordingPipeline()
+        let finished = expectation(description: "file chiuso")
+        var result: RecordingPipeline.Result?
+        pipeline.onFinish = { result = $0; finished.fulfill() }
+        pipeline.start(.testParameters(expectsAudio: false))
+        for frame in [0, 1, 2, 1, 3, 4] {
+            pipeline.deliver(try Samples.video(at: Double(frame) / 30), isVideo: true)
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+        pipeline.stop(drain: false)
+        wait(for: [finished], timeout: 10)
+        let done = try XCTUnwrap(result)
+        defer { try? FileManager.default.removeItem(at: done.url) }
+        XCTAssertNil(done.error)
+        XCTAssertEqual(done.report.framesWritten, 5)
+        XCTAssertEqual(done.report.framesDropped, 1)
+    }
+
     func testStopBeforeAnyFrameReportsAnError() {
         let pipeline = RecordingPipeline()
         let finished = expectation(description: "chiuso")

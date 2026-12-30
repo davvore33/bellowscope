@@ -129,6 +129,9 @@ final class CameraController: NSObject, ObservableObject {
     /// Vero quando il prossimo video avrà la LUT dentro.
     @Published var isBurningLUT = false
     @Published var isSpectrumEnabled = false
+    @Published var isCaptureRotated = false
+    /// Solo main thread: i livelli arrivati dopo aver staccato il microfono si ignorano.
+    var isMicrophoneAttached = false
     /// In ripresa l'obiettivo non cambia da solo. Salvato come i formati.
     @Published var lockLensWhileRecording = false {
         didSet { UserDefaults.standard.set(lockLensWhileRecording, forKey: DefaultsKey.lockLens.rawValue) }

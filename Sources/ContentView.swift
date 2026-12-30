@@ -88,7 +88,7 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
 
-            if camera.mode == .video { FormatGuideView(guide: formatGuide).ignoresSafeArea() }
+            if camera.mode == .video { FormatGuideView(guide: formatGuide, rotated: camera.isCaptureRotated).ignoresSafeArea() }
 
             if showGrid { GridOverlayView().ignoresSafeArea() }
 

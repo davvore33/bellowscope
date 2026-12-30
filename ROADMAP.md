@@ -52,6 +52,8 @@ Ritratto, Panorama, Notte, raffica, supporto iPad, widget, telecomando da Apple 
 
 ## Versione 2.0
 
+**Stato al 2026-12-30:** audio e video sono implementati (build 12), da provare sul telefono. Il nuovo registratore è dietro un interruttore in Sperimentale; quello di sistema si toglie dopo la prova. Matrice delle funzioni in [design/features.md](design/features.md).
+
 La 1.1 non viene pubblicata: il suo contenuto (completo e provato sull'iPhone, build 11) esce nella 2.0 insieme all'audio, per completare l'app anche per il video.
 
 ### Già fatto
