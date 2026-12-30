@@ -50,7 +50,11 @@ Prototipo funzionante: foto/video con fotocamera posteriore e anteriore, zoom co
 
 Ritratto, Panorama, Notte, raffica, supporto iPad, widget, telecomando da Apple Watch.
 
-## Versione 1.1 — Fatto
+## Versione 2.0
+
+La 1.1 non viene pubblicata: il suo contenuto (completo e provato sull'iPhone, build 11) esce nella 2.0 insieme all'audio, per completare l'app anche per il video.
+
+### Già fatto
 
 - Misurazione Ampia/Zona, blocco AE, compensazione EV
 - Modi di esposizione P, S (ISO automatici) e M
@@ -58,12 +62,15 @@ Ritratto, Panorama, Notte, raffica, supporto iPad, widget, telecomando da Apple 
 - Riordino dell'interfaccia: menu rapido Q, fuoco/esposizione/WB sopra lo scatto, ghiera fuoco solo in MF
 - ProRAW sui dispositivi che lo supportano
 - Zebra spostata tra le funzioni sperimentali
+- Profili C1-C3 e ripartenza pulita a ogni avvio
+- Microfono collegato solo durante la registrazione
 
 ## Problemi noti nella 1.0
 
-- Il microfono viene collegato già all'avvio: aprendo l'app la musica di altre app si ferma, e se la si fa ripartire l'anteprima resta congelata (per sbloccarla va chiusa e riaperta l'app). Ricavato dal codice e segnalato sull'iPhone il 2026-12-30; corretto nella 1.1 (in Video il microfono si collega solo durante la registrazione).
+- Il microfono viene collegato già all'avvio: aprendo l'app la musica di altre app si ferma, e se la si fa ripartire l'anteprima resta congelata (per sbloccarla va chiusa e riaperta l'app). Ricavato dal codice e segnalato sull'iPhone il 2026-12-30; corretto nella 2.0 (in Video il microfono si collega solo durante la registrazione).
+- Le LUT vengono applicate su valori lineari invece che sRGB, quindi i colori non sono quelli attesi. Ricavato dal codice, non confrontato sul telefono; corretto nella 2.0.
 
-## Versione 1.2 — Audio
+### Da fare: audio
 
 - Interruttore "Monitor audio" in Video, spento di default e salvabile in C1-C3: collega il microfono già in anteprima. Con un avviso visibile: "col monitor acceso la musica si ferma"
 - Livelli (VU) con picco, una barra per canale
