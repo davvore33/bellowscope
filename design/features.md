@@ -47,4 +47,4 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Salto allo zoom toccando la ghiera | `testTappingARingLabelPicksThatStop` | da provare |
 | Schermata essenziale in ripresa e pannelli in orizzontale | | da provare |
 | Scelta del microfono in ingresso | `testPreferredInputPicksPhoneOrExternal` `testAudioRouteDescriptionSaysChannelsAndOrientation` | da provare |
-| Cambio di microfono durante la ripresa | `testPipelineSurvivesAChangeOfAudioInput` `testConformChangesRateAndChannels` | da provare |
+| Cambio di microfono durante la ripresa | `testPipelineSurvivesAChangeOfAudioInput` `testConformerKeepsTheDurationAcrossBlocks` | da provare |

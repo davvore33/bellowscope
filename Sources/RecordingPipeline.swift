@@ -53,8 +53,8 @@ final class RecordingPipeline: NSObject {
     private var lastLevels = 0.0
     private var pendingLevels: [ChannelLevel] = []
     private var disabledChannels: Set<Int> = []
-    /// Il formato con cui è partita la traccia audio.
-    private var audioFormat: AVAudioFormat?
+    /// Tiene la traccia audio nel formato con cui è partita.
+    private var conformer: AudioConformer?
     private var processVideo: ((CMSampleBuffer) -> CMSampleBuffer?)?
 
     private let queue = DispatchQueue(label: "local.rangefinder.Rangefinder.recording")
@@ -101,7 +101,7 @@ final class RecordingPipeline: NSObject {
             report.thermalStart = ProcessInfo.processInfo.thermalState.label
             url = parameters.url
             disabledChannels = parameters.disabledChannels
-            audioFormat = nil
+            conformer = nil
             processVideo = parameters.processVideo
             // Se l'elaborazione non tiene il passo, meglio perdere fotogrammi che accumularli.
             videoOutput.alwaysDiscardsLateVideoFrames = parameters.processVideo != nil
@@ -182,7 +182,7 @@ final class RecordingPipeline: NSObject {
                     report.height = Int(size.height)
                 }
                 state = .writing(writer)
-                audioFormat = pending.first.flatMap(AudioSamples.format(of:))
+                conformer = pending.first.flatMap(AudioSamples.format(of:)).map(AudioConformer.init(target:))
                 write(sample, to: writer)
                 pending.compactMap(conformed).forEach(writer.appendAudio)
             } catch {
@@ -212,7 +212,7 @@ final class RecordingPipeline: NSObject {
             if pending.count > Self.maxPendingAudio { pending.removeFirst() }
             state = .waiting(parameters, gate, pending)
         case .writing(let writer):
-            if audioFormat == nil { audioFormat = AudioSamples.format(of: sample) }
+            if conformer == nil { conformer = AudioSamples.format(of: sample).map(AudioConformer.init(target:)) }
             if let sample = conformed(sample) { writer.appendAudio(sample) }
         case .idle, .finishing:
             break
@@ -220,7 +220,8 @@ final class RecordingPipeline: NSObject {
     }
 
     private func conformed(_ sample: CMSampleBuffer) -> CMSampleBuffer? {
-        audioFormat.flatMap { AudioSamples.conform(sample, to: $0) } ?? (audioFormat == nil ? sample : nil)
+        guard let conformer else { return sample }
+        return conformer.conform(sample)
     }
 
     private func publishLevels(_ sample: CMSampleBuffer) {

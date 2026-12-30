@@ -15,10 +15,15 @@ extension CameraController {
         // In registrazione non si tocca la sessione.
         guard !isCapturingMovie else { return }
         // Ingresso scelto a mano: solo in Video col nuovo registratore, tutto il resto resta com'era.
-        let manual = needed && sessionMode == .video && sessionAudioInputPreference != .automatic
+        var manual = needed && sessionMode == .video && sessionAudioInputPreference != .automatic
             && session.outputs.contains(recorder.videoOutput)
+        // La sessione audio si configura prima di collegare il microfono.
+        if manual {
+            session.automaticallyConfiguresApplicationAudioSession = false
+            manual = configureManualAudioSession()
+        }
+        if !manual { leaveManualAudioSession() }
         session.beginConfiguration()
-        session.automaticallyConfiguresApplicationAudioSession = !manual
         if #available(iOS 18.0, *) {
             session.configuresApplicationAudioSessionToMixWithOthers = sessionMode == .photo
         }
@@ -33,35 +38,51 @@ extension CameraController {
             clearAudioMeter()
         }
         session.commitConfiguration()
-        applyAudioInputPreference(manual: manual && audioInput != nil)
         if let audioInput { configureMicrophone(audioInput) }
         publishAudioInputInfo()
     }
 
-    /// Solo `sessionQueue`.
-    private func applyAudioInputPreference(manual: Bool) {
+    /// Solo `sessionQueue`. `false` se non riesce: si torna alla configurazione automatica.
+    private func configureManualAudioSession() -> Bool {
         let audio = AVAudioSession.sharedInstance()
-        guard manual else {
-            // La fotocamera riprende in mano la sessione audio; la musica può ripartire.
-            if isAudioSessionManual, audioInput == nil {
-                try? audio.setActive(false, options: .notifyOthersOnDeactivation)
-            }
-            isAudioSessionManual = false
-            return
-        }
         var options: AVAudioSession.CategoryOptions = [.allowBluetoothHFP]
+        var mode = AVAudioSession.Mode.videoRecording
         if #available(iOS 26.0, *), sessionAudioInputPreference == .external {
+            // L'alta qualità Bluetooth vale solo con la modalità predefinita.
             options.insert(.bluetoothHighQualityRecording)
+            mode = .default
         }
         do {
-            try audio.setCategory(.playAndRecord, mode: .videoRecording, options: options)
+            try audio.setCategory(.playAndRecord, mode: mode, options: options)
             try audio.setActive(true)
             isAudioSessionManual = true
             let port = sessionAudioInputPreference.choose(from: audio.availableInputs ?? []) { $0.portType == .builtInMic }
             try audio.setPreferredInput(port)
+            return true
         } catch {
             Task { @MainActor in EventLog.shared.add("Audio", "ingresso non impostato: \(error.localizedDescription)") }
+            isAudioSessionManual = true
+            return false
         }
+    }
+
+    /// Solo `sessionQueue`. Annulla la scelta manuale: il microfono si stacca, così la fotocamera
+    /// riconfigura la sessione audio quando lo ricollega.
+    func leaveManualAudioSession() {
+        session.automaticallyConfiguresApplicationAudioSession = true
+        guard isAudioSessionManual else { return }
+        isAudioSessionManual = false
+        let audio = AVAudioSession.sharedInstance()
+        try? audio.setPreferredInput(nil)
+        if let input = audioInput {
+            session.beginConfiguration()
+            session.removeInput(input)
+            session.commitConfiguration()
+            audioInput = nil
+            clearAudioMeter()
+        }
+        // La musica di altre app può ripartire.
+        try? audio.setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func setAudioInputPreference(_ preference: AudioInputPreference) {
@@ -190,9 +211,9 @@ extension CameraController {
                 self.sessionQueue.async {
                     if reason == .newDeviceAvailable || reason == .oldDeviceUnavailable {
                         self.updateAudioInput()
-                    } else {
-                        self.publishAudioInputInfo()
                     }
+                    // Anche in ripresa, dove la sessione non si tocca ma il microfono può cambiare.
+                    self.publishAudioInputInfo()
                 }
             },
             center.addObserver(forName: .AVCaptureSessionInterruptionEnded, object: session, queue: nil) { [weak self] _ in
@@ -231,6 +252,7 @@ extension CameraController {
                 self.session.commitConfiguration()
                 self.audioInput = nil
             }
+            self.leaveManualAudioSession()
             self.restartSession()
         }
     }

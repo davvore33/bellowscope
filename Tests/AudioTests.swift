@@ -245,13 +245,23 @@ final class SpectrumTests: XCTestCase {
         }
     }
 
-    func testConformChangesRateAndChannels() throws {
-        let target = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 24000, channels: 2, interleaved: true))
-        let converted = try XCTUnwrap(AudioSamples.conform(try Samples.audio(at: 1), to: target))
-        XCTAssertEqual(AudioSamples.format(of: converted)?.channelCount, 2)
-        XCTAssertEqual(AudioSamples.format(of: converted)?.sampleRate, 24000)
-        XCTAssertEqual(Double(CMSampleBufferGetNumSamples(converted)), 800, accuracy: 40)
-        XCTAssertEqual(CMSampleBufferGetPresentationTimeStamp(converted).seconds, 1, accuracy: 0.001)
+    /// Più blocchi di seguito a frequenza diversa: niente campioni in più né in meno.
+    func testConformerKeepsTheDurationAcrossBlocks() throws {
+        for (rate, channels) in [(24000.0, 2), (16000.0, 1), (44100.0, 1)] {
+            let target = try XCTUnwrap(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: rate,
+                                                     channels: AVAudioChannelCount(channels), interleaved: true))
+            let conformer = AudioConformer(target: target)
+            var frames = 0
+            var end: Double?
+            for index in 0..<30 {
+                let sample = try XCTUnwrap(conformer.conform(try Samples.audio(at: Double(index) / 30)))
+                if let end { XCTAssertEqual(CMSampleBufferGetPresentationTimeStamp(sample).seconds, end, accuracy: 0.001) }
+                frames += CMSampleBufferGetNumSamples(sample)
+                end = AudioContinuity.end(of: sample).seconds
+                XCTAssertEqual(AudioSamples.format(of: sample)?.channelCount, AVAudioChannelCount(channels))
+            }
+            XCTAssertEqual(Double(frames), rate, accuracy: rate * 0.003)
+        }
     }
 
     func testAudioRouteDescriptionSaysChannelsAndOrientation() {

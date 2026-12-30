@@ -267,8 +267,9 @@ struct ContentView: View {
                 // Con un pannello aperto resta solo ciò che serve a usarlo: tutto non ci sta.
                 if openPanel == nil {
                     statusMessages
-                } else if openPanel != .quick {
-                    manualPanel
+                } else {
+                    criticalWarnings
+                    if openPanel != .quick { manualPanel }
                 }
                 if openPanel != .quick {
                     HStack(spacing: 16) {
@@ -314,17 +315,9 @@ struct ContentView: View {
         }
     }
 
+    /// Gli avvisi che restano anche con un pannello aperto.
     @ViewBuilder
-    private var statusMessages: some View {
-        if camera.isExposing {
-            Text("Esposizione in corso, tieni fermo")
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.yellow)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(.black.opacity(0.6), in: Capsule())
-        }
-
+    private var criticalWarnings: some View {
         if camera.isSessionInterrupted {
             Button {
                 camera.restartSession()
@@ -336,15 +329,6 @@ struct ContentView: View {
                     .frame(minHeight: 44)
                     .background(.black.opacity(0.7), in: Capsule())
             }
-        }
-
-        if camera.mode == .video, !camera.isMicrophoneAuthorized {
-            Text("Audio disattivato: permesso microfono negato")
-                .font(.caption2)
-                .foregroundStyle(.yellow)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(.black.opacity(0.4), in: Capsule())
         }
 
         if camera.thermalState == .serious || camera.thermalState == .critical {
@@ -365,6 +349,29 @@ struct ContentView: View {
                     : String(localized: "Dispositivo caldo, le prestazioni potrebbero calare")
             )
         }
+    }
+
+    @ViewBuilder
+    private var statusMessages: some View {
+        if camera.isExposing {
+            Text("Esposizione in corso, tieni fermo")
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.yellow)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(.black.opacity(0.6), in: Capsule())
+        }
+
+        if camera.mode == .video, !camera.isMicrophoneAuthorized {
+            Text("Audio disattivato: permesso microfono negato")
+                .font(.caption2)
+                .foregroundStyle(.yellow)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(.black.opacity(0.4), in: Capsule())
+        }
+
+        criticalWarnings
 
         if showLog {
             logOverlay

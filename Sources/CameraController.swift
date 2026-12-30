@@ -1256,7 +1256,9 @@ final class CameraController: NSObject, ObservableObject {
             self.isAudioSuspended = false
             // Prima di `startRecording`: a registrazione avviata la sessione non si tocca.
             self.updateAudioInput()
-            if let device = self.device, device.hasTorch, self.isTorchOn {
+            // Il QuickTake da Foto segue il flash delle foto, non la torcia del Video.
+            let wantsTorch = self.sessionMode == .video ? self.isTorchOn : self.flashMode == .on
+            if let device = self.device, device.hasTorch, wantsTorch {
                 try? device.lockForConfiguration()
                 device.torchMode = .on
                 device.unlockForConfiguration()
