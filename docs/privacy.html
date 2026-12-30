@@ -93,7 +93,7 @@
 <body>
 <header>
   <h1>Bellowscope</h1>
-  <p>Privacy Policy / Informativa sulla Privacy — Ultimo aggiornamento / Last updated: 29 Dicembre 2026</p>
+  <p>Privacy Policy / Informativa sulla Privacy — Ultimo aggiornamento / Last updated: 30 Dicembre 2026</p>
 </header>
 <main>
 
@@ -104,7 +104,7 @@
   <h2>Permessi richiesti e perché</h2>
   <ul>
     <li><strong>Fotocamera</strong> — necessaria per inquadrare e scattare foto/video. Le immagini non lasciano mai il dispositivo attraverso l'app.</li>
-    <li><strong>Microfono</strong> — usato solo quando registri un video con audio.</li>
+    <li><strong>Microfono</strong> — usato quando registri un video, per le Live Photo se le attivi e, dalla 2.0, se accendi il Monitor audio per vedere livelli e spettro prima di registrare (i suoni ascoltati così non vengono salvati). L'audio non lascia mai il dispositivo attraverso l'app. Nella 1.0 il microfono resta collegato mentre l'app è aperta, ma l'audio viene salvato solo in video e Live Photo.</li>
     <li><strong>Libreria foto (solo aggiunta)</strong> — usata per salvare le foto e i video che scatti. L'app non legge né elenca il resto della tua libreria.</li>
     <li><strong>Posizione (opzionale, spenta di default)</strong> — solo se la attivi nelle impostazioni, viene scritta nelle foto e nei video che scatti, mentre l'app è in primo piano. L'app non la invia da nessuna parte; chi riceve i tuoi file può però leggerla.</li>
     <li><strong>Sensori di movimento</strong> — usati localmente per la funzione Livella; nessun dato di movimento viene salvato o trasmesso.</li>
@@ -112,7 +112,7 @@
   </ul>
 
   <h2>Dati salvati sul dispositivo</h2>
-  <p>Le impostazioni (formato foto, risoluzione/fps video, LUT selezionata) e i file LUT <code>.cube</code> che importi vengono salvati localmente nella cartella dei documenti dell'app, protetta dal sandboxing di iOS. Nessuno di questi dati viene mai inviato altrove.</p>
+  <p>Le impostazioni (formati, scelte audio e video, profili) e i file LUT <code>.cube</code> che importi vengono salvati localmente, nello spazio dell'app protetto dal sandboxing di iOS. Se il salvataggio di un video in Foto non riesce, il file resta lì finché un nuovo tentativo non va a buon fine. L'app legge lo spazio libero per stimare i minuti di registrazione. Nessuno di questi dati viene mai inviato altrove.</p>
 
   <h2>Diagnostica crash (opzionale, solo locale)</h2>
   <p>Bellowscope usa MetricKit, il framework di diagnostica di Apple integrato in iOS, per salvare sul dispositivo eventuali segnalazioni di crash o blocchi dell'app. Questi file restano esclusivamente nella cartella documenti dell'app: Bellowscope non li invia né li trasmette mai automaticamente. Puoi esportarli e condividerli manualmente tu stesso, a tua discrezione, dal pannello diagnostico dell'app.</p>
@@ -142,7 +142,7 @@
   <h2>Permissions requested and why</h2>
   <ul>
     <li><strong>Camera</strong> — required to frame and capture photos/videos. Images never leave the device through the app.</li>
-    <li><strong>Microphone</strong> — used only when recording a video with audio.</li>
+    <li><strong>Microphone</strong> — used when you record a video, for Live Photos if you turn them on and, from 2.0, if you switch on the audio monitor to see levels and spectrum before recording (sound heard that way is not saved). Audio never leaves the device through the app. In 1.0 the microphone stays connected while the app is open, but audio is saved only in videos and Live Photos.</li>
     <li><strong>Photo Library (add-only)</strong> — used to save the photos and videos you capture. The app does not read or list the rest of your library.</li>
     <li><strong>Location (optional, off by default)</strong> — only if you turn it on in settings, it is written into the photos and videos you capture, while the app is in the foreground. The app does not send it anywhere; anyone who receives your files can read it, though.</li>
     <li><strong>Motion sensors</strong> — used locally for the Level feature; no motion data is stored or transmitted.</li>
@@ -150,7 +150,7 @@
   </ul>
 
   <h2>Data stored on your device</h2>
-  <p>Settings (photo format, video resolution/fps, selected LUT) and any <code>.cube</code> LUT files you import are saved locally in the app's documents folder, protected by iOS sandboxing. None of this data is ever sent anywhere else.</p>
+  <p>Settings (formats, audio and video choices, profiles) and any <code>.cube</code> LUT files you import are saved locally, in the app's own space protected by iOS sandboxing. If saving a video to Photos fails, the file stays there until a later attempt succeeds. The app reads free disk space to estimate recording time. None of this data is ever sent anywhere else.</p>
 
   <h2>Crash diagnostics (optional, local only)</h2>
   <p>Bellowscope uses MetricKit, Apple's built-in iOS diagnostics framework, to save any crash or hang reports on your device. These files stay exclusively in the app's documents folder: Bellowscope never sends or transmits them automatically. You can export and share them manually yourself, at your own discretion, from the app's diagnostics panel.</p>
