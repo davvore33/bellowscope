@@ -31,6 +31,8 @@ struct CameraProfile: Codable, Equatable {
     var zoomRing = false
     /// Opzionale: i profili salvati prima non ce l'hanno.
     var monitor: Bool?
+    var spectrum: Bool?
+    var guide: String?
 
     /// Lo stato di partenza a ogni avvio: tutto spento o automatico.
     static let base = CameraProfile()
@@ -81,12 +83,14 @@ enum ProfileSlot: String, CaseIterable {
 enum ViewSettings {
     static let grid = "showGrid"
     static let level = "showLevel"
+    static let guide = "formatGuide"
 
     /// Da chiamare una volta all'avvio, prima che le viste leggano i valori.
     static func reset(_ defaults: UserDefaults = .standard) {
         for key in [grid, level, RingSettings.showZoom] {
             defaults.set(false, forKey: key)
         }
+        defaults.removeObject(forKey: guide)
     }
 }
 
@@ -106,7 +110,9 @@ extension CameraController {
             histogram: isHistogramEnabled, zebra: isZebraEnabled,
             grid: defaults.bool(forKey: ViewSettings.grid), level: defaults.bool(forKey: ViewSettings.level),
             zoomRing: defaults.bool(forKey: RingSettings.showZoom),
-            monitor: audioMonitor ? true : nil
+            monitor: audioMonitor ? true : nil,
+            spectrum: isSpectrumEnabled ? true : nil,
+            guide: defaults.string(forKey: ViewSettings.guide).flatMap { $0.isEmpty ? nil : $0 }
         )
     }
 
@@ -145,6 +151,8 @@ extension CameraController {
         setHistogramEnabled(profile.histogram)
         setZebraEnabled(profile.zebra)
         setAudioMonitor(profile.monitor ?? false)
+        setSpectrumEnabled(profile.spectrum ?? false)
+        defaults.set(profile.guide ?? "", forKey: ViewSettings.guide)
         let lutURL = profile.lut.flatMap(LUTLibrary.url(forRelativePath:))
         setActiveLUT(lutURL)
 

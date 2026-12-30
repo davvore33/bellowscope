@@ -204,6 +204,7 @@ extension CameraController {
             self.updateAudioInput()
             // Anche quando il writer non parte.
             self.turnTorchOff()
+            self.setLensLocked(false)
             // La LUT cambiata durante la ripresa: ora il formato si può riscegliere.
             if self.formatIsForBurning != self.burnsLUT { self.reapplyVideoFormat() }
             Task { @MainActor in self.stopRecordingTimer() }
@@ -276,6 +277,16 @@ extension CameraController {
             guard let task = self.recordingBackgroundTasks.removeValue(forKey: url), task != .invalid else { return }
             UIApplication.shared.endBackgroundTask(task)
         }
+    }
+
+    /// Solo `sessionQueue`. Vale per la fotocamera multi-obiettivo; con un obiettivo singolo non
+    /// c'è nulla da bloccare.
+    func setLensLocked(_ locked: Bool) {
+        // Su un device che non lo supporta l'impostazione solleva un'eccezione.
+        guard let device, device.primaryConstituentDeviceSwitchingBehavior != .unsupported,
+              (try? device.lockForConfiguration()) != nil else { return }
+        device.setPrimaryConstituentDeviceSwitchingBehavior(locked ? .locked : .auto, restrictedSwitchingBehaviorConditions: [])
+        device.unlockForConfiguration()
     }
 
     /// Solo `sessionQueue`.

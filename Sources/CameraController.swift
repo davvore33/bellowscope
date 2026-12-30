@@ -128,6 +128,11 @@ final class CameraController: NSObject, ObservableObject {
     }
     /// Vero quando il prossimo video avrà la LUT dentro.
     @Published var isBurningLUT = false
+    @Published var isSpectrumEnabled = false
+    /// In ripresa l'obiettivo non cambia da solo. Salvato come i formati.
+    @Published var lockLensWhileRecording = false {
+        didSet { UserDefaults.standard.set(lockLensWhileRecording, forKey: DefaultsKey.lockLens.rawValue) }
+    }
     /// Quanti canali porta il microfono collegato; 0 finché non è arrivato audio.
     @Published var audioChannelCount = 0
     let audioMeter = AudioMeter()
@@ -276,7 +281,7 @@ final class CameraController: NSObject, ObservableObject {
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate
         case photoColorSpace, videoColorSpace, videoCodec, newRecorder, videoStabilization
-        case audioQuality, audioStereo, windReduction, disabledAudioChannels, burnLUT
+        case audioQuality, audioStereo, windReduction, disabledAudioChannels, burnLUT, lockLens
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -425,6 +430,7 @@ final class CameraController: NSObject, ObservableObject {
         let d = UserDefaults.standard
         usesNewRecorder = d.bool(forKey: DefaultsKey.newRecorder.rawValue)
         burnLUTInVideo = d.bool(forKey: DefaultsKey.burnLUT.rawValue)
+        lockLensWhileRecording = d.bool(forKey: DefaultsKey.lockLens.rawValue)
         audioQuality = d.string(forKey: DefaultsKey.audioQuality.rawValue).flatMap(AudioQuality.init(rawValue:)) ?? .standard
         audioStereo = d.bool(forKey: DefaultsKey.audioStereo.rawValue)
         windReduction = d.bool(forKey: DefaultsKey.windReduction.rawValue)
@@ -1227,6 +1233,7 @@ final class CameraController: NSObject, ObservableObject {
             }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mov")
             self.movieLocation = self.location.current
+            if self.lockLensWhileRecording { self.setLensLocked(true) }
             if self.session.outputs.contains(self.recorder.videoOutput) {
                 self.startNewRecorder(url: url)
             } else {

@@ -186,6 +186,8 @@ final class AudioMeter: ObservableObject {
     /// Il picco più alto degli ultimi istanti, per canale.
     @Published private(set) var held: [Float] = []
     private var heldSince: [TimeInterval] = []
+    /// Bande dello spettro (0...1); vuoto se spento.
+    @Published var spectrum: [Float] = []
 
     /// Solo main thread.
     func update(_ new: [ChannelLevel], now: TimeInterval) {

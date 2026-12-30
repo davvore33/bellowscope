@@ -167,3 +167,37 @@ final class AudioTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(CameraProfile.self, from: data).monitor)
     }
 }
+
+final class SpectrumTests: XCTestCase {
+    func testSpectrumPeaksAtTheToneFrequency() throws {
+        let analyzer = SpectrumAnalyzer()
+        let peakBand = { (frequency: Double) -> Int in
+            let tone = (0..<SpectrumAnalyzer.size).map { Float(sin(2 * .pi * frequency * Double($0) / 48000)) }
+            let bands = analyzer.bands(of: tone, sampleRate: 48000)
+            return bands.indices.max { bands[$0] < bands[$1] }!
+        }
+        // Bande logaritmiche da 40 Hz a 24 kHz: 1 kHz cade a metà, 10 kHz verso l'alto.
+        XCTAssertEqual(peakBand(1000), 16, accuracy: 1)
+        XCTAssertEqual(peakBand(10000), 27, accuracy: 1)
+    }
+
+    func testSpectrumNeedsAFullWindow() throws {
+        let analyzer = SpectrumAnalyzer()
+        XCTAssertNil(analyzer.add(try Samples.audio(at: 0)))
+        XCTAssertEqual(analyzer.add(try Samples.audio(at: 1))?.count, SpectrumAnalyzer.bandCount)
+    }
+
+    func testFormatGuideIsCenteredInTheRecordedFrame() throws {
+        let portrait = CGSize(width: 390, height: 844)
+        let scope = try XCTUnwrap(FormatGuide.scope.rect(in: portrait))
+        // Il fotogramma 9:16 alto 844 è largo 474,75: la guida non va oltre.
+        XCTAssertEqual(scope.width, 474.75, accuracy: 0.01)
+        XCTAssertEqual(scope.width / scope.height, 2.39, accuracy: 0.001)
+        XCTAssertEqual(scope.midY, 422, accuracy: 0.01)
+        let vertical = try XCTUnwrap(FormatGuide.vertical.rect(in: CGSize(width: 844, height: 390)))
+        XCTAssertEqual(vertical.width / vertical.height, 9.0 / 16, accuracy: 0.001)
+        XCTAssertEqual(vertical.midX, 422, accuracy: 0.01)
+        XCTAssertNil(FormatGuide.off.rect(in: portrait))
+        XCTAssertEqual(FormatGuide.square.next, .off)
+    }
+}

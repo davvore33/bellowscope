@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var isDialActive = false
     @State private var dialIdleTask: Task<Void, Never>?
     @AppStorage("showGrid") private var showGrid = false
+    @AppStorage(ViewSettings.guide) private var formatGuide = FormatGuide.off
     @State private var focusReticle: CGPoint?
     @State private var focusReticleTask: Task<Void, Never>?
     /// Posizione dal trascinamento in corso del riquadro "Zona"; `nil` tra un trascinamento e
@@ -86,6 +87,8 @@ struct ContentView: View {
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
             }
+
+            if camera.mode == .video { FormatGuideView(guide: formatGuide).ignoresSafeArea() }
 
             if showGrid { GridOverlayView().ignoresSafeArea() }
 
@@ -290,6 +293,7 @@ struct ContentView: View {
         }
 
         if camera.mode == .video {
+            SpectrumView(meter: camera.audioMeter)
             AudioMeterView(meter: camera.audioMeter, disabled: camera.disabledAudioChannels, isMonitoring: camera.audioMonitor)
         }
 

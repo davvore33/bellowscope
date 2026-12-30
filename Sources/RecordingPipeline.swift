@@ -45,6 +45,10 @@ final class RecordingPipeline: NSObject {
     var onFinish: ((Result) -> Void)?
     /// I livelli dei canali in arrivo, anche senza registrare (monitor). Circa 15 volte al secondo.
     var onLevels: (([ChannelLevel]) -> Void)?
+    /// Le bande dello spettro, se acceso.
+    var onSpectrum: (([Float]) -> Void)?
+    /// Solo `queue`; `nil` = spettro spento.
+    private var spectrum: SpectrumAnalyzer?
     private static let levelsInterval = 0.066
     private var lastLevels = 0.0
     private var pendingLevels: [ChannelLevel] = []
@@ -128,6 +132,10 @@ final class RecordingPipeline: NSObject {
         }
     }
 
+    func setSpectrumEnabled(_ enabled: Bool) {
+        queue.async { self.spectrum = enabled ? SpectrumAnalyzer() : nil }
+    }
+
     func pause() {
         let pressed = now()
         queue.async { self.timeline.pause(at: pressed) }
@@ -184,6 +192,7 @@ final class RecordingPipeline: NSObject {
     func appendAudio(_ delivered: CMSampleBuffer) {
         let captured = AudioSamples.normalized(delivered)
         publishLevels(captured)
+        if let bands = spectrum?.add(AudioSamples.keeping(disabledChannels, of: captured)) { onSpectrum?(bands) }
         if let stopTime, CMSampleBufferGetPresentationTimeStamp(captured) >= stopTime { return }
         guard AudioContinuity.end(of: captured) > startClock else { return }
         if case .idle = state { return }

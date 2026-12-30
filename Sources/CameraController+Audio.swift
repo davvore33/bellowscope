@@ -26,7 +26,7 @@ extension CameraController {
         } else if !needed, let input = audioInput {
             session.removeInput(input)
             audioInput = nil
-            Task { @MainActor in self.audioMeter.update([], now: 0) }
+            clearAudioMeter()
         }
         if let audioInput { configureMicrophone(audioInput) }
     }
@@ -41,6 +41,21 @@ extension CameraController {
         if input.isWindNoiseRemovalSupported {
             input.isWindNoiseRemovalEnabled = stereo && sessionWindReduction
         }
+    }
+
+    private func clearAudioMeter() {
+        Task { @MainActor in
+            self.audioMeter.update([], now: 0)
+            self.audioMeter.spectrum = []
+        }
+    }
+
+    func setSpectrumEnabled(_ enabled: Bool) {
+        Task { @MainActor in
+            self.isSpectrumEnabled = enabled
+            if !enabled { self.audioMeter.spectrum = [] }
+        }
+        recorder.setSpectrumEnabled(enabled)
     }
 
     func setAudioMonitor(_ enabled: Bool) {
@@ -69,6 +84,12 @@ extension CameraController {
     }
 
     func observeAudioLevels() {
+        recorder.onSpectrum = { [weak self] bands in
+            Task { @MainActor in
+                guard let self, self.isSpectrumEnabled else { return }
+                self.audioMeter.spectrum = bands
+            }
+        }
         recorder.onLevels = { [weak self] levels in
             Task { @MainActor in
                 guard let self else { return }
@@ -117,10 +138,8 @@ extension CameraController {
             self.isAudioSuspended = true
             // Il monitor si spegne: per riaverlo lo si riaccende.
             self.wantsAudioMonitor = false
-            Task { @MainActor in
-                self.audioMonitor = false
-                self.audioMeter.update([], now: 0)
-            }
+            Task { @MainActor in self.audioMonitor = false }
+            self.clearAudioMeter()
             // La registrazione in corso la chiude il sistema: il microfono si stacca comunque.
             if self.movieOutput.isRecording { self.movieOutput.stopRecording() }
             self.recorder.stop(drain: false)

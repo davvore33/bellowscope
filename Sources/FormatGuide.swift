@@ -1,0 +1,61 @@
+import SwiftUI
+
+/// Guide di formato per inquadrare il video in vista di un ritaglio. Il file resta 16:9.
+enum FormatGuide: String, CaseIterable {
+    case off = "", scope, vertical, square
+
+    var label: String {
+        switch self {
+        case .off: return String(localized: "No")
+        case .scope: return "2.39"
+        case .vertical: return "9:16"
+        case .square: return "1:1"
+        }
+    }
+
+    /// Larghezza su altezza, come si vede tenendo il telefono.
+    var ratio: CGFloat? {
+        switch self {
+        case .off: return nil
+        case .scope: return 2.39
+        case .vertical: return 9.0 / 16
+        case .square: return 1
+        }
+    }
+
+    var next: FormatGuide {
+        let all = Self.allCases
+        return all[(all.firstIndex(of: self)! + 1) % all.count]
+    }
+
+    /// Il riquadro della guida in coordinate dello schermo. L'anteprima riempie `container`
+    /// ritagliando il fotogramma 16:9: la guida si misura sul fotogramma registrato, non sullo schermo.
+    func rect(in container: CGSize) -> CGRect? {
+        guard let ratio, container.width > 0, container.height > 0 else { return nil }
+        let frameAspect: CGFloat = container.width > container.height ? 16.0 / 9 : 9.0 / 16
+        let scale = max(container.width / frameAspect, container.height)
+        let frame = CGSize(width: frameAspect * scale, height: scale)
+        let width = min(frame.width, frame.height * ratio)
+        let height = width / ratio
+        return CGRect(x: (container.width - width) / 2, y: (container.height - height) / 2, width: width, height: height)
+    }
+}
+
+/// Fuori dal riquadro l'immagine si scurisce.
+struct FormatGuideView: View {
+    let guide: FormatGuide
+
+    var body: some View {
+        GeometryReader { geo in
+            if let rect = guide.rect(in: geo.size) {
+                Path { path in
+                    path.addRect(CGRect(origin: .zero, size: geo.size))
+                    path.addRect(rect)
+                }
+                .fill(.black.opacity(0.45), style: FillStyle(eoFill: true))
+                Path { $0.addRect(rect) }.stroke(.white.opacity(0.8), lineWidth: 1)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}

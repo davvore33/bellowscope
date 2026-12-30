@@ -6,6 +6,7 @@ struct QuickMenuPanel: View {
     @ObservedObject var camera: CameraController
     @Binding var showGrid: Bool
     @Binding var showLevel: Bool
+    @AppStorage(ViewSettings.guide) private var formatGuide = FormatGuide.off
     let openLUT: () -> Void
     let openSettings: () -> Void
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -154,6 +155,9 @@ struct QuickMenuPanel: View {
             tile("LUT", camera.activeLUTURL.map(LUTLibrary.title(for:)) ?? String(localized: "Originale"), isOn: camera.activeLUTURL != nil, action: openLUT)
             tile(String(localized: "Griglia"), onOff(showGrid), isOn: showGrid) { showGrid.toggle() }
             tile(String(localized: "Livella"), onOff(showLevel), isOn: showLevel) { showLevel.toggle() }
+            if camera.mode == .video {
+                tile(String(localized: "Guide"), formatGuide.label, isOn: formatGuide != .off) { formatGuide = formatGuide.next }
+            }
 
             tile(String(localized: "Istogramma"), onOff(camera.isHistogramEnabled), isOn: camera.isHistogramEnabled) {
                 camera.setHistogramEnabled(!camera.isHistogramEnabled)

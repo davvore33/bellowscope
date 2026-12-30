@@ -90,6 +90,8 @@ struct QualitySettingsSheet: View {
                             set: { camera.setBurnLUTInVideo($0) }
                         ))
                         .disabled(!camera.canPauseRecording || camera.isRecordingVideo)
+                        Toggle("Blocca obiettivo in ripresa", isOn: $camera.lockLensWhileRecording)
+                            .disabled(camera.isRecordingVideo)
                         Picker("Stabilizzazione", selection: Binding(
                             get: { camera.availableStabilizations.contains(camera.videoStabilization) ? camera.videoStabilization : .off },
                             set: { camera.setVideoStabilization($0) }
@@ -209,6 +211,10 @@ struct QualitySettingsSheet: View {
             Toggle("Monitor audio", isOn: Binding(
                 get: { camera.audioMonitor },
                 set: { camera.setAudioMonitor($0) }
+            ))
+            Toggle("Spettro", isOn: Binding(
+                get: { camera.isSpectrumEnabled },
+                set: { camera.setSpectrumEnabled($0) }
             ))
             Picker("Qualità audio", selection: $camera.audioQuality) {
                 ForEach(AudioQuality.allCases, id: \.self) { quality in

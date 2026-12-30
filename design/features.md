@@ -40,3 +40,6 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Qualità audio (AAC, PCM) | `testMoreThanTwoChannelsAreWrittenAsPCM` `testPipelineRecordsOnlySelectedChannelsInEachQuality` | da provare |
 | Stereo e riduzione del vento | | da provare |
 | LUT impressa nel video | `testBurnerAppliesLUTToFrames` `testPipelineRecordsProcessedFrames` | da provare |
+| Spettro audio | `testSpectrumPeaksAtTheToneFrequency` `testSpectrumNeedsAFullWindow` | da provare |
+| Guide di formato | `testFormatGuideIsCenteredInTheRecordedFrame` | da provare |
+| Blocco obiettivo in ripresa | | da provare |
