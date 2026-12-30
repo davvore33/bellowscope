@@ -48,7 +48,7 @@ extension CameraController {
                 let error = note.userInfo?[AVCaptureSessionErrorKey] as? Error
                 Task { @MainActor in EventLog.shared.add("Camera", "errore sessione: \(error?.localizedDescription ?? "?")") }
                 // La ripresa del nuovo registratore si chiude con quello che ha.
-                self?.recorder.stop()
+                self?.recorder.stop(drain: false)
                 self?.restartSession()
             },
         ]
@@ -58,7 +58,7 @@ extension CameraController {
         Task { @MainActor in EventLog.shared.add("Camera", "sessione interrotta, motivo \(reason?.rawValue ?? -1)") }
         guard reason == .audioDeviceInUseByAnotherClient else {
             // Il nuovo registratore non si ferma da sé quando la sessione si interrompe.
-            recorder.stop()
+            recorder.stop(drain: false)
             Task { @MainActor in self.isSessionInterrupted = true }
             return
         }
@@ -66,7 +66,7 @@ extension CameraController {
             self.isAudioSuspended = true
             // La registrazione in corso la chiude il sistema: il microfono si stacca comunque.
             if self.movieOutput.isRecording { self.movieOutput.stopRecording() }
-            self.recorder.stop()
+            self.recorder.stop(drain: false)
             if let input = self.audioInput {
                 self.session.beginConfiguration()
                 self.session.removeInput(input)

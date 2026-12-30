@@ -116,6 +116,55 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(AVURLAsset(url: done.url).duration.seconds, 2, accuracy: 0.1)
     }
 
+    func testAudioContinuityFillsGapsAndTrimsOverlaps() throws {
+        let end = CMTime(value: 1, timescale: 1)
+        let afterGap = AudioContinuity.pieces(for: try Samples.audio(at: 1.02), after: end)
+        XCTAssertEqual(afterGap.map(CMSampleBufferGetNumSamples), [960, 1600])
+        XCTAssertEqual(CMSampleBufferGetPresentationTimeStamp(afterGap[0]), end)
+        let overlapping = AudioContinuity.pieces(for: try Samples.audio(at: 0.98), after: end)
+        XCTAssertEqual(overlapping.map(CMSampleBufferGetNumSamples), [640])
+        XCTAssertEqual(CMSampleBufferGetPresentationTimeStamp(overlapping[0]).seconds, 1, accuracy: 0.0001)
+        XCTAssertTrue(AudioContinuity.pieces(for: try Samples.audio(at: 0.5), after: end).isEmpty)
+    }
+
+    /// Un blocco audio ogni 100 ms (ne dura 33): la traccia deve restare lunga quanto il video.
+    func testAudioGapsDoNotShortenTheTrack() throws {
+        let parameters = RecordingPipeline.Parameters.testParameters(expectsAudio: true)
+        let writer = try MovieWriter(configuration: .init(url: parameters.url, videoSettings: parameters.videoSettings,
+                                                          audioSettings: parameters.audioSettings()), startTime: .zero)
+        defer { try? FileManager.default.removeItem(at: parameters.url) }
+        for frame in 0..<60 {
+            _ = writer.appendVideo(try Samples.video(at: Double(frame) / 30), frameDuration: CMTime(value: 1, timescale: 30))
+            if frame % 3 == 0 { writer.appendAudio(try Samples.audio(at: Double(frame) / 30)) }
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+        let finished = expectation(description: "file chiuso")
+        writer.finish { XCTAssertNil($0); finished.fulfill() }
+        wait(for: [finished], timeout: 10)
+        let track = try XCTUnwrap(AVURLAsset(url: parameters.url).tracks(withMediaType: .audio).first)
+        XCTAssertEqual(track.timeRange.duration.seconds, 1.93, accuracy: 0.08)
+    }
+
+    /// Con la stabilizzazione arrivano fotogrammi catturati prima del tasto: non entrano.
+    func testFramesCapturedBeforeStartAreSkipped() throws {
+        let pipeline = RecordingPipeline()
+        let finished = expectation(description: "file chiuso")
+        var result: RecordingPipeline.Result?
+        pipeline.onFinish = { result = $0; finished.fulfill() }
+        var parameters = RecordingPipeline.Parameters.testParameters(expectsAudio: false)
+        parameters.clock = { CMTime(value: 1, timescale: 1) }
+        pipeline.start(parameters)
+        for frame in 0..<60 {
+            pipeline.deliver(try Samples.video(at: Double(frame) / 30), isVideo: true)
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+        pipeline.stop(drain: false)
+        wait(for: [finished], timeout: 5)
+        let done = try XCTUnwrap(result)
+        defer { try? FileManager.default.removeItem(at: done.url) }
+        XCTAssertEqual(done.report.framesWritten + done.report.framesDropped, 30)
+    }
+
     func testStopBeforeAnyFrameReportsAnError() {
         let pipeline = RecordingPipeline()
         let finished = expectation(description: "chiuso")
@@ -136,7 +185,8 @@ extension RecordingPipeline.Parameters {
             videoSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 240],
             audioSettings: { [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 1] },
             expectsAudio: expectsAudio,
-            fps: 30
+            fps: 30,
+            clock: { .zero }
         )
     }
 }

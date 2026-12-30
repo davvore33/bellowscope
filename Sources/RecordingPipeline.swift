@@ -49,6 +49,7 @@ final class RecordingPipeline: NSObject {
     private var timeline = PauseTimeline()
     private var clock: () -> CMTime = { .zero }
     private var stopTime: CMTime?
+    private var startClock = CMTime.zero
     private var take = 0
 
     var isActive: Bool {
@@ -79,6 +80,7 @@ final class RecordingPipeline: NSObject {
             url = parameters.url
             timeline = PauseTimeline()
             clock = parameters.clock
+            startClock = parameters.clock()
             stopTime = nil
             take += 1
             frameDuration = CMTime(value: 1, timescale: CMTimeScale(max(parameters.fps, 1)))
@@ -86,12 +88,17 @@ final class RecordingPipeline: NSObject {
         }
     }
 
-    /// Chiude il file dopo aver scritto tutto ciò che è stato catturato fin qui.
-    func stop() {
+    /// Chiude il file dopo aver scritto tutto ciò che è stato catturato fin qui. Con `drain` a
+    /// `false` (sessione interrotta: non arriverà altro) chiude subito.
+    func stop(drain: Bool = true) {
         queue.async {
-            guard case .writing = self.state else {
+            guard drain else {
                 self.finish(error: nil)
                 return
+            }
+            switch self.state {
+            case .idle, .finishing: return
+            case .waiting, .writing: break
             }
             guard self.stopTime == nil else { return }
             self.stopTime = self.clock()
@@ -116,7 +123,7 @@ final class RecordingPipeline: NSObject {
             finish(error: nil)
             return
         }
-        guard let sample = retimed(captured) else { return }
+        guard CMSampleBufferGetPresentationTimeStamp(captured) >= startClock, let sample = retimed(captured) else { return }
         switch state {
         case .waiting(let parameters, var gate, let pending):
             let time = CMSampleBufferGetPresentationTimeStamp(sample)
@@ -151,6 +158,7 @@ final class RecordingPipeline: NSObject {
     /// Solo `queue`.
     func appendAudio(_ captured: CMSampleBuffer) {
         if let stopTime, CMSampleBufferGetPresentationTimeStamp(captured) >= stopTime { return }
+        guard AudioContinuity.end(of: captured) > startClock else { return }
         guard let sample = retimed(captured) else { return }
         switch state {
         case .waiting(let parameters, var gate, var pending):

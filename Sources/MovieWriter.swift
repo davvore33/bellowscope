@@ -75,13 +75,12 @@ final class MovieWriter {
     }
 
     func appendAudio(_ sample: CMSampleBuffer) {
-        let time = CMSampleBufferGetPresentationTimeStamp(sample)
-        // Dopo una pausa il primo blocco può sovrapporsi all'ultimo scritto: si salta.
-        if let audioEnd, (audioEnd - time).seconds > 0.005 { return }
-        guard time >= startTime, writer.status == .writing,
-              let audioInput, audioInput.isReadyForMoreMediaData, audioInput.append(sample) else { return }
-        let duration = CMSampleBufferGetDuration(sample)
-        audioEnd = duration.isNumeric ? time + duration : time
+        guard writer.status == .writing, let audioInput else { return }
+        for piece in AudioContinuity.pieces(for: sample, after: audioEnd ?? startTime) {
+            // Un blocco perso qui diventa silenzio al prossimo giro.
+            guard audioInput.isReadyForMoreMediaData, audioInput.append(piece) else { return }
+            audioEnd = AudioContinuity.end(of: piece)
+        }
     }
 
     func finish(_ completion: @escaping (Error?) -> Void) {

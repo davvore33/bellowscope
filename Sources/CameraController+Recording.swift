@@ -21,8 +21,9 @@ extension CameraController {
 
         session.beginConfiguration()
         defer {
-            configureLivePhoto()
             session.commitConfiguration()
+            // Dopo il commit: prima il supporto letto può essere quello vecchio.
+            configureLivePhoto()
             let canPause = session.outputs.contains(recorder.videoOutput)
             Task { @MainActor in self.canPauseRecording = canPause }
         }
@@ -90,7 +91,7 @@ extension CameraController {
                   .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage,
               free < RecordingSpace.reserve / 2 else { return }
         Task { @MainActor in EventLog.shared.add("Registratore", "spazio esaurito: chiudo la ripresa") }
-        recorder.stop()
+        recorder.stop(drain: false)
     }
 
     /// Solo `sessionQueue`. Con il nuovo registratore la Live Photo (solo modalità Foto) resta spenta.
@@ -130,10 +131,11 @@ extension CameraController {
         guard writable.contains(codec),
               let videoSettings = recorder.videoOutput.recommendedVideoSettings(forVideoCodecType: codec, assetWriterOutputFileType: .mov) else {
             Task { @MainActor in self.errorMessage = String(localized: "Impossibile avviare la registrazione.") }
+            turnTorchOff()
             movieDidFinish(at: url, error: MovieWriter.WriterError.cannotAddInput)
             return
         }
-        beginRecordingBackgroundTask()
+        beginRecordingBackgroundTask(for: url)
         let audioOutput = recorder.audioOutput
         recorder.start(.init(
             url: url,
@@ -172,7 +174,7 @@ extension CameraController {
                 Task { @MainActor in EventLog.shared.add("Camera", "errore video: \(error.localizedDescription)") }
                 guard salvage else {
                     try? FileManager.default.removeItem(at: outputFileURL)
-                    self.endRecordingBackgroundTask()
+                    self.endRecordingBackgroundTask(for: outputFileURL)
                     return
                 }
             }
@@ -180,7 +182,10 @@ extension CameraController {
             PHPhotoLibrary.shared().performChanges({
                 let request = PHAssetCreationRequest.forAsset()
                 request.location = place
-                request.addResource(with: .video, fileURL: outputFileURL, options: nil)
+                let options = PHAssetResourceCreationOptions()
+                // Spostare invece di copiare: con il disco quasi pieno una copia non ci sta.
+                options.shouldMoveFile = salvage
+                request.addResource(with: .video, fileURL: outputFileURL, options: options)
             }, completionHandler: { success, saveError in
                 let message = success ? "video salvato" : "errore salvataggio video: \(saveError?.localizedDescription ?? "?")"
                 Task { @MainActor in EventLog.shared.add("Camera", message) }
@@ -189,33 +194,57 @@ extension CameraController {
                 } else {
                     Self.keepUnsaved(outputFileURL)
                 }
-                self.endRecordingBackgroundTask()
+                self.endRecordingBackgroundTask(for: outputFileURL)
             })
         }
     }
 
-    /// Fuori da `tmp`, che il sistema può svuotare.
-    private static func keepUnsaved(_ url: URL) {
-        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        try? FileManager.default.moveItem(at: url, to: documents.appendingPathComponent(url.lastPathComponent))
-        Task { @MainActor in EventLog.shared.add("Camera", "ripresa conservata in Documenti: \(url.lastPathComponent)") }
+    private static var unsavedFolder: URL {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Unsaved", isDirectory: true)
     }
 
-    /// Chiudere il file e salvarlo richiede tempo anche se l'app va in background.
-    private func beginRecordingBackgroundTask() {
+    /// Fuori da `tmp`, che il sistema può svuotare. Si riprova a salvarla al prossimo avvio.
+    private static func keepUnsaved(_ url: URL) {
+        try? FileManager.default.createDirectory(at: unsavedFolder, withIntermediateDirectories: true)
+        try? FileManager.default.moveItem(at: url, to: unsavedFolder.appendingPathComponent(url.lastPathComponent))
+        Task { @MainActor in EventLog.shared.add("Camera", "ripresa conservata: \(url.lastPathComponent)") }
+    }
+
+    func saveUnsavedRecordings() {
+        let files = (try? FileManager.default.contentsOfDirectory(at: Self.unsavedFolder, includingPropertiesForKeys: nil)) ?? []
+        for url in files {
+            PHPhotoLibrary.shared().performChanges({
+                let options = PHAssetResourceCreationOptions()
+                options.shouldMoveFile = true
+                PHAssetCreationRequest.forAsset().addResource(with: .video, fileURL: url, options: options)
+            }, completionHandler: { success, error in
+                let message = success ? "ripresa recuperata" : "ripresa non recuperata: \(error?.localizedDescription ?? "?")"
+                Task { @MainActor in EventLog.shared.add("Camera", message) }
+            })
+        }
+    }
+
+    /// Chiudere il file e salvarlo richiede tempo anche se l'app va in background. Una ripresa,
+    /// un'attività: la successiva può partire mentre la precedente si sta ancora salvando.
+    private func beginRecordingBackgroundTask(for url: URL) {
         DispatchQueue.main.async {
-            guard self.recordingBackgroundTask == .invalid else { return }
-            self.recordingBackgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in
-                self?.endRecordingBackgroundTask()
+            self.recordingBackgroundTasks[url] = UIApplication.shared.beginBackgroundTask { [weak self] in
+                self?.endRecordingBackgroundTask(for: url)
             }
         }
     }
 
-    private func endRecordingBackgroundTask() {
+    private func endRecordingBackgroundTask(for url: URL) {
         DispatchQueue.main.async {
-            guard self.recordingBackgroundTask != .invalid else { return }
-            UIApplication.shared.endBackgroundTask(self.recordingBackgroundTask)
-            self.recordingBackgroundTask = .invalid
+            guard let task = self.recordingBackgroundTasks.removeValue(forKey: url), task != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(task)
         }
+    }
+
+    /// Solo `sessionQueue`.
+    func turnTorchOff() {
+        guard let device, device.hasTorch, device.torchMode == .on, (try? device.lockForConfiguration()) != nil else { return }
+        device.torchMode = .off
+        device.unlockForConfiguration()
     }
 }

@@ -272,7 +272,7 @@ final class CameraController: NSObject, ObservableObject {
     /// Solo `sessionQueue`: i codec del registratore di sistema, visti l'ultima volta che era in sessione.
     var systemMovieCodecs: [AVVideoCodecType] = []
     /// Solo main thread.
-    var recordingBackgroundTask = UIBackgroundTaskIdentifier.invalid
+    var recordingBackgroundTasks: [URL: UIBackgroundTaskIdentifier] = [:]
     let movieOutput = AVCaptureMovieFileOutput()
     let recorder = RecordingPipeline()
     let frameAnalyzer = FrameAnalyzer()
@@ -520,7 +520,10 @@ final class CameraController: NSObject, ObservableObject {
         }
 
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { [weak self] status in
-            guard status != .authorized, status != .limited else { return }
+            guard status != .authorized, status != .limited else {
+                self?.saveUnsavedRecordings()
+                return
+            }
             Task { @MainActor in
                 self?.reportPermissionDenied(String(localized: "Accesso al Rullino negato: le foto e i video scattati non potranno essere salvati."))
             }
@@ -551,6 +554,8 @@ final class CameraController: NSObject, ObservableObject {
             self.isAudioSuspended = false
             self.updateAudioInput()
             self.reapplyVideoFormat()
+            // La Live Photo torna disponibile solo ora, con il registratore di sistema.
+            self.updateAudioInput()
         }
     }
 
@@ -1190,11 +1195,7 @@ final class CameraController: NSObject, ObservableObject {
             } else {
                 self.movieOutput.stopRecording()
             }
-            if let device = self.device, device.hasTorch, device.torchMode == .on {
-                try? device.lockForConfiguration()
-                device.torchMode = .off
-                device.unlockForConfiguration()
-            }
+            self.turnTorchOff()
         }
     }
 
