@@ -23,8 +23,15 @@ enum LUTParseError: Error, LocalizedError, Equatable {
     }
 }
 
+/// Il file `.cube` arriva da fuori: dimensioni e valori si controllano prima di usarli.
 enum LUTParser {
+    /// Un cubo da 128 occupa circa 60 MB di testo.
+    static let maxFileBytes = 100 * 1024 * 1024
+    static let sizes = 2...128
+
     static func parse(contentsOf url: URL, title: String) throws -> LUT3D {
+        let bytes = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+        guard bytes <= maxFileBytes else { throw LUTParseError.malformed }
         let text = try String(contentsOf: url, encoding: .utf8)
         var size = 0
         var triples: [(Float, Float, Float)] = []
@@ -40,6 +47,8 @@ enum LUTParser {
             if line.hasPrefix("LUT_3D_SIZE") {
                 let parts = line.split(separator: " ")
                 size = Int(parts.last ?? "") ?? 0
+                // Subito: più avanti si calcola il cubo, che con un numero enorme va in overflow.
+                guard sizes.contains(size) else { throw LUTParseError.malformed }
                 continue
             }
             // TITLE, DOMAIN_MIN, DOMAIN_MAX: ignorati, assumiamo il dominio comune 0...1.
@@ -47,6 +56,7 @@ enum LUTParser {
 
             let comps = line.split(separator: " ").compactMap { Float($0) }
             if comps.count >= 3 {
+                guard comps[0].isFinite, comps[1].isFinite, comps[2].isFinite else { throw LUTParseError.malformed }
                 triples.append((comps[0], comps[1], comps[2]))
             }
         }

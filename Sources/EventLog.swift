@@ -26,12 +26,19 @@ final class EventLog: ObservableObject {
     private init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let url = docs.appendingPathComponent("rangefinder-log.jsonl")
+        Self.discardIfTooLarge(url)
         if !FileManager.default.fileExists(atPath: url.path) {
             FileManager.default.createFile(atPath: url.path, contents: nil)
         }
         handle = try? FileHandle(forWritingTo: url)
         _ = try? handle?.seekToEnd()
         add("session", "start")
+    }
+
+    /// All'avvio: oltre il limite si ricomincia da un file vuoto.
+    nonisolated static func discardIfTooLarge(_ url: URL, limit: Int = 5 * 1024 * 1024) {
+        let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        if bytes > limit { try? FileManager.default.removeItem(at: url) }
     }
 
     func add(_ source: String, _ text: String) {

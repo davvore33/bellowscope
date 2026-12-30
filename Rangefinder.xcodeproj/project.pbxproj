@@ -36,6 +36,7 @@
 		64008BE499B034689E89AF96 /* CaptureEventCatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4528631B1E441AC4BC5B8A49 /* CaptureEventCatcher.swift */; };
 		65852125BE6E997E7ECEB8CD /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0376A5615BFBDC2985F5EB /* ContentView.swift */; };
 		669D03511D74AA24481EEB6B /* SideScopesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F283BC75E1057ED2098BEFE /* SideScopesView.swift */; };
+		66AD48F6E127661DB37EB603 /* SecurityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABEA6453FCDCA601D238EEB /* SecurityTests.swift */; };
 		6CB0602226D65F3930CFA5C0 /* Performance.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCDA65763C877C41EC9AE7B6 /* Performance.swift */; };
 		6D351A5FC950F1CBEDA5E5C9 /* RecordingPipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = D53E0D8C100F4CF98BF2F0E7 /* RecordingPipeline.swift */; };
 		6DAA6713D373A8D8DF633A66 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1847BCA62891D8CB31CD1B01 /* OnboardingView.swift */; };
@@ -96,6 +97,7 @@
 		1185A0E192184E2DC82965CD /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		129C3B4752ABF539854110F8 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1847BCA62891D8CB31CD1B01 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		1ABEA6453FCDCA601D238EEB /* SecurityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityTests.swift; sourceTree = "<group>"; };
 		1E8A4B3643C3F7F45A25B5C0 /* ZoomMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomMath.swift; sourceTree = "<group>"; };
 		1FB7DA6A5BBC8C47414E433F /* CameraController+Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CameraController+Audio.swift"; sourceTree = "<group>"; };
 		2034C1095D19C8784247DD0C /* AudioContinuity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioContinuity.swift; sourceTree = "<group>"; };
@@ -234,6 +236,7 @@
 				CDFA64FCC13706E0347FE4BA /* ProfileTests.swift */,
 				46D5C29EFFA17AFB170CEA77 /* RecordingTests.swift */,
 				4655A080AE3B5F6A60D9B2FF /* ScopeTests.swift */,
+				1ABEA6453FCDCA601D238EEB /* SecurityTests.swift */,
 				9E00C0FB0728F49B7AF9B445 /* ZoomControlViewTests.swift */,
 				29359C4C43D95AA10BF142A0 /* ZoomMathTests.swift */,
 			);
@@ -424,6 +427,7 @@
 				157B72CBE04B7B703B91D02C /* ProfileTests.swift in Sources */,
 				A4620CE00E4ED2595B4A121C /* RecordingTests.swift in Sources */,
 				2BF4C860E23A3A4744683F48 /* ScopeTests.swift in Sources */,
+				66AD48F6E127661DB37EB603 /* SecurityTests.swift in Sources */,
 				948D531A00B333B9EE1F01C4 /* ZoomControlViewTests.swift in Sources */,
 				4766773EF887474EFB49E65E /* ZoomMathTests.swift in Sources */,
 			);
@@ -445,7 +449,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Bellowscope;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -573,7 +577,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Bellowscope;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
