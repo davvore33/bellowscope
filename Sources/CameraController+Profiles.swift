@@ -2,6 +2,7 @@ import AVFoundation
 import CoreGraphics
 
 /// Le impostazioni di scatto che l'app azzera a ogni avvio e che un profilo C1-C3 può salvare.
+/// Foto e Video hanno ciascuno i propri C1-C3.
 /// Formati, codec e spazi colore restano fuori: sono preferenze, sempre persistite.
 struct CameraProfile: Codable, Equatable {
     var zoom: Double = 1
@@ -33,16 +34,29 @@ struct CameraProfile: Codable, Equatable {
     var monitor: Bool?
     var spectrum: Bool?
     var guide: String?
+    var torch: Bool?
 
     /// Lo stato di partenza a ogni avvio: tutto spento o automatico.
     static let base = CameraProfile()
 
     /// Se due stati sono lo stesso profilo per chi scatta. Zoom e posizione del riquadro cambiano
     /// di continuo, e i valori che il modo scelto non usa non contano.
-    func matches(_ other: CameraProfile) -> Bool { comparable == other.comparable }
+    func matches(_ other: CameraProfile, in mode: CaptureMode) -> Bool { comparable(in: mode) == other.comparable(in: mode) }
 
-    private var comparable: CameraProfile {
+    private func comparable(in mode: CaptureMode) -> CameraProfile {
         var result = self
+        // Ciò che appartiene solo all'altro modo non si salva e non si ricarica: non conta.
+        switch mode {
+        case .photo:
+            result.monitor = nil
+            result.spectrum = nil
+            result.guide = nil
+            result.torch = nil
+        case .video:
+            result.flash = 0
+            result.livePhoto = false
+            result.timer = 0
+        }
         result.zoom = 1
         result.zoneX = 0.5
         result.zoneY = 0.5
@@ -68,14 +82,15 @@ enum ProfileSlot: String, CaseIterable {
     case c1, c2, c3
 
     var label: String { rawValue.uppercased() }
-    private var key: String { "profile.\(rawValue)" }
+    /// La chiave Foto è quella di prima: i profili già salvati restano in Foto.
+    private func key(_ mode: CaptureMode) -> String { mode == .photo ? "profile.\(rawValue)" : "profile.video.\(rawValue)" }
 
-    func load(from defaults: UserDefaults = .standard) -> CameraProfile? {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(CameraProfile.self, from: $0) }
+    func load(for mode: CaptureMode, from defaults: UserDefaults = .standard) -> CameraProfile? {
+        defaults.data(forKey: key(mode)).flatMap { try? JSONDecoder().decode(CameraProfile.self, from: $0) }
     }
 
-    func save(_ profile: CameraProfile, to defaults: UserDefaults = .standard) {
-        defaults.set(try? JSONEncoder().encode(profile), forKey: key)
+    func save(_ profile: CameraProfile, for mode: CaptureMode, to defaults: UserDefaults = .standard) {
+        defaults.set(try? JSONEncoder().encode(profile), forKey: key(mode))
     }
 }
 
@@ -112,13 +127,14 @@ extension CameraController {
             zoomRing: defaults.bool(forKey: RingSettings.showZoom),
             monitor: audioMonitor ? true : nil,
             spectrum: isSpectrumEnabled ? true : nil,
-            guide: defaults.string(forKey: ViewSettings.guide).flatMap { $0.isEmpty ? nil : $0 }
+            guide: defaults.string(forKey: ViewSettings.guide).flatMap { $0.isEmpty ? nil : $0 },
+            torch: isTorchOn ? true : nil
         )
     }
 
     /// Solo main thread. `true` se le impostazioni non sono più quelle del profilo attivo.
     var isProfileModified: Bool {
-        !currentProfile().matches(activeProfile.flatMap { $0.load() } ?? .base)
+        !currentProfile().matches(activeProfile.flatMap { $0.load(for: mode) } ?? .base, in: mode)
     }
 
     /// Solo main thread. `nil` = Base. In registrazione non si fa nulla: cambiare obiettivo o
@@ -127,7 +143,7 @@ extension CameraController {
     /// profilo si carica comunque, senza LUT.
     @discardableResult
     func applyProfile(_ slot: ProfileSlot?) -> String? {
-        guard !isRecordingVideo, let profile = slot.map({ $0.load() }) ?? .base else { return nil }
+        guard !isRecordingVideo, let profile = slot.map({ $0.load(for: mode) }) ?? .base else { return nil }
         activeProfile = slot
 
         let defaults = UserDefaults.standard
@@ -135,10 +151,12 @@ extension CameraController {
         defaults.set(profile.level, forKey: ViewSettings.level)
         defaults.set(profile.zoomRing, forKey: RingSettings.showZoom)
 
-        flashMode = AVCaptureDevice.FlashMode(rawValue: profile.flash) ?? .auto
-        isLivePhotoEnabled = profile.livePhoto
+        if mode == .photo {
+            flashMode = AVCaptureDevice.FlashMode(rawValue: profile.flash) ?? .auto
+            isLivePhotoEnabled = profile.livePhoto
+            timerSeconds = profile.timer
+        }
         isHDREnabled = profile.hdr
-        timerSeconds = profile.timer
         focusAreaMode = FocusAreaMode(rawValue: profile.focusArea) ?? .wide
         focusZonePoint = CGPoint(x: profile.zoneX, y: profile.zoneY)
         meteringMode = FocusAreaMode(rawValue: profile.metering) ?? .wide
@@ -150,9 +168,12 @@ extension CameraController {
         exposureProgram = program
         setHistogramEnabled(profile.histogram)
         setZebraEnabled(profile.zebra)
-        setAudioMonitor(profile.monitor ?? false)
-        setSpectrumEnabled(profile.spectrum ?? false)
-        defaults.set(profile.guide ?? "", forKey: ViewSettings.guide)
+        if mode == .video {
+            isTorchOn = profile.torch ?? false
+            setAudioMonitor(profile.monitor ?? false)
+            setSpectrumEnabled(profile.spectrum ?? false)
+            defaults.set(profile.guide ?? "", forKey: ViewSettings.guide)
+        }
         let lutURL = profile.lut.flatMap(LUTLibrary.url(forRelativePath:))
         setActiveLUT(lutURL)
 
@@ -177,7 +198,7 @@ extension CameraController {
 
     /// Solo main thread. Sovrascrive lo slot con lo stato attuale.
     func saveProfile(_ slot: ProfileSlot) {
-        slot.save(currentProfile())
+        slot.save(currentProfile(), for: mode)
         activeProfile = slot
     }
 }

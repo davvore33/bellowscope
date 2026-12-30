@@ -41,6 +41,7 @@ struct SideRingsView: View {
             marks: camera.zoomStops.map { (ZoomMath.ringPosition(forZoom: $0, min: lower, max: upper), labels.label(for: $0)) },
             accessibilityTitle: "Zoom",
             onChange: { camera.setZoom(to: ZoomMath.zoom(forRingPosition: $0, min: lower, max: upper)) },
+            onSelectMark: { camera.animateZoom(to: camera.zoomStops[$0]) },
             height: ringHeight
         )
     }

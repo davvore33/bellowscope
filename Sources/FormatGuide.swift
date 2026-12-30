@@ -47,6 +47,8 @@ enum FormatGuide: String, CaseIterable {
 struct FormatGuideView: View {
     let guide: FormatGuide
     var rotated = false
+    /// L'avviso sui lati tagliati dura poco: resterebbe sopra l'immagine.
+    @State private var showsNote = false
 
     var body: some View {
         GeometryReader { geo in
@@ -58,7 +60,7 @@ struct FormatGuideView: View {
                 .fill(.black.opacity(0.45), style: FillStyle(eoFill: true))
                 Path { $0.addRect(rect) }.stroke(.white.opacity(0.8), lineWidth: 1)
                 // L'anteprima ritaglia il fotogramma: se il riquadro esce dallo schermo va detto.
-                if rect.width > geo.size.width + 1 || rect.height > geo.size.height + 1 {
+                if showsNote, rect.width > geo.size.width + 1 || rect.height > geo.size.height + 1 {
                     Text("Guida \(guide.label): i lati vanno oltre lo schermo")
                         .font(.caption2)
                         .foregroundStyle(.white)
@@ -69,5 +71,10 @@ struct FormatGuideView: View {
             }
         }
         .allowsHitTesting(false)
+        .task(id: guide) {
+            showsNote = true
+            guard (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+            showsNote = false
+        }
     }
 }

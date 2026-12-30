@@ -92,6 +92,7 @@ struct ManualControlsPanel: View {
         if camera.isExposureProgramLocked {
             hint("Ferma la registrazione per cambiare modo di esposizione")
         }
+        // Programmi e 180° sulla stessa riga: in orizzontale l'altezza è poca.
         if camera.isManualExposureSupported {
             HStack(spacing: 8) {
                 ForEach(ExposureProgram.allCases, id: \.self) { program in
@@ -100,15 +101,14 @@ struct ManualControlsPanel: View {
                     }
                     .disabled(camera.isExposureProgramLocked)
                 }
+                if camera.mode == .video {
+                    chip(String(localized: "Otturatore 180°"), icon: "timer", selected: camera.exposureProgram != .program
+                         && camera.shutterSeconds == ExposureMath.halfFrameShutter(fps: camera.videoFrameRate, stops: camera.availableShutterStops)) {
+                        camera.apply180DegreeShutter()
+                    }
+                    .disabled(camera.isExposureProgramLocked)
+                }
             }
-        }
-
-        if camera.mode == .video, camera.isManualExposureSupported {
-            chip(String(localized: "Otturatore 180°"), icon: "timer", selected: camera.exposureProgram != .program
-                 && camera.shutterSeconds == ExposureMath.halfFrameShutter(fps: camera.videoFrameRate, stops: camera.availableShutterStops)) {
-                camera.apply180DegreeShutter()
-            }
-            .disabled(camera.isExposureProgramLocked)
         }
 
         if camera.exposureProgram != .program {

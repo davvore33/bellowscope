@@ -183,6 +183,11 @@ struct QualitySettingsSheet: View {
                                         .font(.footnote.monospacedDigit())
                                         .textSelection(.enabled)
                                 }
+                                if let route = camera.audioRoute {
+                                    Text("Ultimo ingresso audio: \(route)")
+                                        .font(.footnote)
+                                        .textSelection(.enabled)
+                                }
                             } footer: {
                                 Text("In prova: registra in un modo diverso, per poter aggiungere pausa, canali audio e LUT nel video. Dopo una ripresa qui compaiono le misure. Con ProRes e Apple Log resta il registratore di sistema.")
                             }
@@ -211,10 +216,6 @@ struct QualitySettingsSheet: View {
             Toggle("Monitor audio", isOn: Binding(
                 get: { camera.audioMonitor },
                 set: { camera.setAudioMonitor($0) }
-            ))
-            Toggle("Spettro", isOn: Binding(
-                get: { camera.isSpectrumEnabled },
-                set: { camera.setSpectrumEnabled($0) }
             ))
             Picker("Qualità audio", selection: $camera.audioQuality) {
                 ForEach(AudioQuality.allCases, id: \.self) { quality in

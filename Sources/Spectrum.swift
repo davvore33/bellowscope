@@ -1,13 +1,20 @@
 import Accelerate
 import AVFoundation
-import SwiftUI
 
-/// Spettro del primo canale registrato: finestre di 2048 campioni, bande a passo logaritmico.
+/// Spettro del primo canale registrato: finestre di 2048 campioni, punti a passo logaritmico.
 /// Usato solo dalla coda del registratore.
 final class SpectrumAnalyzer {
     static let size = 2048
-    static let bandCount = 32
-    private static let floor: Float = -80
+    static let bandCount = 96
+    /// Fondo scala in basso, in dBFS.
+    static let floor: Float = -80
+    static let lowest = 30.0
+    static let highest = 20_000.0
+
+    /// Dove cade una frequenza sull'asse logaritmico, da 0 a 1.
+    static func position(of frequency: Double) -> Double {
+        log(frequency / lowest) / log(highest / lowest)
+    }
 
     private let log2Size = vDSP_Length(11)
     private let setup = vDSP_create_fftsetup(11, FFTRadix(kFFTRadix2))
@@ -55,38 +62,48 @@ final class SpectrumAnalyzer {
                 vDSP_zvmags(&split, 1, &power, 1, vDSP_Length(half))
             }
         }
-        // Da 40 Hz a Nyquist.
-        let low = 40.0
-        let high = max(sampleRate / 2, low * 2)
+        // Corretto per la media della finestra: una sinusoide a fondo scala segna 0 dBFS.
+        var mean: Float = 0
+        vDSP_meanv(window, 1, &mean, vDSP_Length(Self.size))
+        let decibels = power.map { value -> Float in
+            let amplitude = value.squareRoot() / (Float(Self.size) * mean)
+            return amplitude > 0 ? 20 * log10(amplitude) : Self.floor
+        }
         let binWidth = sampleRate / Double(Self.size)
+        let ratio = Self.highest / Self.lowest
         return (0..<Self.bandCount).map { band in
-            let from = low * pow(high / low, Double(band) / Double(Self.bandCount))
-            let to = low * pow(high / low, Double(band + 1) / Double(Self.bandCount))
-            let first = min(max(Int(from / binWidth), 1), half - 1)
-            let last = min(max(Int(to / binWidth), first), half - 1)
-            let peak = power[first...last].max() ?? 0
-            let amplitude = peak.squareRoot() / Float(Self.size)
-            let decibels = amplitude > 0 ? 20 * log10(amplitude) : Self.floor
-            return min(max(1 - decibels / Self.floor, 0), 1)
+            let from = Self.lowest * pow(ratio, Double(band) / Double(Self.bandCount)) / binWidth
+            let to = Self.lowest * pow(ratio, Double(band + 1) / Double(Self.bandCount)) / binWidth
+            guard from < Double(half - 1) else { return 0 }
+            let first = Int(from.rounded(.up))
+            let last = min(Int(to), half - 1)
+            let level: Float
+            if first <= last, first >= 1 {
+                level = decibels[first...last].max() ?? Self.floor
+            } else {
+                // In basso un punto è più stretto di un bin: si interpola, per non fare gradini.
+                let center = min(max((from + to) / 2, 1), Double(half - 2))
+                let index = Int(center)
+                level = decibels[index] + (decibels[index + 1] - decibels[index]) * Float(center - Double(index))
+            }
+            return min(max(1 - level / Self.floor, 0), 1)
         }
     }
 }
 
-struct SpectrumView: View {
-    @ObservedObject var meter: AudioMeter
+/// La traccia mostrata: sale subito e scende piano.
+struct SpectrumTrace: Equatable {
+    static let release: Float = 0.02
 
-    var body: some View {
-        if !meter.spectrum.isEmpty {
-            HStack(alignment: .bottom, spacing: 2) {
-                ForEach(meter.spectrum.indices, id: \.self) { band in
-                    Capsule().fill(.green).frame(width: 4, height: 2 + 40 * CGFloat(meter.spectrum[band]))
-                }
-            }
-            .frame(height: 44, alignment: .bottom)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
-            .accessibilityHidden(true)
+    private(set) var values: [Float] = []
+
+    mutating func update(_ new: [Float]) {
+        guard new.count == values.count else {
+            values = new
+            return
+        }
+        for index in new.indices {
+            values[index] = max(new[index], values[index] - Self.release)
         }
     }
 }

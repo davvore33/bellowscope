@@ -2,7 +2,7 @@
 
 Cosa fa l'app, quale test automatico lo controlla e se è stato provato sull'iPhone. `scripts/coverage.py` controlla che i test citati esistano e conta le funzioni scoperte.
 
-Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bug corretto aggiunge il suo test. Nella colonna "Telefono": `✓ 1.1` = provata nella build 11, `da provare` altrimenti.
+Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bug corretto aggiunge il suo test. Nella colonna "Telefono": `✓ 1.1` = provata nella build 11, `✓ 2.0` = provata nella build 12, `da provare` altrimenti.
 
 | Funzione | Test automatici | Telefono |
 |---|---|---|
@@ -18,7 +18,7 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Bilanciamento del bianco | | ✓ 1.1 |
 | LUT: importazione e libreria | `testValidCubeWithCommentsAndTitleIsParsed` `test1DLUTIsRejected` `testLUTPathIsRelativeToTheLibrary` | ✓ 1.1 |
 | LUT: anteprima e foto | `testSavedPhotoAppliesLUTOnGammaEncodedValues` | ✓ 1.1 |
-| Profili C1-C3 e avvio pulito | `testSavedProfileRoundTripsAndStaysInItsSlot` `testViewSettingsAreOffAfterReset` `testZoomAndUnusedValuesDoNotMarkAProfileAsModified` | ✓ 1.1 |
+| Profili C1-C3 e avvio pulito | `testSavedProfileRoundTripsAndStaysInItsSlot` `testViewSettingsAreOffAfterReset` `testZoomAndUnusedValuesDoNotMarkAProfileAsModified` `testPhotoAndVideoHaveSeparateSlots` `testSettingsOfTheOtherModeDoNotMarkAProfileAsModified` `testFlashBelongsToPhotoAndTorchToVideo` | ✓ 1.1 |
 | Posizione GPS in foto e video | `testExifUsesHemisphereReferences` `testISO6709PadsDegrees` `testStaleOrInvalidFixIsIgnored` | ✓ 1.1 |
 | Livella | `testLevelIsMeasuredFromNearestUprightOrientation` | ✓ 1.1 |
 | Istogramma, zebra, griglia | | ✓ 1.1 |
@@ -32,14 +32,17 @@ Regole: una funzione nuova entra qui nello stesso commit che la introduce; un bu
 | Nuovo registratore: ripresa salvata in background o dopo un errore | | da provare |
 | Pausa e ripresa | `testPauseTimelineRemovesThePausedSpan` `testPipelinePauseAndLateFrames` | da provare |
 | Continuità dell'audio | `testAudioContinuityFillsGapsAndTrimsOverlaps` `testAudioGapsDoNotShortenTheTrack` | da provare |
-| Stabilizzazione | | da provare |
+| Stabilizzazione | | ✓ 2.0 |
 | Spazio libero | `testRemainingMinutes` | da provare |
 | Otturatore a 180° | `testHalfFrameShutter` | da provare |
-| Livelli audio e monitor | `testLevelsPerChannel` `testPeakIsHeldThenReleased` | da provare |
+| Livelli audio e monitor | `testLevelsPerChannel` `testPeakIsHeldThenReleased` | ✓ 2.0 |
 | Scelta dei canali | `testChannelSelectionNeverLeavesNone` `testKeepingDropsTheDisabledChannel` `testPipelineRecordsOnlySelectedChannelsInEachQuality` | da provare |
 | Qualità audio (AAC, PCM) | `testMoreThanTwoChannelsAreWrittenAsPCM` `testPipelineRecordsOnlySelectedChannelsInEachQuality` | da provare |
 | Stereo e riduzione del vento | | da provare |
 | LUT impressa nel video | `testBurnerAppliesLUTToFrames` `testPipelineRecordsProcessedFrames` | da provare |
-| Spettro audio | `testSpectrumPeaksAtTheToneFrequency` `testSpectrumNeedsAFullWindow` | da provare |
+| Spettro audio | `testSpectrumPeaksAtTheToneFrequency` `testSpectrumNeedsAFullWindow` | ✓ 2.0 |
 | Guide di formato | `testFormatGuideIsCenteredInTheRecordedFrame` | da provare |
-| Blocco obiettivo in ripresa | | da provare |
+| Blocco obiettivo in ripresa | | ✓ 2.0 |
+| Istogramma e spettro ai lati | `testValuesRunBottomToTopAndGrowFromTheirEdge` `testClippingIsReportedAtEitherEnd` `testHistogramScopeDraws` `testSpectrumScopeDrawsOnlyWithATrace` `testTraceRisesAtOnceAndFallsSlowly` | da provare |
+| Salto allo zoom toccando la ghiera | `testTappingARingLabelPicksThatStop` | da provare |
+| Schermata essenziale in ripresa e pannelli in orizzontale | | da provare |

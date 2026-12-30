@@ -64,7 +64,7 @@ La 1.1 non viene pubblicata: il suo contenuto (completo e provato sull'iPhone, b
 - Riordino dell'interfaccia: menu rapido Q, fuoco/esposizione/WB sopra lo scatto, ghiera fuoco solo in MF
 - ProRAW sui dispositivi che lo supportano
 - Zebra spostata tra le funzioni sperimentali
-- Profili C1-C3 e ripartenza pulita a ogni avvio
+- Profili C1-C3, separati per Foto e Video, e ripartenza pulita a ogni avvio
 - Microfono collegato solo durante la registrazione
 
 ## Problemi noti nella 1.0

@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UIKit
 
@@ -26,6 +27,8 @@ struct ContentView: View {
     @State private var showQualitySettings = false
     @State private var showLUTPicker = false
     @State private var openPanel: ManualPanel?
+    /// In ripresa lo zoom mostra solo il valore attuale, finché non lo si tocca.
+    @State private var isZoomExpanded = false
     @State private var flashOpacity: Double = 0
     @Environment(\.openURL) private var openURL
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -125,6 +128,12 @@ struct ContentView: View {
                     .allowsHitTesting(!isDialActive)
             }
 
+            if openPanel == nil {
+                SideScopesView(camera: camera, height: isLandscape ? 230 : 260)
+                    .padding(.trailing, isLandscape ? shutterColumnWidth : 0)
+                    .offset(y: isLandscape ? 24 : -60)
+            }
+
             // Sotto ai controlli: il pannello aperto dalla barra, quando aperto, ha la precedenza sui tocchi.
             SideRingsView(camera: camera, ringHeight: isLandscape ? 230 : 300)
                 .padding(.trailing, isLandscape ? shutterColumnWidth : 0)
@@ -152,6 +161,7 @@ struct ContentView: View {
         // Spazio comune in cui `CameraPreviewView` converte i tocchi e il riquadro "Zona" si
         // trascina: stesse coordinate per entrambi, altrimenti il trascinamento salterebbe.
         .coordinateSpace(name: "preview")
+        .onChange(of: camera.isRecordingVideo) { isZoomExpanded = false }
         // Il cursore di AssistiveTouch trascina sullo schermo: vicino ai bordi farebbe scorrere
         // via l'app. Si aggiunge a `SystemGestureDeferrer`.
         .defersSystemGestures(on: .all)
@@ -215,8 +225,14 @@ struct ContentView: View {
     private var portraitControls: some View {
         VStack {
             topControls
+            if openPanel == nil {
+                HStack {
+                    audioMeters
+                    Spacer()
+                }
+                .padding(.horizontal, 10)
+            }
             quickMenu
-            histogram
             Spacer()
             statusMessages
             zoomOrPanel
@@ -225,10 +241,12 @@ struct ContentView: View {
                 .padding(.bottom, 4)
             modeSwitcher
                 .padding(.bottom, 10)
+                .hiddenWhileRecording(camera.isRecordingVideo)
                 .allowsHitTesting(!isDialActive)
 
             HStack {
                 galleryButton.padding(.leading)
+                    .hiddenWhileRecording(camera.isRecordingVideo)
                 Spacer()
                 shutterButton
                 Spacer()
@@ -245,21 +263,25 @@ struct ContentView: View {
             VStack(spacing: 4) {
                 topControls
                 quickMenu
-                histogram
                 Spacer(minLength: 0)
-                statusMessages
-                if openPanel != nil, openPanel != .quick {
+                // Con un pannello aperto resta solo ciò che serve a usarlo: tutto non ci sta.
+                if openPanel == nil {
+                    statusMessages
+                } else if openPanel != .quick {
                     manualPanel
                 }
-                HStack(spacing: 16) {
-                    exposureControls
-                    if openPanel == nil || openPanel == .quick {
-                        zoomButtons
+                if openPanel != .quick {
+                    HStack(spacing: 16) {
+                        exposureControls
+                        if openPanel == nil {
+                            zoomButtons
+                            modeSwitcher
+                                .hiddenWhileRecording(camera.isRecordingVideo)
+                                .allowsHitTesting(!isDialActive)
+                        }
                     }
-                    modeSwitcher
-                        .allowsHitTesting(!isDialActive)
+                    .padding(.bottom, 4)
                 }
-                .padding(.bottom, 4)
             }
 
             VStack {
@@ -268,6 +290,7 @@ struct ContentView: View {
                 shutterButton
                 Spacer()
                 galleryButton
+                    .hiddenWhileRecording(camera.isRecordingVideo)
             }
             .frame(width: shutterColumnWidth)
             .padding(.vertical, 12)
@@ -276,36 +299,17 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private var histogram: some View {
-        if camera.isHistogramEnabled, openPanel != .quick {
-            HStack {
-                Spacer()
-                HistogramView(histogram: camera.histogram)
-                    .padding(.trailing, 10)
-            }
+    private var audioMeters: some View {
+        if camera.mode == .video {
+            AudioMeterView(meter: camera.audioMeter, disabled: camera.disabledAudioChannels, isMonitoring: camera.audioMonitor)
+                // Scorciatoia per lo spettro, che si accende anche dal menu Q.
+                .onTapGesture { camera.setSpectrumEnabled(!camera.isSpectrumEnabled) }
+                .allowsHitTesting(!isDialActive)
         }
     }
 
     @ViewBuilder
     private var statusMessages: some View {
-        if camera.isRecordingVideo {
-            recordingBadge
-        }
-
-        if camera.mode == .video {
-            SpectrumView(meter: camera.audioMeter)
-            AudioMeterView(meter: camera.audioMeter, disabled: camera.disabledAudioChannels, isMonitoring: camera.audioMonitor)
-        }
-
-        if camera.mode == .video, let minutes = camera.remainingMinutes {
-            Text("\(minutes) min liberi")
-                .font(.caption2.monospacedDigit())
-                .foregroundStyle(minutes < 5 ? .yellow : .white)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 3)
-                .background(.black.opacity(0.4), in: Capsule())
-        }
-
         if camera.isExposing {
             Text("Esposizione in corso, tieni fermo")
                 .font(.caption2.weight(.medium))
@@ -398,19 +402,39 @@ struct ContentView: View {
         .allowsHitTesting(!isDialActive)
     }
 
+    /// Con la ghiera zoom le tacche non servono: valore e salti rapidi sono sulla ghiera.
+    @ViewBuilder
     private var zoomButtons: some View {
-        VStack(spacing: 6) {
-            // Senza la ghiera zoom il valore esatto va mostrato, se non è già una delle tacche.
-            if !showZoomRing, !camera.zoomStops.contains(where: { abs($0 - camera.zoomFactor) < 0.05 }) {
-                Text(String(format: "%.1f×", camera.zoomFactor))
-                    .font(.footnote.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(.yellow)
+        if !showZoomRing {
+            Group {
+                if camera.isRecordingVideo, !isZoomExpanded {
+                    Button {
+                        isZoomExpanded = true
+                    } label: {
+                        Text(String(format: "%.1f×", camera.zoomFactor))
+                            .font(.footnote.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.yellow)
+                            .frame(minWidth: 52, minHeight: 44)
+                            .background(.black.opacity(0.4), in: Capsule())
+                    }
+                    .accessibilityLabel("Zoom")
+                } else {
+                    VStack(spacing: 6) {
+                        // Il valore esatto va mostrato, se non è già una delle tacche.
+                        if !camera.zoomStops.contains(where: { abs($0 - camera.zoomFactor) < 0.05 }) {
+                            Text(String(format: "%.1f×", camera.zoomFactor))
+                                .font(.footnote.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(.yellow)
+                        }
+                        ZoomControlView(stops: camera.zoomStops, current: camera.zoomFactor) { stop in
+                            camera.animateZoom(to: stop)
+                            isZoomExpanded = false
+                        }
+                    }
+                }
             }
-            ZoomControlView(stops: camera.zoomStops, current: camera.zoomFactor) { stop in
-                camera.animateZoom(to: stop)
-            }
+            .allowsHitTesting(!isDialActive)
         }
-        .allowsHitTesting(!isDialActive)
     }
 
     /// Riquadro che apre l'app Foto reale (schema URL non ufficiale ma stabile da anni:
@@ -479,9 +503,20 @@ struct ContentView: View {
             .accessibilityLabel("Flash")
             .accessibilityValue(flashAccessibilityValue)
             .background(.black.opacity(0.35), in: Capsule())
+            // In ripresa il flash non cambia più: resta solo se la torcia è accesa.
+            .disabled(camera.isRecordingVideo)
+            .hiddenWhileRecording(camera.isRecordingVideo && !(camera.mode == .video && camera.isTorchOn))
+
+            if isLandscape, openPanel == nil {
+                audioMeters.padding(.leading, 8)
+            }
 
             Spacer(minLength: 8)
-            outputBadge
+            if camera.isRecordingVideo {
+                recordingBadge
+            } else {
+                outputBadge
+            }
             Spacer(minLength: 8)
 
             Button {
@@ -509,16 +544,26 @@ struct ContentView: View {
     @ViewBuilder
     private var outputBadge: some View {
         let parts = outputSummary
-        if !parts.isEmpty {
-            Text(verbatim: parts.joined(separator: " · "))
+        let minutes = camera.mode == .video ? camera.remainingMinutes : nil
+        if !parts.isEmpty || minutes != nil {
+            HStack(spacing: 6) {
+                Text(verbatim: parts.joined(separator: " · "))
                 .font(.caption2.weight(.semibold))
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .foregroundStyle(.white)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 3)
-                .background(.black.opacity(0.35), in: Capsule())
-                .allowsHitTesting(false)
+                if let minutes {
+                    Text("\(minutes) min")
+                        .font(.caption2.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(minutes < 5 ? .yellow : .white)
+                        .fixedSize()
+                        .accessibilityLabel("\(minutes) min liberi")
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 3)
+            .background(.black.opacity(0.35), in: Capsule())
+            .allowsHitTesting(false)
         }
     }
 
@@ -550,8 +595,13 @@ struct ContentView: View {
         return parts
     }
 
+    /// In Video il pulsante comanda la torcia.
+    private var shownFlash: AVCaptureDevice.FlashMode {
+        camera.mode == .video ? (camera.isTorchOn ? .on : .off) : camera.flashMode
+    }
+
     private var flashIconName: String {
-        switch camera.flashMode {
+        switch shownFlash {
         case .auto: return "bolt.badge.automatic"
         case .on: return "bolt.fill"
         default: return "bolt.slash"
@@ -559,7 +609,7 @@ struct ContentView: View {
     }
 
     private var flashAccessibilityValue: String {
-        switch camera.flashMode {
+        switch shownFlash {
         case .auto: return String(localized: "Automatico")
         case .on: return String(localized: "Attivo")
         default: return String(localized: "Disattivato")
@@ -648,16 +698,24 @@ struct ContentView: View {
         return String(localized: "Scatta foto")
     }
 
+    /// Al posto del badge del formato; lo spazio libero compare solo quando sta per finire.
     private var recordingBadge: some View {
         let minutes = Int(camera.recordingDuration) / 60
         let seconds = Int(camera.recordingDuration) % 60
-        return Text(String(format: "%@ %02d:%02d", camera.isRecordingPaused ? "❚❚" : "●", minutes, seconds))
-            .font(.footnote.monospacedDigit().weight(.semibold))
-            .foregroundStyle(camera.isRecordingPaused ? .yellow : .red)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.black.opacity(0.4), in: Capsule())
-            .padding(.bottom, 6)
+        return VStack(spacing: 2) {
+            Text(String(format: "%@ %02d:%02d", camera.isRecordingPaused ? "❚❚" : "●", minutes, seconds))
+                .font(.footnote.monospacedDigit().weight(.semibold))
+                .foregroundStyle(camera.isRecordingPaused ? .black : .white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(camera.isRecordingPaused ? .yellow : .red, in: Capsule())
+            if let left = camera.remainingMinutes, left < 10 {
+                Text("\(left) min liberi")
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.yellow)
+            }
+        }
+        .allowsHitTesting(false)
     }
 
     /// Mentre l'accessorio esterno genera movimento, disabilita il tocco sugli altri controlli: il cursore
@@ -748,6 +806,13 @@ struct ContentView: View {
 }
 
 extension View {
+    /// Invisibile ma al suo posto, così gli altri comandi non si spostano quando parte la ripresa.
+    func hiddenWhileRecording(_ isHidden: Bool) -> some View {
+        opacity(isHidden ? 0 : 1)
+            .allowsHitTesting(!isHidden)
+            .accessibilityHidden(isHidden)
+    }
+
     /// Area di tocco minima (44 pt, linee guida Apple) per i comandi della barra in alto.
     func topBarTarget() -> some View {
         frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())

@@ -48,14 +48,14 @@ extension CameraController {
         Task { @MainActor in
             self.isMicrophoneAttached = false
             self.audioMeter.update([], now: 0)
-            self.audioMeter.spectrum = []
+            self.audioMeter.updateSpectrum([])
         }
     }
 
     func setSpectrumEnabled(_ enabled: Bool) {
         Task { @MainActor in
             self.isSpectrumEnabled = enabled
-            if !enabled { self.audioMeter.spectrum = [] }
+            if !enabled { self.audioMeter.updateSpectrum([]) }
         }
         recorder.setSpectrumEnabled(enabled)
     }
@@ -89,16 +89,32 @@ extension CameraController {
         recorder.onSpectrum = { [weak self] bands in
             Task { @MainActor in
                 guard let self, self.isSpectrumEnabled, self.isMicrophoneAttached else { return }
-                self.audioMeter.spectrum = bands
+                self.audioMeter.updateSpectrum(bands)
             }
         }
         recorder.onLevels = { [weak self] levels in
             Task { @MainActor in
                 guard let self, self.isMicrophoneAttached else { return }
                 self.audioMeter.update(levels, now: ProcessInfo.processInfo.systemUptime)
-                if self.audioChannelCount != levels.count { self.audioChannelCount = levels.count }
+                if self.audioChannelCount != levels.count {
+                    self.audioChannelCount = levels.count
+                    self.audioRoute = Self.describeAudioRoute(channels: levels.count)
+                }
             }
         }
+    }
+
+    static func describeAudioRoute(channels: Int) -> String {
+        let session = AVAudioSession.sharedInstance()
+        let port = session.currentRoute.inputs.first
+        let source = port?.selectedDataSource
+        let orientations = ["nessuno", "verticale", "capovolto", "orizzontale destro", "orizzontale sinistro"]
+        let orientation = orientations.indices.contains(session.inputOrientation.rawValue)
+            ? orientations[session.inputOrientation.rawValue] : "?"
+        return [
+            "\(channels) canali", port?.portName, source?.dataSourceName, source?.selectedPolarPattern?.rawValue,
+            "orientamento \(orientation)",
+        ].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// Ricollega il microfono dopo una sospensione. Solo `sessionQueue`.

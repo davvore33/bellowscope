@@ -13,6 +13,8 @@ struct ArcRingView: View {
     var marks: [(position: CGFloat, label: String)] = []
     let accessibilityTitle: String
     let onChange: (CGFloat) -> Void
+    /// Tocco su un'etichetta della scala, con il suo indice in `marks`.
+    var onSelectMark: ((Int) -> Void)?
 
     var height: CGFloat = 300
     static let width: CGFloat = 76
@@ -51,6 +53,9 @@ struct ArcRingView: View {
                     )
                 )
                 .contentShape(Rectangle())
+                .onTapGesture { location in
+                    if let index = markIndex(at: location) { onSelectMark?(index) }
+                }
                 .gesture(
                     // Distanza minima: la ghiera è sempre a schermo, un tocco non deve muoverla.
                     DragGesture(minimumDistance: 8)
@@ -79,6 +84,17 @@ struct ArcRingView: View {
     private func point(angle: CGFloat, r: CGFloat) -> CGPoint {
         let x = apex - radius + r * cos(angle)
         return CGPoint(x: side == .leading ? x : Self.width - x, y: height / 2 + r * sin(angle))
+    }
+
+    /// L'etichetta disegnata più vicina al punto toccato, entro il raggio di un dito.
+    func markIndex(at location: CGPoint) -> Int? {
+        let distances = marks.indices.compactMap { index -> (index: Int, distance: CGFloat)? in
+            let angle = (marks[index].position - position) * sweep
+            guard abs(angle) <= visibleHalfAngle else { return nil }
+            let center = point(angle: angle, r: radius - 26)
+            return (index, hypot(center.x - location.x, center.y - location.y))
+        }
+        return distances.filter { $0.distance <= 22 }.min { $0.distance < $1.distance }?.index
     }
 
     private func line(angle: CGFloat, from: CGFloat, to: CGFloat) -> Path {

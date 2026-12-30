@@ -75,6 +75,8 @@ final class CameraController: NSObject, ObservableObject {
 
     @Published var mode: CaptureMode = .photo
     @Published var flashMode: AVCaptureDevice.FlashMode = .auto
+    /// La torcia in Video: accesa o spenta, senza automatico, e distinta dal flash delle foto.
+    @Published var isTorchOn = false
     @Published var isLivePhotoEnabled = false {
         didSet {
             let enabled = isLivePhotoEnabled
@@ -109,6 +111,8 @@ final class CameraController: NSObject, ObservableObject {
     @Published var availableStabilizations: [VideoStabilization] = [.off]
     /// Microfono collegato anche in anteprima, per vedere i livelli. Spento a ogni avvio.
     @Published var audioMonitor = false
+    /// Sorgente, figura e orientamento dell'ultimo ingresso audio usato; si legge in Sperimentale.
+    @Published var audioRoute: String?
     /// Qualità, stereo, vento e canali restano salvati, come i formati.
     @Published var audioQuality: AudioQuality = .standard {
         didSet { UserDefaults.standard.set(audioQuality.rawValue, forKey: DefaultsKey.audioQuality.rawValue) }
@@ -279,7 +283,12 @@ final class CameraController: NSObject, ObservableObject {
     @Published var lutError: String?
 
     /// L'ultimo profilo caricato o salvato; `nil` = Base.
-    @Published var activeProfile: ProfileSlot?
+    @Published var activeProfiles: [CaptureMode: ProfileSlot] = [:]
+    /// Il profilo attivo nel modo corrente; `nil` = Base.
+    var activeProfile: ProfileSlot? {
+        get { activeProfiles[mode] }
+        set { activeProfiles[mode] = newValue }
+    }
 
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate
@@ -623,6 +632,10 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     func cycleFlashMode() {
+        if mode == .video {
+            Task { @MainActor in self.isTorchOn.toggle() }
+            return
+        }
         let order: [AVCaptureDevice.FlashMode] = [.auto, .on, .off]
         let next = order[(order.firstIndex(of: flashMode).map { $0 + 1 } ?? 0) % order.count]
         Task { @MainActor in self.flashMode = next }
@@ -1229,7 +1242,7 @@ final class CameraController: NSObject, ObservableObject {
             self.isAudioSuspended = false
             // Prima di `startRecording`: a registrazione avviata la sessione non si tocca.
             self.updateAudioInput()
-            if let device = self.device, device.hasTorch, self.flashMode != .off {
+            if let device = self.device, device.hasTorch, self.isTorchOn {
                 try? device.lockForConfiguration()
                 device.torchMode = .on
                 device.unlockForConfiguration()

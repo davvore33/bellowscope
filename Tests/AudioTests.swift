@@ -1,4 +1,5 @@
 import AVFoundation
+import SwiftUI
 import XCTest
 @testable import Rangefinder
 
@@ -176,15 +177,45 @@ final class SpectrumTests: XCTestCase {
             let bands = analyzer.bands(of: tone, sampleRate: 48000)
             return bands.indices.max { bands[$0] < bands[$1] }!
         }
-        // Bande logaritmiche da 40 Hz a 24 kHz: 1 kHz cade a metà, 10 kHz verso l'alto.
-        XCTAssertEqual(peakBand(1000), 16, accuracy: 1)
-        XCTAssertEqual(peakBand(10000), 27, accuracy: 1)
+        let expected = { (frequency: Double) in Int(SpectrumAnalyzer.position(of: frequency) * Double(SpectrumAnalyzer.bandCount)) }
+        XCTAssertEqual(peakBand(100), expected(100), accuracy: 2)
+        XCTAssertEqual(peakBand(1000), expected(1000), accuracy: 1)
+        XCTAssertEqual(peakBand(10000), expected(10000), accuracy: 1)
+    }
+
+    func testFullScaleToneReadsNearZeroDecibels() {
+        let tone = (0..<SpectrumAnalyzer.size).map { Float(sin(2 * .pi * 1031.25 * Double($0) / 48000)) }
+        let peak = SpectrumAnalyzer().bands(of: tone, sampleRate: 48000).max() ?? 0
+        XCTAssertEqual((1 - peak) * SpectrumAnalyzer.floor, 0, accuracy: 0.5)
+    }
+
+    @MainActor func testSpectrumScopeDrawsOnlyWithATrace() {
+        let meter = AudioMeter()
+        let scope = SpectrumScope(meter: meter).frame(width: 60, height: 260)
+        meter.updateSpectrum([0.2, 0.8, 0.4])
+        XCTAssertEqual(ImageRenderer(content: scope).uiImage?.size, CGSize(width: 60, height: 260))
+    }
+
+    func testTraceRisesAtOnceAndFallsSlowly() {
+        var trace = SpectrumTrace()
+        trace.update([0.2])
+        trace.update([1])
+        XCTAssertEqual(trace.values[0], 1)
+        trace.update([0])
+        XCTAssertEqual(trace.values[0], 1 - SpectrumTrace.release, accuracy: 0.0001)
+        trace.update([])
+        XCTAssertTrue(trace.values.isEmpty)
     }
 
     func testSpectrumNeedsAFullWindow() throws {
         let analyzer = SpectrumAnalyzer()
         XCTAssertNil(analyzer.add(try Samples.audio(at: 0)))
         XCTAssertEqual(analyzer.add(try Samples.audio(at: 1))?.count, SpectrumAnalyzer.bandCount)
+    }
+
+    @MainActor func testFormatGuideViewDraws() {
+        let view = FormatGuideView(guide: .scope).frame(width: 390, height: 844)
+        XCTAssertEqual(ImageRenderer(content: view).uiImage?.size, CGSize(width: 390, height: 844))
     }
 
     func testFormatGuideIsCenteredInTheRecordedFrame() throws {

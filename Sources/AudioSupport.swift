@@ -186,8 +186,13 @@ final class AudioMeter: ObservableObject {
     /// Il picco più alto degli ultimi istanti, per canale.
     @Published private(set) var held: [Float] = []
     private var heldSince: [TimeInterval] = []
-    /// Bande dello spettro (0...1); vuoto se spento.
-    @Published var spectrum: [Float] = []
+    /// La traccia dello spettro (punti 0...1); vuota se spento.
+    @Published private(set) var spectrum = SpectrumTrace()
+
+    /// Solo main thread. Un elenco vuoto cancella la traccia.
+    func updateSpectrum(_ bands: [Float]) {
+        spectrum.update(bands)
+    }
 
     /// Solo main thread.
     func update(_ new: [ChannelLevel], now: TimeInterval) {
@@ -209,7 +214,7 @@ struct AudioMeterView: View {
     let disabled: Set<Int>
     let isMonitoring: Bool
 
-    private let width: CGFloat = 140
+    private let width: CGFloat = 104
 
     var body: some View {
         if !meter.levels.isEmpty {
@@ -241,6 +246,6 @@ struct AudioMeterView: View {
                 .frame(width: position(level.rms))
             Rectangle().fill(.white).frame(width: 2).offset(x: max(position(held) - 2, 0))
         }
-        .frame(width: width, height: 5)
+        .frame(width: width, height: 4)
     }
 }

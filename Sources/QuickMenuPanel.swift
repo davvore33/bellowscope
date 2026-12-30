@@ -27,17 +27,27 @@ struct QuickMenuPanel: View {
         .padding(.horizontal, 10)
     }
 
+    private var usageHint: String {
+        camera.mode == .photo
+            ? String(localized: "Profili Foto: tocca per caricare, tieni premuto per salvare.")
+            : String(localized: "Profili Video: tocca per caricare, tieni premuto per salvare.")
+    }
+
     private var profileRow: some View {
         VStack(spacing: 4) {
             HStack(spacing: 6) {
                 profileChip("Base", slot: nil, isEmpty: false)
                 ForEach(ProfileSlot.allCases, id: \.self) { slot in
-                    profileChip(slot.label, slot: slot, isEmpty: slot.load() == nil)
+                    profileChip(slot.label, slot: slot, isEmpty: slot.load(for: camera.mode) == nil)
                 }
             }
-            Text(verbatim: profileNote ?? String(localized: "Tocca per caricare, tieni premuto per salvare."))
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.7))
+            // L'istruzione serve finché non c'è nessun profilo; poi resta solo il riscontro.
+            let isFirstUse = ProfileSlot.allCases.allSatisfy { $0.load(for: camera.mode) == nil }
+            if let note = profileNote ?? (isFirstUse ? usageHint : nil) {
+                Text(verbatim: note)
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.7))
+            }
         }
         .disabled(camera.isRecordingVideo)
         .opacity(camera.isRecordingVideo ? 0.35 : 1)
@@ -125,8 +135,15 @@ struct QuickMenuPanel: View {
             tile(String(localized: "Misurazione"), camera.meteringMode.label) {
                 camera.meteringMode = camera.meteringMode == .wide ? .zone : .wide
             }
-            tile(String(localized: "Autoscatto"), camera.timerSeconds == 0 ? "Off" : "\(camera.timerSeconds)s", isOn: camera.timerSeconds > 0, enabled: camera.mode == .photo) {
-                camera.timerSeconds = [0, 3, 10].first { $0 > camera.timerSeconds } ?? 0
+            // In video il posto dell'autoscatto è dello spettro audio (serve il nuovo registratore).
+            if camera.mode == .photo {
+                tile(String(localized: "Autoscatto"), camera.timerSeconds == 0 ? "Off" : "\(camera.timerSeconds)s", isOn: camera.timerSeconds > 0) {
+                    camera.timerSeconds = [0, 3, 10].first { $0 > camera.timerSeconds } ?? 0
+                }
+            } else {
+                tile(String(localized: "Spettro"), onOff(camera.isSpectrumEnabled), isOn: camera.isSpectrumEnabled, enabled: camera.canPauseRecording && !camera.isRecordingVideo) {
+                    camera.setSpectrumEnabled(!camera.isSpectrumEnabled)
+                }
             }
 
             // In video il posto di Live Photo è degli fps.

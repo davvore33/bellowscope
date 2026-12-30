@@ -1287,16 +1287,6 @@
         }
       }
     },
-    "Tocca per caricare, tieni premuto per salvare.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap to load, long press to save."
-          }
-        }
-      }
-    },
     "Sovrascrivi %@?": {
       "localizations": {
         "en": {
@@ -1723,6 +1713,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ guide: the sides extend past the screen"
+          }
+        }
+      }
+    },
+    "Profili Foto: tocca per caricare, tieni premuto per salvare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo profiles: tap to load, press and hold to save."
+          }
+        }
+      }
+    },
+    "Profili Video: tocca per caricare, tieni premuto per salvare.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video profiles: tap to load, press and hold to save."
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "Ultimo ingresso audio: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last audio input: %@"
           }
         }
       }
