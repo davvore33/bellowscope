@@ -1386,6 +1386,56 @@
           }
         }
       }
+    },
+    "Nuovo registratore video": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New video recorder"
+          }
+        }
+      }
+    },
+    "In prova: registra in un modo diverso, per poter aggiungere pausa, canali audio e LUT nel video. Dopo una ripresa qui compaiono le misure. Con ProRes e Apple Log resta il registratore di sistema.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental: records in a different way, to make room for pause, audio channels and LUTs in video. Measurements appear here after a take. ProRes and Apple Log keep using the system recorder."
+          }
+        }
+      }
+    },
+    "%lld fotogrammi, %lld persi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld frames, %lld dropped"
+          }
+        }
+      }
+    },
+    "audio/video %lld ms": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "audio/video %lld ms"
+          }
+        }
+      }
+    },
+    "senza audio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no audio"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

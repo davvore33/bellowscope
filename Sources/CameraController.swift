@@ -92,6 +92,11 @@ final class CameraController: NSObject, ObservableObject {
     @Published var timerSeconds = 0
     @Published var countdownRemaining: Int?
     @Published var isRecordingVideo = false
+    /// Sperimentale: registra con il nuovo registratore (`RecordingPipeline`).
+    @Published var usesNewRecorder = false {
+        didSet { UserDefaults.standard.set(usesNewRecorder, forKey: DefaultsKey.newRecorder.rawValue) }
+    }
+    @Published var lastRecordingReport: String?
     @Published var recordingDuration: TimeInterval = 0
     @Published var focusPoint: CGPoint?
     /// Specchia `ProcessInfo.processInfo.thermalState`: in `.critical` interrompiamo da soli la
@@ -236,7 +241,7 @@ final class CameraController: NSObject, ObservableObject {
 
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate
-        case photoColorSpace, videoColorSpace, videoCodec
+        case photoColorSpace, videoColorSpace, videoCodec, newRecorder
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -249,8 +254,9 @@ final class CameraController: NSObject, ObservableObject {
     let location = LocationTagger()
     /// Posizione dello scatto e del filmato in corso, per la libreria foto. Solo `sessionQueue`.
     private var photoLocation: CLLocation?
-    private var movieLocation: CLLocation?
+    var movieLocation: CLLocation?
     let movieOutput = AVCaptureMovieFileOutput()
+    let recorder = RecordingPipeline()
     let frameAnalyzer = FrameAnalyzer()
     let lutRenderer = LUTPreviewRenderer()
     private let lutBakeContext = CIContext()
@@ -327,6 +333,7 @@ final class CameraController: NSObject, ObservableObject {
         super.init()
         ViewSettings.reset()
         observeSessionInterruptions()
+        observeRecorder()
         loadPersistedSettings()
         frameAnalyzer.onHistogram = { [weak self] histogram in
             Task { @MainActor in self?.histogram = histogram }
@@ -366,6 +373,7 @@ final class CameraController: NSObject, ObservableObject {
     /// `configureSession` già dà ai valori di default `= .p1080` ecc. qui sopra.
     private func loadPersistedSettings() {
         let d = UserDefaults.standard
+        usesNewRecorder = d.bool(forKey: DefaultsKey.newRecorder.rawValue)
         if let raw = d.string(forKey: DefaultsKey.photoFormat.rawValue), let format = PhotoFormat(rawValue: raw) {
             photoFormat = format
         }
@@ -616,11 +624,12 @@ final class CameraController: NSObject, ObservableObject {
         session.addInput(input)
         currentInput = input
 
-        for output in [photoOutput, movieOutput, frameAnalyzer.output, lutRenderer.output] as [AVCaptureOutput] {
+        for output in [photoOutput, frameAnalyzer.output, lutRenderer.output] as [AVCaptureOutput] {
             if session.canAddOutput(output), !session.outputs.contains(output) {
                 session.addOutput(output)
             }
         }
+        updateRecordingOutputs()
         applyDataOutputRotation()
         lutRenderer.setMirrored(position == .front)
 
@@ -769,6 +778,7 @@ final class CameraController: NSObject, ObservableObject {
         // Cambiare `activeFormat` riporta l'esposizione ai default.
         defer { applyExposure() }
         guard let device = device else { return }
+        updateRecordingOutputs()
         let dims = resolution.dimensions
         let candidates = device.formats.filter { format in
             let d = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
@@ -800,7 +810,7 @@ final class CameraController: NSObject, ObservableObject {
 
         let usesHDR = hdrPreferred && chosen.isVideoHDRSupported
         let tenBit = usesHDR || colorSpace == .HLG_BT2020 || colorSpace == .appleLog
-        let availableCodecs = movieOutput.availableVideoCodecTypes
+        let availableCodecs = availableMovieCodecs
         let codec = videoCodec.resolved(available: availableCodecs, tenBit: tenBit)
         if let connection = movieOutput.connection(with: .video), availableCodecs.contains(codec) {
             movieOutput.setOutputSettings([AVVideoCodecKey: codec], for: connection)
@@ -829,8 +839,8 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     /// Chiamata su `sessionQueue`. Cambiare formato interromperebbe una registrazione in corso.
-    private func reapplyVideoFormat() {
-        guard let device, !movieOutput.isRecording else { return }
+    func reapplyVideoFormat() {
+        guard let device, !isCapturingMovie else { return }
         applyVideoFormat(resolution: videoResolution, frameRate: videoFrameRate, hdrPreferred: isHDREnabled)
         refreshZoomRange(for: device, position: device.position)
         configureFocusAndWhiteBalance(on: device)
@@ -940,7 +950,7 @@ final class CameraController: NSObject, ObservableObject {
         guard let current = device else { return }
         requestedZoom = min(max(zoom, minZoom), maxZoom)
         guard let target = deviceForZoom(requestedZoom) else { return }
-        if target != current, !movieOutput.isRecording {
+        if target != current, !isCapturingMovie {
             install(target, position: current.position, zoom: requestedZoom)
         } else {
             reapplyVideoFormat()
@@ -975,7 +985,7 @@ final class CameraController: NSObject, ObservableObject {
     private func changeZoom(to factor: CGFloat, rate: Float = 64) {
         guard let device else { return }
         let zoom = min(max(factor, minZoom), maxZoom)
-        if let target = deviceForZoom(zoom), target != device, !movieOutput.isRecording {
+        if let target = deviceForZoom(zoom), target != device, !isCapturingMovie {
             requestedZoom = zoom
             install(target, position: device.position, zoom: zoom)
         } else {
@@ -1115,7 +1125,7 @@ final class CameraController: NSObject, ObservableObject {
 
     func startVideoRecording() {
         sessionQueue.async {
-            guard !self.movieOutput.isRecording else { return }
+            guard !self.isCapturingMovie else { return }
             self.isRecordingRequested = true
             self.isAudioSuspended = false
             // Prima di `startRecording`: a registrazione avviata la sessione non si tocca.
@@ -1126,10 +1136,14 @@ final class CameraController: NSObject, ObservableObject {
                 device.unlockForConfiguration()
             }
             let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension("mov")
-            self.rotate(self.movieOutput, to: self.captureAngle)
             self.movieLocation = self.location.current
-            self.movieOutput.metadata = self.movieLocation.map { [Geotag.movieMetadata(for: $0)] }
-            self.movieOutput.startRecording(to: url, recordingDelegate: self)
+            if self.session.outputs.contains(self.recorder.videoOutput) {
+                self.startNewRecorder(url: url)
+            } else {
+                self.rotate(self.movieOutput, to: self.captureAngle)
+                self.movieOutput.metadata = self.movieLocation.map { [Geotag.movieMetadata(for: $0)] }
+                self.movieOutput.startRecording(to: url, recordingDelegate: self)
+            }
             self.recordingStart = Date()
             Task { @MainActor in
                 self.isRecordingVideo = true
@@ -1140,8 +1154,12 @@ final class CameraController: NSObject, ObservableObject {
 
     func stopVideoRecording() {
         sessionQueue.async {
-            guard self.movieOutput.isRecording else { return }
-            self.movieOutput.stopRecording()
+            guard self.isCapturingMovie else { return }
+            if self.recorder.isActive {
+                self.recorder.stop()
+            } else {
+                self.movieOutput.stopRecording()
+            }
             if let device = self.device, device.hasTorch, device.torchMode == .on {
                 try? device.lockForConfiguration()
                 device.torchMode = .off
@@ -1168,7 +1186,7 @@ final class CameraController: NSObject, ObservableObject {
     }
 
     @MainActor
-    private func stopRecordingTimer() {
+    func stopRecordingTimer() {
         recordingTimerTask?.cancel()
         recordingTimerTask = nil
         recordingDuration = 0
@@ -1252,28 +1270,6 @@ extension ProcessInfo.ThermalState {
 
 extension CameraController: AVCaptureFileOutputRecordingDelegate {
     func fileOutput(_ output: AVCaptureFileOutput, didFinishRecordingTo outputFileURL: URL, from connections: [AVCaptureConnection], error: Error?) {
-        // Fine registrazione (anche per errore): si scollega il microfono.
-        sessionQueue.async {
-            self.isRecordingRequested = false
-            self.updateAudioInput()
-        }
-        Task { @MainActor in self.stopRecordingTimer() }
-        guard error == nil else {
-            Task { @MainActor in EventLog.shared.add("Camera", "errore video: \(error!.localizedDescription)") }
-            try? FileManager.default.removeItem(at: outputFileURL)
-            return
-        }
-        sessionQueue.async {
-            let place = self.movieLocation
-            PHPhotoLibrary.shared().performChanges({
-                let request = PHAssetCreationRequest.forAsset()
-                request.location = place
-                request.addResource(with: .video, fileURL: outputFileURL, options: nil)
-            }, completionHandler: { success, error in
-                let message = success ? "video salvato" : "errore salvataggio video: \(error?.localizedDescription ?? "?")"
-                Task { @MainActor in EventLog.shared.add("Camera", message) }
-                try? FileManager.default.removeItem(at: outputFileURL)
-            })
-        }
+        movieDidFinish(at: outputFileURL, error: error)
     }
 }

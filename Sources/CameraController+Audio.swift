@@ -11,7 +11,7 @@ extension CameraController {
     func updateAudioInput() {
         let needed = !isAudioSuspended && (sessionMode == .video ? isRecordingRequested : wantsLivePhotoAudio && photoOutput.isLivePhotoCaptureEnabled)
         // In registrazione non si tocca la sessione.
-        guard !movieOutput.isRecording else { return }
+        guard !isCapturingMovie else { return }
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         if #available(iOS 18.0, *) {
@@ -55,6 +55,8 @@ extension CameraController {
     private func sessionWasInterrupted(_ reason: AVCaptureSession.InterruptionReason?) {
         Task { @MainActor in EventLog.shared.add("Camera", "sessione interrotta, motivo \(reason?.rawValue ?? -1)") }
         guard reason == .audioDeviceInUseByAnotherClient else {
+            // Il nuovo registratore non si ferma da sé quando la sessione si interrompe.
+            recorder.stop()
             Task { @MainActor in self.isSessionInterrupted = true }
             return
         }
@@ -62,6 +64,7 @@ extension CameraController {
             self.isAudioSuspended = true
             // La registrazione in corso la chiude il sistema: il microfono si stacca comunque.
             if self.movieOutput.isRecording { self.movieOutput.stopRecording() }
+            self.recorder.stop()
             if let input = self.audioInput {
                 self.session.beginConfiguration()
                 self.session.removeInput(input)

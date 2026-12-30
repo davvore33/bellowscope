@@ -83,7 +83,7 @@ extension CameraController {
     func applyManualSettings() {
         guard let current = device, let target = deviceForZoom(requestedZoom) else { return }
         // Cambiare input interrompe la registrazione: in quel caso si resta sul device attuale.
-        if target != current, !movieOutput.isRecording {
+        if target != current, !isCapturingMovie {
             install(target, position: current.position, zoom: requestedZoom)
             return
         }

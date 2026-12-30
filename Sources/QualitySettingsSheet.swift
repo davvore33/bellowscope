@@ -152,6 +152,20 @@ struct QualitySettingsSheet: View {
                             } footer: {
                                 Text("Segna le zone bruciate. L'analisi dei fotogrammi è ancora lenta e le strisce seguono l'immagine con ritardo.")
                             }
+                            Section {
+                                Toggle("Nuovo registratore video", isOn: Binding(
+                                    get: { camera.usesNewRecorder },
+                                    set: { camera.setUsesNewRecorder($0) }
+                                ))
+                                .disabled(camera.isRecordingVideo)
+                                if let report = camera.lastRecordingReport {
+                                    Text(verbatim: report)
+                                        .font(.footnote.monospacedDigit())
+                                        .textSelection(.enabled)
+                                }
+                            } footer: {
+                                Text("In prova: registra in un modo diverso, per poter aggiungere pausa, canali audio e LUT nel video. Dopo una ripresa qui compaiono le misure. Con ProRes e Apple Log resta il registratore di sistema.")
+                            }
                         }
                         .navigationTitle("Sperimentale")
                     }
