@@ -4,9 +4,9 @@ Bozza di metadati per la submission. Compilare i campi "Italiano" e "English (U.
 
 ## Link
 
-- Privacy Policy URL: https://davvore33.github.io/rangefinder/privacy.html
-- Support URL: https://davvore33.github.io/rangefinder/support.html
-- Marketing URL (opzionale): https://davvore33.github.io/rangefinder/
+- Privacy Policy URL: https://davvore33.github.io/bellowscope/privacy.html
+- Support URL: https://davvore33.github.io/bellowscope/support.html
+- Marketing URL (opzionale): https://davvore33.github.io/bellowscope/
 
 ## Categoria
 
