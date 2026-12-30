@@ -10,6 +10,12 @@ final class VideoBurner {
     private var pool: CVPixelBufferPool?
     private var poolKey = ""
 
+    /// I formati di ripresa in cui si può imprimere: solo 8 bit 4:2:0.
+    static func canBurn(formatSubtype: OSType) -> Bool {
+        formatSubtype == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+            || formatSubtype == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+    }
+
     init?(lut: LUT3D) {
         guard let filter = lut.makeFilter() else { return nil }
         self.filter = filter

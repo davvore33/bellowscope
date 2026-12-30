@@ -58,7 +58,10 @@ final class RecordingPipeline: NSObject {
     private var url: URL?
     private var frameDuration = CMTime(value: 1, timescale: 30)
     private var timeline = PauseTimeline()
+    /// L'orologio della ripresa, letto da chi preme il tasto e non quando la coda ci arriva: sotto
+    /// carico il taglio altrimenti cade in ritardo.
     private var clock: () -> CMTime = { .zero }
+    private let clockLock = NSLock()
     private var stopTime: CMTime?
     private var startClock = CMTime.zero
     private var take = 0
@@ -91,8 +94,10 @@ final class RecordingPipeline: NSObject {
             url = parameters.url
             disabledChannels = parameters.disabledChannels
             processVideo = parameters.processVideo
+            // Se l'elaborazione non tiene il passo, meglio perdere fotogrammi che accumularli.
+            videoOutput.alwaysDiscardsLateVideoFrames = parameters.processVideo != nil
             timeline = PauseTimeline()
-            clock = parameters.clock
+            clockLock.withLock { clock = parameters.clock }
             startClock = parameters.clock()
             stopTime = nil
             take += 1
@@ -104,6 +109,7 @@ final class RecordingPipeline: NSObject {
     /// Chiude il file dopo aver scritto tutto ciò che è stato catturato fin qui. Con `drain` a
     /// `false` (sessione interrotta: non arriverà altro) chiude subito.
     func stop(drain: Bool = true) {
+        let pressed = now()
         queue.async {
             guard drain else {
                 self.finish(error: nil)
@@ -114,7 +120,7 @@ final class RecordingPipeline: NSObject {
             case .waiting, .writing: break
             }
             guard self.stopTime == nil else { return }
-            self.stopTime = self.clock()
+            self.stopTime = pressed
             let take = self.take
             self.queue.asyncAfter(deadline: .now() + Self.drainTimeout) {
                 if take == self.take { self.finish(error: nil) }
@@ -123,11 +129,17 @@ final class RecordingPipeline: NSObject {
     }
 
     func pause() {
-        queue.async { self.timeline.pause(at: self.clock()) }
+        let pressed = now()
+        queue.async { self.timeline.pause(at: pressed) }
     }
 
     func resume() {
-        queue.async { self.timeline.resume(at: self.clock()) }
+        let pressed = now()
+        queue.async { self.timeline.resume(at: pressed) }
+    }
+
+    private func now() -> CMTime {
+        clockLock.withLock { clock() }
     }
 
     /// Solo `queue`.
@@ -225,7 +237,9 @@ final class RecordingPipeline: NSObject {
     private func write(_ sample: CMSampleBuffer, to writer: MovieWriter) {
         var frame = sample
         if let processVideo {
-            guard let processed = processVideo(sample) else {
+            // Inutile elaborare un fotogramma che il writer non può prendere.
+            guard writer.isReadyForVideo, let processed = autoreleasepool(invoking: { processVideo(sample) }) else {
+                if let error = writer.error { return finish(error: error) }
                 report.framesDropped += 1
                 return
             }

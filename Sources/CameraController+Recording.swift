@@ -155,7 +155,9 @@ extension CameraController {
         beginRecordingBackgroundTask(for: url)
         let audioOutput = recorder.audioOutput
         let quality = audioQuality
-        let burner = burnsLUT ? activeLUT.flatMap(VideoBurner.init(lut:)) : nil
+        // Solo se il formato in uso è stato scelto per questo: su uno HDR la LUT verrebbe sbagliata.
+        let eightBit = subtype.map(VideoBurner.canBurn(formatSubtype:)) ?? false
+        let burner = burnsLUT && formatIsForBurning && eightBit ? activeLUT.flatMap(VideoBurner.init(lut:)) : nil
         recorder.start(.init(
             url: url,
             videoSettings: videoSettings,
@@ -200,6 +202,10 @@ extension CameraController {
             // Si scollega il microfono.
             self.isRecordingRequested = false
             self.updateAudioInput()
+            // Anche quando il writer non parte.
+            self.turnTorchOff()
+            // La LUT cambiata durante la ripresa: ora il formato si può riscegliere.
+            if self.formatIsForBurning != self.burnsLUT { self.reapplyVideoFormat() }
             Task { @MainActor in self.stopRecordingTimer() }
             if let error {
                 Task { @MainActor in EventLog.shared.add("Camera", "errore video: \(error.localizedDescription)") }

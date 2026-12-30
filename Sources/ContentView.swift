@@ -529,7 +529,7 @@ struct ContentView: View {
             // Un RAW salvato non vale dove il RAW non è offerto.
             parts.append(camera.photoFormat.label)
         }
-        if camera.isHDRSupported, camera.isHDREnabled {
+        if camera.isHDRSupported, camera.isHDREnabled, !(camera.mode == .video && camera.isBurningLUT) {
             parts.append("HDR")
         }
         if camera.mode == .photo, camera.isLivePhotoSupported, camera.isLivePhotoEnabled {

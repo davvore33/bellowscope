@@ -214,6 +214,53 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(done.report.framesDropped, 5)
     }
 
+    func testOnlyEightBitFormatsCanBeBurned() {
+        XCTAssertTrue(VideoBurner.canBurn(formatSubtype: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange))
+        XCTAssertTrue(VideoBurner.canBurn(formatSubtype: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange))
+        XCTAssertFalse(VideoBurner.canBurn(formatSubtype: kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange))
+        XCTAssertFalse(VideoBurner.canBurn(formatSubtype: kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange))
+    }
+
+    /// La coda è occupata quando si preme pausa: vale l'ora del tasto, non quella in cui ci arriva.
+    func testPauseUsesTheTimeOfThePress() throws {
+        let pipeline = RecordingPipeline()
+        let finished = expectation(description: "file chiuso")
+        var result: RecordingPipeline.Result?
+        pipeline.onFinish = { result = $0; finished.fulfill() }
+        var now = 0.0
+        let busy = DispatchSemaphore(value: 0)
+        let release = DispatchSemaphore(value: 0)
+        var parameters = RecordingPipeline.Parameters.testParameters(expectsAudio: false)
+        parameters.clock = { CMTime(seconds: now, preferredTimescale: 600) }
+        var block = false
+        parameters.processVideo = { sample in
+            if block { block = false; busy.signal(); release.wait() }
+            return sample
+        }
+        pipeline.start(parameters)
+        for frame in 0..<30 {
+            pipeline.deliver(try Samples.video(at: Double(frame) / 30), isVideo: true)
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+        block = true
+        let last = try Samples.video(at: 29.5 / 30)
+        DispatchQueue.global().async { pipeline.deliver(last, isVideo: true) }
+        busy.wait()
+        now = 1
+        pipeline.pause()
+        now = 5
+        release.signal()
+        for frame in 30..<60 {
+            pipeline.deliver(try Samples.video(at: Double(frame) / 30), isVideo: true)
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+        pipeline.stop(drain: false)
+        wait(for: [finished], timeout: 10)
+        let done = try XCTUnwrap(result)
+        defer { try? FileManager.default.removeItem(at: done.url) }
+        XCTAssertEqual(AVURLAsset(url: done.url).duration.seconds, 1, accuracy: 0.1)
+    }
+
     func testStopBeforeAnyFrameReportsAnError() {
         let pipeline = RecordingPipeline()
         let finished = expectation(description: "chiuso")

@@ -307,7 +307,7 @@ final class CameraController: NSObject, ObservableObject {
     /// (uguale) già passata a `lutRenderer` per l'anteprima live.
     var activeLUT: LUT3D?
     /// Solo `sessionQueue`: il formato attuale è stato scelto per imprimere la LUT.
-    private var formatIsForBurning = false
+    var formatIsForBurning = false
     var device: AVCaptureDevice?
     /// La fotocamera "di casa" per la posizione corrente (virtuale multi-obiettivo se esiste);
     /// `device` è l'obiettivo effettivamente in sessione, che in manuale può essere quello fisico.
@@ -854,7 +854,7 @@ final class CameraController: NSObject, ObservableObject {
         let candidates = device.formats.filter { format in
             let d = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
             guard d.width == dims.width, d.height == dims.height else { return false }
-            if burning, CMFormatDescriptionGetMediaSubType(format.formatDescription) == kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange {
+            if burning, !VideoBurner.canBurn(formatSubtype: CMFormatDescriptionGetMediaSubType(format.formatDescription)) {
                 return false
             }
             return format.videoSupportedFrameRateRanges.contains { $0.minFrameRate <= Double(frameRate) && Double(frameRate) <= $0.maxFrameRate }
@@ -892,8 +892,8 @@ final class CameraController: NSObject, ObservableObject {
 
         // `formatIsForBurning`: uscendo si ripristina l'HDR scelto.
         if burning || formatIsForBurning {
-            applyHDRPreference(on: device, enabled: burning ? false : isHDREnabled)
             formatIsForBurning = burning
+            applyHDRPreference(on: device, enabled: isHDREnabled)
         }
         Task { @MainActor in self.isBurningLUT = burning }
         applyStabilization(on: chosen)
@@ -995,6 +995,8 @@ final class CameraController: NSObject, ObservableObject {
 
     private func applyHDRPreference(on device: AVCaptureDevice, enabled: Bool) {
         guard device.activeFormat.isVideoHDRSupported else { return }
+        // Imprimendo la LUT si registra in SDR, qualunque sia la preferenza.
+        let enabled = enabled && !formatIsForBurning
         do {
             try device.lockForConfiguration()
             device.automaticallyAdjustsVideoHDREnabled = false

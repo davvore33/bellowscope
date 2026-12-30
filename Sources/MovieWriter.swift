@@ -33,6 +33,7 @@ final class MovieWriter {
     var videoDuration: Double { (videoEnd - startTime).seconds }
     var audioDuration: Double? { audioEnd.map { ($0 - startTime).seconds } }
     var error: Error? { writer.status == .failed ? writer.error : nil }
+    var isReadyForVideo: Bool { writer.status == .writing && videoInput.isReadyForMoreMediaData }
 
     init(configuration: Configuration, startTime: CMTime) throws {
         url = configuration.url
