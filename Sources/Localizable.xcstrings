@@ -1417,22 +1417,32 @@
         }
       }
     },
-    "audio/video %lld ms": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "audio/video %lld ms"
-          }
-        }
-      }
-    },
     "senza audio": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "no audio"
+          }
+        }
+      }
+    },
+    "coda audio %lld ms": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "audio tail %lld ms"
+          }
+        }
+      }
+    },
+    "Impossibile avviare la registrazione.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't start recording."
           }
         }
       }

@@ -1,5 +1,6 @@
 import AVFoundation
 import Photos
+import UIKit
 
 /// Quale registratore è in sessione: quello di sistema (`movieOutput`) o il nuovo, sperimentale.
 extension CameraController {
@@ -19,7 +20,10 @@ extension CameraController {
         if wanted == attached, wanted || session.outputs.contains(movieOutput) { return }
 
         session.beginConfiguration()
-        defer { session.commitConfiguration() }
+        defer {
+            configureLivePhoto()
+            session.commitConfiguration()
+        }
         if wanted {
             session.removeOutput(movieOutput)
             if session.canAddOutput(recorder.videoOutput), session.canAddOutput(recorder.audioOutput) {
@@ -36,11 +40,22 @@ extension CameraController {
         }
     }
 
-    /// Solo `sessionQueue`: codec che il registratore in sessione può scrivere.
+    /// Solo `sessionQueue`. Con il nuovo registratore la Live Photo (solo modalità Foto) resta spenta.
+    func configureLivePhoto() {
+        let supported = photoOutput.isLivePhotoCaptureSupported && !session.outputs.contains(recorder.videoOutput)
+        if photoOutput.isLivePhotoCaptureSupported { photoOutput.isLivePhotoCaptureEnabled = supported }
+        Task { @MainActor in self.isLivePhotoSupported = supported }
+    }
+
+    /// Solo `sessionQueue`: codec da offrire. ProRes resta in elenco anche col nuovo registratore:
+    /// sceglierlo riporta quello di sistema.
     var availableMovieCodecs: [AVVideoCodecType] {
-        session.outputs.contains(recorder.videoOutput)
-            ? recorder.videoOutput.availableVideoCodecTypesForAssetWriter(writingTo: .mov)
-            : movieOutput.availableVideoCodecTypes
+        guard session.outputs.contains(recorder.videoOutput) else {
+            systemMovieCodecs = movieOutput.availableVideoCodecTypes
+            return systemMovieCodecs
+        }
+        let codecs = recorder.videoOutput.availableVideoCodecTypesForAssetWriter(writingTo: .mov)
+        return codecs + systemMovieCodecs.filter { $0 == .proRes422 && !codecs.contains($0) }
     }
 
     func setUsesNewRecorder(_ enabled: Bool) {
@@ -55,11 +70,21 @@ extension CameraController {
         let subtype = device.map { CMFormatDescriptionGetMediaSubType($0.activeFormat.formatDescription) }
         let tenBit = subtype == kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
             || subtype == kCVPixelFormatType_422YpCbCr10BiPlanarVideoRange
-        let codec = videoCodec.resolved(available: availableMovieCodecs, tenBit: tenBit)
+        let writable = recorder.videoOutput.availableVideoCodecTypesForAssetWriter(writingTo: .mov)
+        let codec = videoCodec.resolved(available: writable, tenBit: tenBit)
+        // Chiedere impostazioni per un codec non in elenco solleva un'eccezione; `nil` scriverebbe
+        // video non compresso.
+        guard writable.contains(codec),
+              let videoSettings = recorder.videoOutput.recommendedVideoSettings(forVideoCodecType: codec, assetWriterOutputFileType: .mov) else {
+            Task { @MainActor in self.errorMessage = String(localized: "Impossibile avviare la registrazione.") }
+            movieDidFinish(at: url, error: MovieWriter.WriterError.cannotAddInput)
+            return
+        }
+        beginRecordingBackgroundTask()
         let audioOutput = recorder.audioOutput
         recorder.start(.init(
             url: url,
-            videoSettings: recorder.videoOutput.recommendedVideoSettings(forVideoCodecType: codec, assetWriterOutputFileType: .mov),
+            videoSettings: videoSettings,
             audioSettings: { audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) },
             expectsAudio: audioInput != nil,
             transform: CGAffineTransform(rotationAngle: captureAngle * .pi / 180),
@@ -76,32 +101,67 @@ extension CameraController {
                 EventLog.shared.add("Registratore", summary)
                 self.lastRecordingReport = summary
             }
-            self.movieDidFinish(at: result.url, error: result.error)
+            // Il file è a frammenti: anche dopo un errore quello scritto si può salvare.
+            self.movieDidFinish(at: result.url, error: result.error, salvage: result.report.framesWritten > 0)
         }
     }
 
-    /// Fine registrazione, con entrambi i registratori (anche per errore).
-    func movieDidFinish(at outputFileURL: URL, error: Error?) {
+    /// Fine registrazione, con entrambi i registratori (anche per errore). Con `salvage` un file
+    /// incompiuto si prova comunque a salvare, e se non va si tiene.
+    func movieDidFinish(at outputFileURL: URL, error: Error?, salvage: Bool = false) {
         sessionQueue.async {
             // Si scollega il microfono.
             self.isRecordingRequested = false
             self.updateAudioInput()
             Task { @MainActor in self.stopRecordingTimer() }
-            guard error == nil else {
-                Task { @MainActor in EventLog.shared.add("Camera", "errore video: \(error!.localizedDescription)") }
-                try? FileManager.default.removeItem(at: outputFileURL)
-                return
+            if let error {
+                Task { @MainActor in EventLog.shared.add("Camera", "errore video: \(error.localizedDescription)") }
+                guard salvage else {
+                    try? FileManager.default.removeItem(at: outputFileURL)
+                    self.endRecordingBackgroundTask()
+                    return
+                }
             }
             let place = self.movieLocation
             PHPhotoLibrary.shared().performChanges({
                 let request = PHAssetCreationRequest.forAsset()
                 request.location = place
                 request.addResource(with: .video, fileURL: outputFileURL, options: nil)
-            }, completionHandler: { success, error in
-                let message = success ? "video salvato" : "errore salvataggio video: \(error?.localizedDescription ?? "?")"
+            }, completionHandler: { success, saveError in
+                let message = success ? "video salvato" : "errore salvataggio video: \(saveError?.localizedDescription ?? "?")"
                 Task { @MainActor in EventLog.shared.add("Camera", message) }
-                try? FileManager.default.removeItem(at: outputFileURL)
+                if success || !salvage {
+                    try? FileManager.default.removeItem(at: outputFileURL)
+                } else {
+                    Self.keepUnsaved(outputFileURL)
+                }
+                self.endRecordingBackgroundTask()
             })
+        }
+    }
+
+    /// Fuori da `tmp`, che il sistema può svuotare.
+    private static func keepUnsaved(_ url: URL) {
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.moveItem(at: url, to: documents.appendingPathComponent(url.lastPathComponent))
+        Task { @MainActor in EventLog.shared.add("Camera", "ripresa conservata in Documenti: \(url.lastPathComponent)") }
+    }
+
+    /// Chiudere il file e salvarlo richiede tempo anche se l'app va in background.
+    private func beginRecordingBackgroundTask() {
+        DispatchQueue.main.async {
+            guard self.recordingBackgroundTask == .invalid else { return }
+            self.recordingBackgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in
+                self?.endRecordingBackgroundTask()
+            }
+        }
+    }
+
+    private func endRecordingBackgroundTask() {
+        DispatchQueue.main.async {
+            guard self.recordingBackgroundTask != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(self.recordingBackgroundTask)
+            self.recordingBackgroundTask = .invalid
         }
     }
 }

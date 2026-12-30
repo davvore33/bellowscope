@@ -21,12 +21,12 @@ final class RecordingTests: XCTestCase {
         XCTAssertTrue(gate.videoArrived(at: 0))
     }
 
-    func testSyncOffset() {
+    func testTailDifference() {
         var report = RecordingReport()
-        XCTAssertNil(report.syncOffsetMilliseconds)
+        XCTAssertNil(report.tailDifferenceMilliseconds)
         report.videoDuration = 10
         report.audioDuration = 10.012
-        XCTAssertEqual(report.syncOffsetMilliseconds, 12)
+        XCTAssertEqual(report.tailDifferenceMilliseconds, 12)
     }
 
     func testPipelineWritesVideoAndAudio() throws {

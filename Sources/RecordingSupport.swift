@@ -38,8 +38,9 @@ struct RecordingReport {
     var thermalStart = ""
     var thermalEnd = ""
 
-    /// Quanto finisce dopo (o prima) l'audio rispetto al video, in millisecondi.
-    var syncOffsetMilliseconds: Int? {
+    /// Quanto finisce dopo (o prima) l'audio rispetto al video, in millisecondi. È la coda delle
+    /// due tracce, non la sincronia: quella si controlla sul file, con un battito di mani.
+    var tailDifferenceMilliseconds: Int? {
         audioDuration.map { Int((($0 - videoDuration) * 1000).rounded()) }
     }
 
@@ -50,8 +51,8 @@ struct RecordingReport {
             String(format: "%02d:%02d", seconds / 60, seconds % 60),
             String(localized: "\(framesWritten) fotogrammi, \(framesDropped) persi"),
         ]
-        if let offset = syncOffsetMilliseconds {
-            parts.append(String(localized: "audio/video \(offset) ms"))
+        if let offset = tailDifferenceMilliseconds {
+            parts.append(String(localized: "coda audio \(offset) ms"))
         } else {
             parts.append(String(localized: "senza audio"))
         }

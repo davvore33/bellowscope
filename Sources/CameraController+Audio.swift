@@ -47,6 +47,8 @@ extension CameraController {
             center.addObserver(forName: .AVCaptureSessionRuntimeError, object: session, queue: nil) { [weak self] note in
                 let error = note.userInfo?[AVCaptureSessionErrorKey] as? Error
                 Task { @MainActor in EventLog.shared.add("Camera", "errore sessione: \(error?.localizedDescription ?? "?")") }
+                // La ripresa del nuovo registratore si chiude con quello che ha.
+                self?.recorder.stop()
                 self?.restartSession()
             },
         ]

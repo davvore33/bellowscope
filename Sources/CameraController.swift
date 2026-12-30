@@ -2,6 +2,7 @@ import AVFoundation
 import CoreImage
 import ImageIO
 import Photos
+import UIKit
 import UniformTypeIdentifiers
 
 enum CaptureMode {
@@ -255,6 +256,10 @@ final class CameraController: NSObject, ObservableObject {
     /// Posizione dello scatto e del filmato in corso, per la libreria foto. Solo `sessionQueue`.
     private var photoLocation: CLLocation?
     var movieLocation: CLLocation?
+    /// Solo `sessionQueue`: i codec del registratore di sistema, visti l'ultima volta che era in sessione.
+    var systemMovieCodecs: [AVVideoCodecType] = []
+    /// Solo main thread.
+    var recordingBackgroundTask = UIBackgroundTaskIdentifier.invalid
     let movieOutput = AVCaptureMovieFileOutput()
     let recorder = RecordingPipeline()
     let frameAnalyzer = FrameAnalyzer()
@@ -624,12 +629,11 @@ final class CameraController: NSObject, ObservableObject {
         session.addInput(input)
         currentInput = input
 
-        for output in [photoOutput, frameAnalyzer.output, lutRenderer.output] as [AVCaptureOutput] {
-            if session.canAddOutput(output), !session.outputs.contains(output) {
-                session.addOutput(output)
-            }
-        }
+        // L'ordine conta: se il device avesse un limite di uscite, restano fuori le ultime.
+        addOutput(photoOutput)
         updateRecordingOutputs()
+        addOutput(frameAnalyzer.output)
+        addOutput(lutRenderer.output)
         applyDataOutputRotation()
         lutRenderer.setMirrored(position == .front)
 
@@ -680,8 +684,7 @@ final class CameraController: NSObject, ObservableObject {
 
         // isAppleProRAWEnabled va impostata prima di startRunning (richiede una riconfigurazione
         // lunga della pipeline): solo dopo compargono i formati ProRAW in availableRawPhotoPixelFormatTypes.
-        let livePhotoSupported = photoOutput.isLivePhotoCaptureSupported
-        photoOutput.isLivePhotoCaptureEnabled = livePhotoSupported
+        configureLivePhoto()
         updateAudioInput()
         let proRawSupported = photoOutput.isAppleProRAWSupported
         if proRawSupported {
@@ -733,7 +736,6 @@ final class CameraController: NSObject, ObservableObject {
         Task { @MainActor in
             self.position = position
             self.zoomStops = stops
-            self.isLivePhotoSupported = livePhotoSupported
             self.isHDRSupported = hdrSupported
             self.isRawSupported = rawOffered
             self.isProRAWSupported = proRawSupported
@@ -741,6 +743,12 @@ final class CameraController: NSObject, ObservableObject {
             self.videoResolution = resolution
             self.availableFrameRates = frameRates
             self.videoFrameRate = frameRate
+        }
+    }
+
+    private func addOutput(_ output: AVCaptureOutput) {
+        if session.canAddOutput(output), !session.outputs.contains(output) {
+            session.addOutput(output)
         }
     }
 

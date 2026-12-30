@@ -20,9 +20,13 @@ final class RecordingPipeline: NSObject {
         var report: RecordingReport
     }
 
+    private static let maxPendingAudio = 64
+
     private enum State {
         case idle
-        case waiting(Parameters, WriterStartGate)
+        /// Con l'audio arrivato nel frattempo: il video ha più latenza, e quei campioni possono
+        /// appartenere già ai primi fotogrammi.
+        case waiting(Parameters, WriterStartGate, [CMSampleBuffer])
         case writing(MovieWriter)
         case finishing
     }
@@ -51,6 +55,9 @@ final class RecordingPipeline: NSObject {
         // Vuoto = formato nativo del sensore, anche a 10 bit.
         videoOutput.videoSettings = [:]
         videoOutput.alwaysDiscardsLateVideoFrames = false
+        // Senza, con una Live Photo attiva l'uscita può consegnare fotogrammi grandi quanto l'anteprima.
+        videoOutput.automaticallyConfiguresOutputBufferDimensions = false
+        videoOutput.deliversPreviewSizedOutputBuffers = false
         videoOutput.setSampleBufferDelegate(self, queue: queue)
         audioOutput.setSampleBufferDelegate(self, queue: queue)
     }
@@ -63,7 +70,7 @@ final class RecordingPipeline: NSObject {
             report.thermalStart = ProcessInfo.processInfo.thermalState.label
             url = parameters.url
             frameDuration = CMTime(value: 1, timescale: CMTimeScale(max(parameters.fps, 1)))
-            state = .waiting(parameters, WriterStartGate(expectsAudio: parameters.expectsAudio))
+            state = .waiting(parameters, WriterStartGate(expectsAudio: parameters.expectsAudio), [])
         }
     }
 
@@ -74,10 +81,10 @@ final class RecordingPipeline: NSObject {
     /// Solo `queue`.
     func appendVideo(_ sample: CMSampleBuffer) {
         switch state {
-        case .waiting(let parameters, var gate):
+        case .waiting(let parameters, var gate, let pending):
             let time = CMSampleBufferGetPresentationTimeStamp(sample)
             guard gate.videoArrived(at: time.seconds) else {
-                state = .waiting(parameters, gate)
+                state = .waiting(parameters, gate, pending)
                 return
             }
             do {
@@ -93,6 +100,7 @@ final class RecordingPipeline: NSObject {
                 }
                 state = .writing(writer)
                 write(sample, to: writer)
+                pending.forEach(writer.appendAudio)
             } catch {
                 finish(error: error)
             }
@@ -106,9 +114,11 @@ final class RecordingPipeline: NSObject {
     /// Solo `queue`.
     func appendAudio(_ sample: CMSampleBuffer) {
         switch state {
-        case .waiting(let parameters, var gate):
+        case .waiting(let parameters, var gate, var pending):
             gate.audioArrived()
-            state = .waiting(parameters, gate)
+            pending.append(sample)
+            if pending.count > Self.maxPendingAudio { pending.removeFirst() }
+            state = .waiting(parameters, gate, pending)
         case .writing(let writer):
             writer.appendAudio(sample)
         case .idle, .finishing:
