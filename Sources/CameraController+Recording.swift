@@ -12,6 +12,23 @@ extension CameraController {
         usesNewRecorder && sessionMode == .video && videoCodec != .proRes && videoColorSpace != .appleLog
     }
 
+    /// Solo `sessionQueue`: il prossimo video avrà la LUT dentro.
+    var burnsLUT: Bool {
+        burnLUTInVideo && activeLUT != nil && sessionMode == .video && session.outputs.contains(recorder.videoOutput)
+    }
+
+    func setBurnLUTInVideo(_ enabled: Bool) {
+        Task { @MainActor in
+            self.burnLUTInVideo = enabled
+            self.sessionQueue.async { self.reapplyVideoFormat() }
+        }
+    }
+
+    /// Solo `sessionQueue`: scegliere o togliere la LUT può cambiare il formato di ripresa.
+    func reapplyForLUT() {
+        if burnLUTInVideo, sessionMode == .video { reapplyVideoFormat() }
+    }
+
     /// Solo `sessionQueue`. Non fa nulla se le uscite giuste ci sono già.
     func updateRecordingOutputs() {
         guard !isCapturingMovie else { return }
@@ -138,6 +155,7 @@ extension CameraController {
         beginRecordingBackgroundTask(for: url)
         let audioOutput = recorder.audioOutput
         let quality = audioQuality
+        let burner = burnsLUT ? activeLUT.flatMap(VideoBurner.init(lut:)) : nil
         recorder.start(.init(
             url: url,
             videoSettings: videoSettings,
@@ -149,6 +167,7 @@ extension CameraController {
             },
             expectsAudio: audioInput != nil,
             disabledChannels: disabledAudioChannels,
+            processVideo: burner.map { burner in { burner.burn($0) } },
             transform: CGAffineTransform(rotationAngle: captureAngle * .pi / 180),
             metadata: movieLocation.map { [Geotag.movieMetadata(for: $0)] } ?? [],
             fps: videoFrameRate,

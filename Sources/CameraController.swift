@@ -122,6 +122,12 @@ final class CameraController: NSObject, ObservableObject {
     @Published var disabledAudioChannels: Set<Int> = [] {
         didSet { UserDefaults.standard.set(disabledAudioChannels.sorted(), forKey: DefaultsKey.disabledAudioChannels.rawValue) }
     }
+    /// Imprime la LUT nel video (solo nuovo registratore, in SDR). Salvato come i formati.
+    @Published var burnLUTInVideo = false {
+        didSet { UserDefaults.standard.set(burnLUTInVideo, forKey: DefaultsKey.burnLUT.rawValue) }
+    }
+    /// Vero quando il prossimo video avrà la LUT dentro.
+    @Published var isBurningLUT = false
     /// Quanti canali porta il microfono collegato; 0 finché non è arrivato audio.
     @Published var audioChannelCount = 0
     let audioMeter = AudioMeter()
@@ -270,7 +276,7 @@ final class CameraController: NSObject, ObservableObject {
     private enum DefaultsKey: String {
         case photoFormat, videoResolution, videoFrameRate
         case photoColorSpace, videoColorSpace, videoCodec, newRecorder, videoStabilization
-        case audioQuality, audioStereo, windReduction, disabledAudioChannels
+        case audioQuality, audioStereo, windReduction, disabledAudioChannels, burnLUT
     }
 
     private static let maxZoomByPosition: [AVCaptureDevice.Position: CGFloat] = [
@@ -299,7 +305,9 @@ final class CameraController: NSObject, ObservableObject {
     private let lutBakeContext = CIContext()
     /// Accesso solo da `sessionQueue`: la LUT applicata allo scatto, tenuta in parallelo a quella
     /// (uguale) già passata a `lutRenderer` per l'anteprima live.
-    private var activeLUT: LUT3D?
+    var activeLUT: LUT3D?
+    /// Solo `sessionQueue`: il formato attuale è stato scelto per imprimere la LUT.
+    private var formatIsForBurning = false
     var device: AVCaptureDevice?
     /// La fotocamera "di casa" per la posizione corrente (virtuale multi-obiettivo se esiste);
     /// `device` è l'obiettivo effettivamente in sessione, che in manuale può essere quello fisico.
@@ -416,6 +424,7 @@ final class CameraController: NSObject, ObservableObject {
     private func loadPersistedSettings() {
         let d = UserDefaults.standard
         usesNewRecorder = d.bool(forKey: DefaultsKey.newRecorder.rawValue)
+        burnLUTInVideo = d.bool(forKey: DefaultsKey.burnLUT.rawValue)
         audioQuality = d.string(forKey: DefaultsKey.audioQuality.rawValue).flatMap(AudioQuality.init(rawValue:)) ?? .standard
         audioStereo = d.bool(forKey: DefaultsKey.audioStereo.rawValue)
         windReduction = d.bool(forKey: DefaultsKey.windReduction.rawValue)
@@ -475,6 +484,7 @@ final class CameraController: NSObject, ObservableObject {
                     self.activeLUTURL = nil
                     self.lutError = nil
                 }
+                self.reapplyForLUT()
                 return
             }
             do {
@@ -486,6 +496,7 @@ final class CameraController: NSObject, ObservableObject {
                     self.activeLUTURL = url
                     self.lutError = nil
                 }
+                self.reapplyForLUT()
             } catch {
                 Task { @MainActor in self.lutError = error.localizedDescription }
             }
@@ -836,14 +847,20 @@ final class CameraController: NSObject, ObservableObject {
         defer { applyExposure() }
         guard let device = device else { return }
         updateRecordingOutputs()
+        // La LUT si imprime solo in SDR a 8 bit: si sceglie un formato adatto.
+        let burning = burnsLUT
+        let hdrPreferred = hdrPreferred && !burning
         let dims = resolution.dimensions
         let candidates = device.formats.filter { format in
             let d = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
             guard d.width == dims.width, d.height == dims.height else { return false }
+            if burning, CMFormatDescriptionGetMediaSubType(format.formatDescription) == kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange {
+                return false
+            }
             return format.videoSupportedFrameRateRanges.contains { $0.minFrameRate <= Double(frameRate) && Double(frameRate) <= $0.maxFrameRate }
         }
         let isVideo = sessionMode == .video
-        let choice: VideoColorSpace = isVideo ? videoColorSpace : .displayP3
+        let choice: VideoColorSpace = burning ? .sRGB : isVideo ? videoColorSpace : .displayP3
         let withColor = choice.captureColorSpace.map { wanted in candidates.filter { $0.supportedColorSpaces.contains(wanted) } } ?? []
         let pool = withColor.isEmpty ? candidates : withColor
         guard let chosen = (hdrPreferred ? pool.first(where: { $0.isVideoHDRSupported }) : nil) ?? pool.first else { return }
@@ -873,6 +890,12 @@ final class CameraController: NSObject, ObservableObject {
             movieOutput.setOutputSettings([AVVideoCodecKey: codec], for: connection)
         }
 
+        // `formatIsForBurning`: uscendo si ripristina l'HDR scelto.
+        if burning || formatIsForBurning {
+            applyHDRPreference(on: device, enabled: burning ? false : isHDREnabled)
+            formatIsForBurning = burning
+        }
+        Task { @MainActor in self.isBurningLUT = burning }
         applyStabilization(on: chosen)
         videoBitsPerSecond = RecordingSpace.estimatedBitsPerSecond(
             width: Int(dims.width), height: Int(dims.height), fps: frameRate, codec: codec, tenBit: tenBit

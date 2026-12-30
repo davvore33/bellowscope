@@ -23,6 +23,7 @@
 		2731227E0790FBD8ABCA4414 /* LevelOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDC6FE968CDA4B85EF3B97F4 /* LevelOverlayView.swift */; };
 		34EA017ED2F5D310EF2789D9 /* MovieWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD5EC824DFC19164B42B7574 /* MovieWriter.swift */; };
 		38B7E6E9233FA3A7A9C7D229 /* FocusZoneReticleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6067F12F46E0DF57598D2120 /* FocusZoneReticleView.swift */; };
+		3A8AE0169F9A1D6B1CE9A85C /* VideoBurner.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADE2C07C825B5D16F31EA22C /* VideoBurner.swift */; };
 		3B91EE3A4B65B9282B32775D /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 35FD6BB25B35F30391B76B96 /* PrivacyInfo.xcprivacy */; };
 		3D27DDE403250C9D9AA2CA3E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3ABDAE2923BDD1CE808CF2C9 /* InfoPlist.xcstrings */; };
 		3E49620034FAB78AEFDD4677 /* LevelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42FB2F1A3AF7FD7D52C6C163 /* LevelTests.swift */; };
@@ -121,6 +122,7 @@
 		9E00C0FB0728F49B7AF9B445 /* ZoomControlViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomControlViewTests.swift; sourceTree = "<group>"; };
 		A1BD2CF470B3C4B68FDE63C3 /* LevelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelController.swift; sourceTree = "<group>"; };
 		A2AC093535334DD7E257F825 /* LUTPreviewRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LUTPreviewRenderer.swift; sourceTree = "<group>"; };
+		ADE2C07C825B5D16F31EA22C /* VideoBurner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoBurner.swift; sourceTree = "<group>"; };
 		B37093E4485F79FE09EF80A7 /* ArcRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcRingView.swift; sourceTree = "<group>"; };
 		B6382F048F75028089F2B703 /* RingControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingControlView.swift; sourceTree = "<group>"; };
 		B79632029ACDDC2FA11F61D2 /* AudioTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioTests.swift; sourceTree = "<group>"; };
@@ -190,6 +192,7 @@
 				E93D327CB3B5AF4CB33A68F3 /* ShutterInputController.swift */,
 				635A344BB83DB87EFD0E3889 /* SideRingsView.swift */,
 				EA7C8BD62AB3082DEBB8EE78 /* SystemGestureDeferrer.swift */,
+				ADE2C07C825B5D16F31EA22C /* VideoBurner.swift */,
 				D70EF4D1BEE0A6CE4024B39B /* ZebraOverlayView.swift */,
 				5AF2E13595AE2B815093E6D4 /* ZoomControlView.swift */,
 				1E8A4B3643C3F7F45A25B5C0 /* ZoomMath.swift */,
@@ -372,6 +375,7 @@
 				95C45449D513B96597A214A5 /* ShutterInputController.swift in Sources */,
 				216569789B799648A2A556B3 /* SideRingsView.swift in Sources */,
 				C2973E07FD6116D05609F3E0 /* SystemGestureDeferrer.swift in Sources */,
+				3A8AE0169F9A1D6B1CE9A85C /* VideoBurner.swift in Sources */,
 				FCE32480D1DC3B0A568A40B1 /* ZebraOverlayView.swift in Sources */,
 				ECFABBB1B91AEF4CA0671AE0 /* ZoomControlView.swift in Sources */,
 				FEA92D899D54CDC29C888885 /* ZoomMath.swift in Sources */,

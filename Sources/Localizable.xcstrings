@@ -367,16 +367,6 @@
         }
       }
     },
-    "Formato .cube, lo stesso usato da DaVinci Resolve. Si vede in anteprima live e viene incorporata nelle foto salvate; non nei video, non in formato RAW.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": ".cube format, the same one used by DaVinci Resolve. It shows live in the viewfinder and is baked into saved photos; not into videos, and not in RAW format."
-          }
-        }
-      }
-    },
     "Fotogrammi al secondo": {
       "localizations": {
         "en": {
@@ -1097,16 +1087,6 @@
         }
       }
     },
-    "Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only the options this iPhone supports at the chosen resolution and frame rate are listed. ProRes and Apple Log require a Pro model. 10-bit HDR also depends on HDR in the Q menu."
-          }
-        }
-      }
-    },
     "In Zona un riquadro sull'anteprima, lo stesso per fuoco ed esposizione, resta dove lo trascini. In Ampia l'esposizione considera tutta la scena.": {
       "localizations": {
         "en": {
@@ -1663,6 +1643,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Requires the new video recorder, under Experimental."
+          }
+        }
+      }
+    },
+    "LUT nel video": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burn LUT into video"
+          }
+        }
+      }
+    },
+    "Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q. La LUT nel video richiede il Nuovo registratore e registra in SDR.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only options this iPhone supports at the chosen resolution and frame rate are shown. ProRes and Apple Log require a Pro model. HDR 10-bit also depends on HDR in the Q menu. Burning the LUT into video requires the new recorder and records in SDR."
+          }
+        }
+      }
+    },
+    "Formato .cube, lo stesso usato da DaVinci Resolve. Si vede in anteprima live e viene incorporata nelle foto salvate, non in formato RAW. Nei video solo se attivi LUT nel video.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ".cube format, the same DaVinci Resolve uses. Shown in the live preview and baked into saved photos, not RAW. In video only if you turn on Burn LUT into video."
           }
         }
       }

@@ -165,6 +165,55 @@ final class RecordingTests: XCTestCase {
         XCTAssertEqual(done.report.framesWritten + done.report.framesDropped, 30)
     }
 
+    /// LUT "negativo": il grigio scuro diventa chiaro, con gli stessi orari.
+    func testBurnerAppliesLUTToFrames() throws {
+        var values: [Float] = []
+        for b in 0..<2 {
+            for g in 0..<2 {
+                for r in 0..<2 { values += [Float(1 - r), Float(1 - g), Float(1 - b), 1] }
+            }
+        }
+        let burner = try XCTUnwrap(VideoBurner(lut: LUT3D(title: "invert", size: 2, rgbaData: values)))
+        let source = try Samples.video(at: 2)
+        let pixels = try XCTUnwrap(CMSampleBufferGetImageBuffer(source))
+        CVPixelBufferLockBaseAddress(pixels, [])
+        memset(CVPixelBufferGetBaseAddress(pixels), 64, CVPixelBufferGetDataSize(pixels))
+        // Alfa pieno: con alfa 64 il grigio varrebbe come bianco premoltiplicato.
+        let bytes = try XCTUnwrap(CVPixelBufferGetBaseAddress(pixels)).assumingMemoryBound(to: UInt8.self)
+        for index in stride(from: 3, to: CVPixelBufferGetDataSize(pixels), by: 4) { bytes[index] = 255 }
+        CVPixelBufferUnlockBaseAddress(pixels, [])
+
+        let burned = try XCTUnwrap(burner.burn(source))
+        XCTAssertEqual(CMSampleBufferGetPresentationTimeStamp(burned).seconds, 2, accuracy: 0.001)
+        let result = try XCTUnwrap(CMSampleBufferGetImageBuffer(burned))
+        CVPixelBufferLockBaseAddress(result, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(result, .readOnly) }
+        let first = try XCTUnwrap(CVPixelBufferGetBaseAddress(result)).load(as: UInt8.self)
+        XCTAssertEqual(Int(first), 191, accuracy: 6)
+    }
+
+    func testPipelineRecordsProcessedFrames() throws {
+        let pipeline = RecordingPipeline()
+        let finished = expectation(description: "file chiuso")
+        var result: RecordingPipeline.Result?
+        pipeline.onFinish = { result = $0; finished.fulfill() }
+        var parameters = RecordingPipeline.Parameters.testParameters(expectsAudio: false)
+        var processed = 0
+        parameters.processVideo = { processed += 1; return processed % 2 == 0 ? nil : $0 }
+        pipeline.start(parameters)
+        for frame in 0..<10 {
+            pipeline.deliver(try Samples.video(at: Double(frame) / 30), isVideo: true)
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+        pipeline.stop(drain: false)
+        wait(for: [finished], timeout: 10)
+        let done = try XCTUnwrap(result)
+        defer { try? FileManager.default.removeItem(at: done.url) }
+        XCTAssertEqual(processed, 10)
+        XCTAssertEqual(done.report.framesWritten, 5)
+        XCTAssertEqual(done.report.framesDropped, 5)
+    }
+
     func testStopBeforeAnyFrameReportsAnError() {
         let pipeline = RecordingPipeline()
         let finished = expectation(description: "chiuso")

@@ -85,6 +85,11 @@ struct QualitySettingsSheet: View {
                                 Text(camera.unavailableVideoCodecs.contains(codec) ? String(localized: "\(codec.label) (non disponibile)") : codec.label).tag(codec)
                             }
                         }
+                        Toggle("LUT nel video", isOn: Binding(
+                            get: { camera.burnLUTInVideo },
+                            set: { camera.setBurnLUTInVideo($0) }
+                        ))
+                        .disabled(!camera.canPauseRecording || camera.isRecordingVideo)
                         Picker("Stabilizzazione", selection: Binding(
                             get: { camera.availableStabilizations.contains(camera.videoStabilization) ? camera.videoStabilization : .off },
                             set: { camera.setVideoStabilization($0) }
@@ -103,7 +108,7 @@ struct QualitySettingsSheet: View {
                     } header: {
                         Text("Video")
                     } footer: {
-                        Text("Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q.")
+                        Text("Compaiono solo le opzioni che questo iPhone supporta con la risoluzione e gli fps scelti. ProRes e Apple Log richiedono un modello Pro. HDR 10-bit dipende anche da HDR nel menu Q. La LUT nel video richiede il Nuovo registratore e registra in SDR.")
                     }
                 }
 
@@ -267,7 +272,7 @@ struct LUTPickerScreen: View {
             Section {
                 Button("Importa LUT (.cube)…") { showLUTImporter = true }
             } footer: {
-                Text("Formato .cube, lo stesso usato da DaVinci Resolve. Si vede in anteprima live e viene incorporata nelle foto salvate; non nei video, non in formato RAW.")
+                Text("Formato .cube, lo stesso usato da DaVinci Resolve. Si vede in anteprima live e viene incorporata nelle foto salvate, non in formato RAW. Nei video solo se attivi LUT nel video.")
             }
 
             Section {

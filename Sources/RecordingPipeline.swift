@@ -11,6 +11,8 @@ final class RecordingPipeline: NSObject {
         var expectsAudio: Bool
         /// I canali del microfono da non registrare.
         var disabledChannels: Set<Int> = []
+        /// Elabora il fotogramma prima di scriverlo (LUT); `nil` dal risultato = fotogramma perso.
+        var processVideo: ((CMSampleBuffer) -> CMSampleBuffer?)?
         var transform: CGAffineTransform = .identity
         var metadata: [AVMetadataItem] = []
         var fps: Int
@@ -47,6 +49,7 @@ final class RecordingPipeline: NSObject {
     private var lastLevels = 0.0
     private var pendingLevels: [ChannelLevel] = []
     private var disabledChannels: Set<Int> = []
+    private var processVideo: ((CMSampleBuffer) -> CMSampleBuffer?)?
 
     private let queue = DispatchQueue(label: "local.rangefinder.Rangefinder.recording")
     /// Solo `queue`.
@@ -87,6 +90,7 @@ final class RecordingPipeline: NSObject {
             report.thermalStart = ProcessInfo.processInfo.thermalState.label
             url = parameters.url
             disabledChannels = parameters.disabledChannels
+            processVideo = parameters.processVideo
             timeline = PauseTimeline()
             clock = parameters.clock
             startClock = parameters.clock()
@@ -219,7 +223,15 @@ final class RecordingPipeline: NSObject {
     }
 
     private func write(_ sample: CMSampleBuffer, to writer: MovieWriter) {
-        if writer.appendVideo(sample, frameDuration: frameDuration) {
+        var frame = sample
+        if let processVideo {
+            guard let processed = processVideo(sample) else {
+                report.framesDropped += 1
+                return
+            }
+            frame = processed
+        }
+        if writer.appendVideo(frame, frameDuration: frameDuration) {
             report.framesWritten += 1
         } else if let error = writer.error {
             finish(error: error)

@@ -539,9 +539,9 @@ struct ContentView: View {
             parts.append("⏱ \(camera.timerSeconds)s")
         }
         if let lut = camera.activeLUTURL {
-            // Nei video la LUT si vede ma non viene registrata.
+            // Nei video la LUT si registra solo se richiesto.
             let name = "LUT \(lut.deletingPathExtension().lastPathComponent)"
-            parts.append(camera.mode == .video ? String(localized: "\(name) (solo anteprima)") : name)
+            parts.append(camera.mode == .video && !camera.isBurningLUT ? String(localized: "\(name) (solo anteprima)") : name)
         }
         return parts
     }

@@ -1,5 +1,5 @@
 {
-  "total": 26.7,
+  "total": 27.0,
   "files": {
     "AboutView.swift": 0,
     "ArcRingView.swift": 0,
@@ -9,9 +9,9 @@
     "CameraController+Exposure.swift": 16.0,
     "CameraController+Manual.swift": 0,
     "CameraController+Profiles.swift": 35.7,
-    "CameraController+Recording.swift": 4.5,
+    "CameraController+Recording.swift": 4.2,
     "CameraController+Rotation.swift": 7.4,
-    "CameraController.swift": 11.6,
+    "CameraController.swift": 11.8,
     "CameraPreviewView.swift": 78.6,
     "CameraSettings.swift": 36.0,
     "CaptureEventCatcher.swift": 71.4,
@@ -35,12 +35,13 @@
     "QualitySettingsSheet.swift": 0,
     "QuickMenuPanel.swift": 0,
     "RangefinderApp.swift": 93.5,
-    "RecordingPipeline.swift": 91.3,
+    "RecordingPipeline.swift": 91.6,
     "RecordingSupport.swift": 67.1,
     "RingControlView.swift": 0,
     "ShutterInputController.swift": 54.8,
     "SideRingsView.swift": 17.5,
     "SystemGestureDeferrer.swift": 95.8,
+    "VideoBurner.swift": 94.5,
     "ZebraOverlayView.swift": 0,
     "ZoomControlView.swift": 95.9,
     "ZoomMath.swift": 97.1
