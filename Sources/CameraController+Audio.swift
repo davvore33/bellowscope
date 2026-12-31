@@ -27,7 +27,8 @@ extension CameraController {
         // cambio di modo si sentiva. Con l'ingresso scelto a mano si riconfigura sempre.
         var mixingChanges = false
         if #available(iOS 18.0, *) {
-            mixingChanges = session.configuresApplicationAudioSessionToMixWithOthers != (sessionMode == .photo)
+            // Conta solo col microfono collegato: senza, a ogni cambio di modo costava una riconfigurazione.
+            mixingChanges = needed && session.configuresApplicationAudioSessionToMixWithOthers != (sessionMode == .photo)
         }
         guard needed != (audioInput != nil) || mixingChanges || sessionAudioInputPreference != .automatic else {
             if let audioInput { configureMicrophone(audioInput) }

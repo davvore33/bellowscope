@@ -881,6 +881,19 @@ final class CameraController: NSObject, ObservableObject {
         // Cambiare `activeFormat` riporta l'esposizione ai default.
         defer { applyExposure() }
         guard let device = device else { return }
+        // Uscite e formato entrano in un commit solo: ogni commit ferma e riavvia la fotocamera.
+        session.beginConfiguration()
+        var isConfiguring = true
+        func commit() {
+            guard isConfiguring else { return }
+            isConfiguring = false
+            PerfLog.shared.measure("commit") { session.commitConfiguration() }
+            // Dopo il commit: prima il supporto alle Live Photo può essere quello vecchio.
+            configureLivePhoto()
+            let canPause = session.outputs.contains(recorder.videoOutput)
+            Task { @MainActor in self.canPauseRecording = canPause }
+        }
+        defer { commit() }
         PerfLog.shared.measure("uscite di registrazione") { updateRecordingOutputs() }
         // La LUT si imprime solo in SDR a 8 bit: si sceglie un formato adatto.
         let burning = burnsLUT
@@ -916,6 +929,8 @@ final class CameraController: NSObject, ObservableObject {
         } catch {
             return
         }
+        // Codec, HDR e stabilizzazione si leggono sulla configurazione applicata.
+        commit()
 
         let usesHDR = hdrPreferred && chosen.isVideoHDRSupported
         let tenBit = usesHDR || colorSpace == .HLG_BT2020 || colorSpace == .appleLog
